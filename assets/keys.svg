@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 178" fill="none">
+<defs>
+<linearGradient id="side" x1="0" y1="0" x2="1" y2=".2"><stop stop-color="#a7b9ec"/><stop offset=".06" stop-color="#d6dfff"/><stop offset=".42" stop-color="#e1e6ff"/><stop offset=".82" stop-color="#c4c6f8"/><stop offset=".95" stop-color="#abb1ec"/><stop offset="1" stop-color="#d5d9ff"/></linearGradient>
+<linearGradient id="face" x1=".35" y1="0" x2=".75" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#f8faff"/><stop offset="1" stop-color="#e8ebff"/></linearGradient>
+<linearGradient id="purple" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#acbaff"/><stop offset=".4" stop-color="#837dfa"/><stop offset="1" stop-color="#6250ee"/></linearGradient>
+<linearGradient id="edge"><stop stop-color="#5153db"/><stop offset=".13" stop-color="#897aff"/><stop offset=".6" stop-color="#7962f1"/><stop offset=".94" stop-color="#5741ce"/><stop offset="1" stop-color="#aa95ff"/></linearGradient>
+<filter id="shadow" x="-80%" y="-60%" width="270%" height="280%"><feDropShadow dx="1" dy="15" stdDeviation="10" flood-color="#5740c8" flood-opacity=".22"/></filter>
+<g id="key" stroke-width="1.5"><rect y="10" width="89" height="85" rx="21" fill="url(#side)" stroke="#bec7ef"/><rect width="89" height="84" rx="21" fill="url(#face)" stroke="white"/></g>
+<path id="spark" d="M0-14Q1-1 12 0Q1 1 0 14Q-1 1-12 0Q-1-1 0-14"/>
+</defs>
+<g filter="url(#shadow)" font-family="Inter, Arial, sans-serif" font-weight="600" font-size="49" text-anchor="middle">
+<g transform="translate(56 51) rotate(-14) skewX(-5) scale(.92 .88)"><use href="#key"/><path d="M26 60 40 22H49L63 60H55L52 51H37L34 60ZM39 45H50L44.5 29Z" fill="#6373e9" fill-rule="evenodd"/></g>
+<g transform="translate(292 43) rotate(16) skewX(5) scale(.82 .78)"><use href="#key"/><path d="M41 28H49V64H41Z" fill="#8864e6"/><g fill="#8864e6"><circle cx="38" cy="19" r="4"/><circle cx="52" cy="19" r="4"/></g></g>
+<g transform="translate(172 24) rotate(7) skewX(-4) scale(1.12 1.09)"><rect y="12" width="89" height="85" rx="21" fill="url(#edge)" stroke="#6f61e6"/><rect width="89" height="84" rx="21" fill="url(#purple)" stroke="#cdc8ff" stroke-width="1.5"/><path fill-rule="evenodd" fill="white" d="M60 21V62H52V47H45L36 62H27L38 45C24 40 27 21 42 21ZM52 28H43C35 28 35 40 43 40H52Z"/></g>
+</g>
+<use href="#spark" transform="translate(30 93) scale(.7)" fill="#90aaff"/><use href="#spark" transform="translate(284 29) scale(.77)" fill="#9477fa"/><use href="#spark" transform="translate(135 133) scale(.6)" fill="#ae88ff"/><use href="#spark" transform="translate(375 54) scale(.48)" fill="white"/>
+</svg>

@@ -1,0 +1,52 @@
+#welcome{width:min(526px,94vw);max-height:95vh;text-align:center;border-radius:30px;padding:30px 34px 23px;background:radial-gradient(ellipse 60% 34% at 50% 0%,#e4e1ff,transparent),linear-gradient(150deg,#f4faff,white 34%,#fcfaff);box-shadow:0 32px 100px -18px #25245352}
+#welcome::backdrop{background:#26245245;backdrop-filter:blur(12px)}
+#welcome button{margin:0}
+#closeWelcome{position:absolute;top:15px;right:15px}
+#closeWelcome svg{color:#7f83a5}
+.halo{height:85px;display:grid;place-items:center;margin-bottom:13px}
+.orb{display:inline-block;flex:none;border-radius:50%;width:31px;aspect-ratio:1;background:radial-gradient(ellipse at 28% 18%,white 0%,#fffd 4%,transparent 22%),radial-gradient(ellipse at 66% 84%,#ffe1ff,#f090ff80 18%,transparent 45%),radial-gradient(at 12% 64%,#6cfaff,transparent 52%),conic-gradient(from 40deg,#8c64ff,#484bf2,#b8ddff,#4782ff,#b284ff,#8c64ff);box-shadow:inset 1px 2px 4px #fffd,inset -2px -3px 4px #ffffff7a,0 5px 18px #7869f75e}
+.halo .orb{width:74px;position:relative;transform:rotate(-20deg);box-shadow:inset 2px 3px 6px #fffd,inset -2px -3px 6px #ffffff7a,0 10px 27px #7869f753}
+.halo .orb:before,.halo .orb:after{content:'';position:absolute;inset:24% -20%;border:1px solid #d8cffe;border-radius:50%;border-top-color:transparent;box-shadow:0 2px 0 #fff8;transform:rotate(-6deg)}
+.halo .orb:after{inset:25% 2%;border:2px solid #ffffff61;transform:rotate(-25deg)}
+#welcome h2{font-size:26px;letter-spacing:-1px;font-weight:660}
+#welcome p{font-size:14px;line-height:1.5}
+#intro{max-width:355px;margin:8px auto 22px;letter-spacing:-.15px}
+.models,.methods,#credentials,#accountRow,#aiActions,.replyHead,.replyFoot,.aiLine{display:flex;align-items:center;gap:10px}
+.models button{flex:1;flex-direction:column;border:1px solid #e5e6f3;border-radius:18px;gap:5px;padding:17px 4px 14px;background:#fff;position:relative;color:#252943;box-shadow:0 3px 8px #39387006}
+.models button[aria-pressed=true]{background:#f6f5ff;border-color:#7967ff;box-shadow:inset 0 0 0 .5px #7967ff,0 6px 12px #6253e914}
+.models button[aria-pressed=true]:after{content:'✓';position:absolute;top:9px;right:9px;color:white;background:#6f5af7;border-radius:50%;width:16px;font-size:11px;line-height:16px}
+.models img{width:31px;height:31px;margin-bottom:6px}
+.models [data-model=claude] img{filter:brightness(0) saturate(100%) invert(54%) sepia(67%) saturate(611%) hue-rotate(331deg)}
+.models [data-model=gemini] img{filter:brightness(0) saturate(100%) invert(43%) sepia(85%) saturate(3000%) hue-rotate(215deg)}
+.models small{font-size:12px;color:#757995}
+.methods{gap:3px;border-radius:13px;background:#eef0f8;padding:4px;margin:20px 0 13px}
+.methods button{flex:1;font-size:13px;padding:9px 4px}
+.methods button[aria-pressed=true]{background:white;color:#483ecb;box-shadow:0 2px 5px #31347215}
+#credentials{margin-bottom:12px;gap:6px}
+#credentials input{border:1px solid #d9daf3;border-radius:12px;width:0;flex:1;padding:11px;font-size:14px}
+#credentials button{font-size:12px;padding:8px;color:#6555dd}
+#credentials svg{width:14px}
+#welcome #disclosure{font-size:13px;text-align:left}
+#welcome #connect{width:100%;margin:18px auto 8px;font-size:15px;padding:15px}
+#connect:not(.browserLogin) svg{display:none}
+.models button:focus-visible{outline-width:1px}
+#authError:empty{display:none}
+#welcome #authError{color:#ae3c49;font-size:13px}
+#welcome #offline,#waiting button{margin:4px auto 0;font-size:13px}
+#waiting{padding:25px 0}
+.loader{display:inline-block;width:24px;height:24px;border:3px solid #ebe9fb;border-top-color:#6756f6;border-radius:50%;animation:orbit .8s linear infinite}
+@keyframes orbit{to{transform:rotate(360deg)}}
+#accountRow{padding:0 0 18px;border-bottom:1px solid var(--line);gap:14px}
+#accountRow div{flex:1}
+#accountRow small{display:block;margin-top:4px;color:var(--muted)}
+#aiActions{gap:1px}
+#aiActions button{font-size:13px}
+#privacy.connected svg{color:#6555dd}
+#response{padding:16px 24px 19px;margin-top:15px;border:1px solid #cfcafc;box-shadow:0 7px 20px #6043cc0c}
+.replyHead{color:var(--violet);font-size:14px}
+.replyHead .orb{width:24px}
+#dismiss{margin-left:auto}
+#replyText{font-size:19px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.replyFoot{justify-content:space-between;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.replyFoot:has(#use:not([hidden])){margin-top:13px}
+@media(max-height:710px){#welcome{padding-top:17px}.halo{height:50px}.halo .orb{width:48px}#intro{margin-bottom:14px}.models button{padding:10px 3px}.methods{margin-top:12px}}
