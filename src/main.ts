@@ -13,7 +13,9 @@ declare global {
       ai:Assistant
       key: string, enable: (on:boolean)=>Promise<boolean>,
       receive:(callback:(text:string)=>void)=>void,
-      system?: ()=>Promise<{everywhere:boolean,trusted:boolean,login:boolean,mac:boolean}|null>,
+      system?: ()=>Promise<{everywhere:boolean,typing:boolean,trusted:boolean,login:boolean,mac:boolean}|null>,
+      typing?: (on:boolean)=>Promise<boolean>,
+      onTyping?: (callback:(on:boolean)=>void)=>void,
       login?: (on:boolean)=>Promise<boolean>,
       access?: ()=>Promise<boolean>
     }
@@ -423,6 +425,16 @@ if(native) {
     access.hidden=!system.everywhere||system.trusted
     button('access').onclick=async()=>{access.hidden=await native.access!()}
     window.addEventListener('focus',()=>void native.system!().then(s=>{if(s)access.hidden=!s.everywhere||s.trusted}))
+    // Correction while typing: off until the person asks for it.
+    const typing=check('typing')
+    $('#typingRow').hidden=!system.typing
+    const setTyping=async(on:boolean)=>{
+      typing.checked=on&&await native.typing!(on)
+      settings.setItem('typing',String(typing.checked))
+    }
+    typing.onchange=()=>void setTyping(typing.checked)
+    native.onTyping?.(on=>{typing.checked=on;settings.setItem('typing',String(on))})
+    if(system.typing&&settings.getItem('typing')==='true')void setTyping(true)
     const login=check('login')
     $('#loginRow').hidden=false
     $('#loginInfo').textContent=t(system.mac?'set.login.mac':'set.login.win')

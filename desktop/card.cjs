@@ -37,6 +37,14 @@ function card({BrowserWindow, globalShortcut, ipcMain, screen}) {
     if (event.sender !== win?.webContents || !ready) return
     ready(size)
   })
+  // Correction while typing: the page holds the typist (src/typing.ts).
+  let asked = 0
+  const answers = new Map()
+  ipcMain.on('card:typed', (event, id, action) => {
+    if (event.sender !== win?.webContents) return
+    answers.get(id)?.(action ?? null)
+    answers.delete(id)
+  })
   ipcMain.on('card:choose', (event, text) => {
     if (event.sender !== win?.webContents) return
     settle?.(typeof text === 'string' ? text : null)
@@ -118,6 +126,15 @@ function card({BrowserWindow, globalShortcut, ipcMain, screen}) {
     },
     // Load the page ahead of the first press, so the card appears at once.
     warm: () => void loaded(),
+    async typing(key, layout) {
+      const w = await loaded()
+      const id = ++asked
+      return new Promise(resolve => {
+        answers.set(id, resolve)
+        w.webContents.send('card:typing', id, key, layout)
+        setTimeout(() => { if (answers.delete(id)) resolve(null) }, 500)
+      })
+    },
     // For the end-to-end check: whether a question is open, and a picture.
     get open() { return !!settle },
     shot: () => win.webContents.capturePage(),

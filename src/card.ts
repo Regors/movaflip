@@ -7,6 +7,7 @@ import './card.css'
 import {proposals, type Proposal} from './everywhere.ts'
 import type {Language} from './engine.ts'
 import {t, translate, type Key} from './i18n/index.ts'
+import {Typist, type Key as Press, type Action} from './typing.ts'
 
 type Show = {mode: 'ask', text: string} | {mode: 'notice', code: string}
 declare global {
@@ -15,7 +16,8 @@ declare global {
       onShow: (callback: (job: Show) => void) => void,
       onKey: (callback: (key: 'up'|'down'|'apply') => void) => void,
       ready: (size: {width: number, height: number, count: number}) => void,
-      choose: (text: string | null) => void
+      choose: (text: string | null) => void,
+      onTyping: (callback: (key: Press, layout: Language | null) => Action | null) => void
     }
   }
 }
@@ -88,3 +90,7 @@ window.card.onKey(key => {
   if (key === 'apply') window.card.choose(list[on].text)
   else highlight(on + (key === 'down' ? 1 : -1))
 })
+
+// Correction while typing in other applications: decisions only, in memory.
+const typist = new Typist(settings)
+window.card.onTyping((key, layout) => typist.key(key, layout))

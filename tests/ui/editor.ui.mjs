@@ -221,7 +221,8 @@ test('installed MovaKey works in other apps from the start, with plain settings'
     const m=window.movakey
     window.__calls=[]
     m.enable=async on=>{window.__calls.push(['enable',on]);return true}
-    m.system=async()=>({everywhere:true,trusted:window.__trusted??false,login:false,mac:true})
+    m.system=async()=>({everywhere:true,typing:true,trusted:window.__trusted??false,login:false,mac:true})
+    m.typing=async on=>{window.__calls.push(['typing',on]);return on}
     m.login=async on=>{window.__calls.push(['login',on]);return on}
     m.access=async()=>{window.__calls.push(['access']);window.__trusted=true;return true}
   })
@@ -233,11 +234,16 @@ test('installed MovaKey works in other apps from the start, with plain settings'
   assert.equal(await page.isVisible('#accessRow'),true,'macOS asks for Accessibility')
   await page.click('#access')
   await page.waitForFunction(()=>document.querySelector('#accessRow').hidden)
+  assert.equal(await page.isVisible('#typingRow'),true)
+  assert.equal(await page.isChecked('#typing'),false,'typing correction is off until asked for')
+  await page.click('#typingRow')
+  assert.equal(await page.isChecked('#typing'),true)
+  assert.match(await page.textContent('#typingRow'),/ніде не записуються/)
   assert.match(await page.textContent('#loginInfo'),/рядку меню/)
   await page.click('#loginRow')
   assert.equal(await page.isChecked('#login'),true)
   await page.click('#shortcutRow')
   assert.equal(await page.evaluate(()=>localStorage.getItem('shortcut')),'false','switching off is remembered')
-  assert.deepEqual(await page.evaluate(()=>window.__calls),[['enable',true],['access'],['login',true],['enable',false]])
+  assert.deepEqual(await page.evaluate(()=>window.__calls),[['enable',true],['access'],['typing',true],['login',true],['enable',false]])
   assert.deepEqual(page.errors,[])
 })

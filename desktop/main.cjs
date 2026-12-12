@@ -5,7 +5,7 @@ const path = require('node:path')
 require('./migrate.cjs').migrate(path.join(app.getPath('appData'),'Luma'), app.getPath('userData'))
 const key = 'CommandOrControl+Shift+Space'
 const mac = process.platform === 'darwin'
-let win = null, tray = null, stopAI, flow = null, ui = null, quitting = false, shortcut = false
+let win = null, tray = null, stopAI, flow = null, ui = null, sys = null, typing = null, quitting = false, shortcut = false
 
 // Started at login: stay in the tray / menu bar until called.
 const hidden = process.argv.includes('--hidden') || (mac && app.getLoginItemSettings().wasOpenedAtLogin)
@@ -69,12 +69,32 @@ function setShortcut(enabled) {
   return enabled ? shortcut : true
 }
 
+// Correction while typing (Punto-like). Off until switched on in settings.
+function setTyping(on) {
+  if(!flow || !sys?.type)return false
+  if(!on){ typing?.stop(); paintTray(); return false }
+  if(!trusted()){ trusted(true); return false }
+  try {
+    typing ??= require('./live.cjs').live({hook: require('uiohook-napi').uIOhook, sys, decide: (key, layout) => ui.typing(key, layout)})
+    typing.start()
+  } catch (error) {
+    console.error('MovaKey: keyboard hook unavailable', error)
+    return false
+  }
+  paintTray()
+  return true
+}
+
 function paintTray() {
   if(!tray)return
   const accelerator = mac ? '⌘⇧Space' : 'Ctrl+Shift+Space'
   tray.setContextMenu(Menu.buildFromTemplate([
     {label: 'Відкрити MovaKey', click: reveal},
     {label: flow ? `Виправити виділене · ${accelerator}` : `Перевірити скопійоване · ${accelerator}`, enabled: shortcut, click: ()=>void press()},
+    ...(flow && sys?.type ? [{label: 'Виправляти під час набору', type: 'checkbox', checked: !!typing?.on, click: item => {
+      const on = setTyping(item.checked)
+      win?.webContents.send('typing', on)
+    }}] : []),
     {type: 'separator'},
     {label: 'Запускати разом із системою', type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin, click: item => login(item.checked)},
     {type: 'separator'},
@@ -108,7 +128,7 @@ app.whenReady().then(()=>{
   session.defaultSession.setPermissionRequestHandler((contents,permission,reply)=>{
     reply(contents===win?.webContents && permission==='clipboard-read')
   })
-  const sys = require('./system.cjs').system(electron)
+  sys = require('./system.cjs').system(electron)
   if(sys){
     ui = require('./card.cjs').card(electron)
     flow = require('./everywhere.cjs').everywhere({sys, ui})
@@ -120,8 +140,9 @@ app.whenReady().then(()=>{
     return setShortcut(enabled)
   })
   ipcMain.handle('system',event=>fromWindow(event) ? {
-    everywhere: !!flow, trusted: trusted(), login: app.getLoginItemSettings().openAtLogin, mac
+    everywhere: !!flow, typing: !!(flow && sys?.type), trusted: trusted(), login: app.getLoginItemSettings().openAtLogin, mac
   } : null)
+  ipcMain.handle('typing',(event,on)=>fromWindow(event) && typeof on==='boolean' ? setTyping(on) : false)
   ipcMain.handle('login',(event,on)=>fromWindow(event) && typeof on==='boolean' ? login(on) : false)
   ipcMain.handle('access',event=>{
     if(!fromWindow(event))return false
@@ -138,6 +159,7 @@ app.whenReady().then(()=>{
 app.on('window-all-closed',()=>{if(!tray && !mac)app.quit()})
 app.on('before-quit',()=>{quitting = true})
 app.on('will-quit',()=>{
+  typing?.stop()
   globalShortcut.unregisterAll()
   stopAI?.()
   ui?.destroy()

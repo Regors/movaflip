@@ -9,5 +9,6 @@ if (steps.card !== 'Привіт') fail(`card answered ${JSON.stringify(steps.ca
 if (platform === 'win32') {
   if (steps.flow !== 'replaced') fail(`flow ended with ${JSON.stringify(steps.flow)}`)
   if (steps.notepad?.trim() !== 'Привіт як справи') fail(`Notepad holds ${JSON.stringify(steps.notepad)}`)
+  if (steps.typing?.trim() !== 'привіт') fail(`typing left ${JSON.stringify(steps.typing)} in Notepad`)
 }
 if (!process.exitCode) console.log('✓ self-test passed on', platform)

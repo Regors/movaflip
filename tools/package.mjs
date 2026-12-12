@@ -20,7 +20,8 @@ const bundles = await packager({
   // Only what runs: the app, its pages, tray icons, licences, and koffi with
   // the native build for this platform (npm installs only the matching one).
   ignore: [/^\/(?!desktop(?:\/|$)|dist(?:\/|$)|assets(?:\/|$)|package\.json$|NOTICES\.md$|licenses(?:\/|$)|node_modules(?:\/|$))/,
-    /^\/node_modules\/(?!koffi(?:\/|$)|@koromix(?:\/|$))/, /^\/assets\/(?!tray)/,
+    /^\/node_modules\/(?!koffi(?:\/|$)|@koromix(?:\/|$)|uiohook-napi(?:\/|$)|node-gyp-build(?:\/|$))/, /^\/assets\/(?!tray)/,
+    new RegExp(`^/node_modules/uiohook-napi/(?:src|libuiohook|binding\\.gyp|prebuilds/(?!${platform}-${arch}(?:/|$)))`),
     /^\/node_modules\/koffi\/(?:vendor|doc)(?:\/|$)/,
     new RegExp(`^/node_modules/@koromix/(?!koffi-${platform}-${arch}(?:/|$))`)],
 })

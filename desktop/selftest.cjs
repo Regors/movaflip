@@ -49,6 +49,31 @@ async function selftest(electron, out) {
       step('notepad', await sys.read())
       try { process.kill(notepad.pid) } catch {}
       spawn('taskkill', ['/IM', 'notepad.exe', '/F'], {stdio: 'ignore'})
+      await sleep(800)
+
+      // Correction while typing: real key presses into an empty Notepad.
+      const blank = path.join(os.tmpdir(), 'movakey-typing.txt')
+      fs.writeFileSync(blank, '')
+      spawn('notepad.exe', [blank], {detached: true, stdio: 'ignore'})
+      await sleep(2500)
+      const typing = require('./live.cjs').live({hook: require('uiohook-napi').uIOhook, sys, decide: (k, l) => ui.typing(k, l)})
+      typing.start()
+      await sleep(500)
+      step('layout', sys.layout())
+      const koffi = require('koffi')
+      const key = koffi.load('user32.dll').func('void __stdcall keybd_event(uint8_t vk, uint8_t scan, uint32_t flags, uintptr_t extra)')
+      const scan = {G: 0x22, H: 0x23, B: 0x30, D: 0x20, S: 0x1f, N: 0x31, ' ': 0x39}
+      for (const ch of 'GHBDSN ') {
+        key(ch.charCodeAt(0), scan[ch], 0, 0)
+        key(ch.charCodeAt(0), scan[ch], 2, 0)
+        await sleep(60)
+      }
+      await sleep(1200)
+      typing.stop()
+      sys.selectAll()
+      await sys.clear(); sys.copy(); await sleep(300)
+      step('typing', await sys.read())
+      spawn('taskkill', ['/IM', 'notepad.exe', '/F'], {stdio: 'ignore'})
     }
   } catch (error) {
     step('error', String(error?.stack || error))
