@@ -2,7 +2,7 @@
   "name": "movakey",
   "productName": "MovaKey",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Local keyboard layout assistant for English, Ukrainian and Russian",
   "main": "desktop/main.cjs",
   "type": "module",
