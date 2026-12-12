@@ -1,6 +1,7 @@
 import type {Suggestion} from './engine.ts'
 import './assistant.css'
 import {t,locale} from './i18n/index.ts'
+import {targets,target} from './translate.ts'
 import openai from '../assets/openai.svg'
 import claude from '../assets/claude.svg'
 import gemini from '../assets/googlegemini.svg'
@@ -10,8 +11,8 @@ type Provider = 'openai'|'claude'|'gemini'
 type Via = 'router'|'direct'
 type Account = {id:Provider,via:Via}
 type Status = {account:Account|null,unreadable?:boolean,error?:string}
-type Task = 'layout'|'check'|'shorten'|'soften'
-type Job = {task:Task,text:string,auto:boolean,language:string,options?:string[],before?:string,after?:string}
+type Task = 'layout'|'check'|'shorten'|'soften'|'translate'
+type Job = {task:Task,text:string,auto:boolean,language:string,options?:string[],before?:string,after?:string,target?:string}
 export type Assistant = {
   status:()=>Promise<Status>
   connect:(id:Provider,via:Via,key?:string)=>Promise<Status>
@@ -31,6 +32,10 @@ export function installAssistant(ai:Assistant,input:HTMLTextAreaElement,getTip:(
   const dialog=$<HTMLDialogElement>('welcome')
   const key=$<HTMLInputElement>('apiKey')
   const live=$<HTMLInputElement>('live')
+  const apps=$<HTMLInputElement>('appsTranslate')
+  apps.checked=localStorage.getItem('translateApps')==='true'
+  apps.onchange=()=>paint()
+  window.addEventListener('movakey:system',()=>paint())
   const choices=document.querySelectorAll<HTMLButtonElement>('[data-model]')
   let account:Account|null=null
   let id:Provider='openai',via:Via='router'
@@ -50,6 +55,12 @@ export function installAssistant(ai:Assistant,input:HTMLTextAreaElement,getTip:(
   function paint(){
     const name=account?names[account.id]:''
     $('autoRow').hidden=!account
+    // Translation in other applications: only with a service and the desktop
+    // integration, and only once the person switches it on.
+    $('appsRow').hidden=!account||document.documentElement.dataset.everywhere!=='true'
+    if(!account)apps.checked=false
+    localStorage.setItem('translateApps',String(apps.checked))
+    $('appsInfo').textContent=t('set.apps.translate.note',{name,language:targets[to.value as keyof typeof targets]??''})
     $('accountTitle').textContent=account?name:t('set.ai.none')
     $<HTMLImageElement>('accountLogo').src=account?logos[account.id]:mark
     $<HTMLImageElement>('replyLogo').src=account?logos[account.id]:mark
@@ -171,6 +182,13 @@ export function installAssistant(ai:Assistant,input:HTMLTextAreaElement,getTip:(
         after:text.slice(end,end+80).split('\n')[0]}
       return {job,start,end}
     }
+    if(task==='translate'){
+      if(start===end){start=0;end=text.length}
+      const part=text.slice(start,end)
+      const lead=part.length-part.trimStart().length
+      const job:Job={task,auto,language:locale,text:part.trim(),target:to.value}
+      return {job,start:start+lead,end:start+lead+job.text.length}
+    }
     if(start===end){
       const left=text.slice(0,start).replace(/[.!?]\s*$/u,'')
       start=Math.max(left.lastIndexOf('\n'),left.lastIndexOf('. '),left.lastIndexOf('? '),left.lastIndexOf('! '))+1
@@ -186,7 +204,7 @@ export function installAssistant(ai:Assistant,input:HTMLTextAreaElement,getTip:(
     reset()
     if(!account||dialog.open||$('editor').hidden)return
     const {job,start,end}=fragment(task,auto)
-    if(!job.text || job.text.length>320){
+    if(!job.text || job.text.length>(task==='translate'?4000:320)){
       if(!auto)toast(t('err.input'))
       return
     }
@@ -233,6 +251,12 @@ export function installAssistant(ai:Assistant,input:HTMLTextAreaElement,getTip:(
   $('ask').onclick=()=>void ask('check')
   $('shorten').onclick=()=>void ask('shorten')
   $('soften').onclick=()=>void ask('soften')
+  const to=$<HTMLSelectElement>('translateTo')
+  for(const [code,name] of Object.entries(targets))to.add(new Option(name,code))
+  to.value=target(input.value,localStorage.getItem('translateTo'),locale)
+  to.onchange=()=>{localStorage.setItem('translateTo',to.value);paint();void ask('translate')}
+  localStorage.setItem('translateTo',to.value)
+  $('translate').onclick=()=>void ask('translate')
   $('dismiss').onclick=reset
   input.addEventListener('input',event=>{
     const edit=event as InputEvent

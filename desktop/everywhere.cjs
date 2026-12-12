@@ -5,7 +5,7 @@
 
 const limit = 12000
 
-function everywhere({sys, ui, wait = ms => new Promise(r => setTimeout(r, ms))}) {
+function everywhere({sys, ui, translate = null, wait = ms => new Promise(r => setTimeout(r, ms))}) {
   let busy = false
 
   // Clear, copy, and wait for the application to fill the clipboard. Office
@@ -43,10 +43,21 @@ function everywhere({sys, ui, wait = ms => new Promise(r => setTimeout(r, ms))})
       }
       if (!text.trim()) return outcome = ui.notice('empty')
       if (text.length > limit) return outcome = ui.notice('long')
-      const choice = await ui.ask(text, caret, {
+      let choice = await ui.ask(text, caret, {
         moved: () => sys.foreground() !== target
       })
       if (choice == null) return outcome = 'cancel'
+      if (typeof choice === 'object') {
+        // Translation: the only path here that sends text to the cloud, and
+        // only because the person picked it in the card.
+        if (!translate) return outcome = ui.notice('cloud', caret)
+        if (text.length > 4000) return outcome = ui.notice('longTranslate', caret)
+        await ui.working('translating', caret)
+        try { choice = await translate(text, choice.translate) }
+        catch { return outcome = ui.notice('cloud', caret) }
+        ui.hide()
+        if (!choice) return outcome = ui.notice('same', caret)
+      }
       if (sys.foreground() !== target) return outcome = ui.notice('moved')
       // Typed or clicked meanwhile? Then the selection is not what we fixed.
       const again = await grab()

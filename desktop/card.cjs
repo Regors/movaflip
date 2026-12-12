@@ -47,7 +47,10 @@ function card({BrowserWindow, globalShortcut, ipcMain, screen}) {
   })
   ipcMain.on('card:choose', (event, text) => {
     if (event.sender !== win?.webContents) return
-    settle?.(typeof text === 'string' ? text : null)
+    if (typeof text === 'string') return settle?.(text)
+    // A request to translate carries only the target language.
+    const to = text?.translate
+    settle?.(typeof to === 'string' && /^[a-z]{2}$/.test(to) ? {translate: to} : null)
   })
 
   // Place the card just under the caret, or the pointer when the
@@ -119,6 +122,13 @@ function card({BrowserWindow, globalShortcut, ipcMain, screen}) {
         if (moved) watch = setInterval(() => { if (moved()) settle?.(null) }, 200)
       })
     },
+    // A notice that stays until the work is done (translation).
+    async working(code, caret) {
+      hide()
+      await present({mode: 'notice', code}, caret)
+      timer = setTimeout(hide, 60000)
+    },
+    hide: () => hide(),
     notice(code, caret) {
       hide()
       void present({mode: 'notice', code}, caret).then(() => { timer = setTimeout(hide, 2200) })

@@ -5,7 +5,7 @@ const path = require('node:path')
 require('./migrate.cjs').migrate(path.join(app.getPath('appData'),'Luma'), app.getPath('userData'))
 const key = 'CommandOrControl+Shift+Space'
 const mac = process.platform === 'darwin'
-let win = null, tray = null, stopAI, flow = null, ui = null, sys = null, typing = null, quitting = false, shortcut = false
+let win = null, tray = null, cloud = null, flow = null, ui = null, sys = null, typing = null, quitting = false, shortcut = false
 
 // Started at login: stay in the tray / menu bar until called.
 const hidden = process.argv.includes('--hidden') || (mac && app.getLoginItemSettings().wasOpenedAtLogin)
@@ -124,14 +124,14 @@ app.on('second-instance',reveal)
 
 app.whenReady().then(()=>{
   if(process.env.MOVAKEY_SELFTEST)return require('./selftest.cjs').selftest(electron, process.env.MOVAKEY_SELFTEST)
-  stopAI = require('./assistant.cjs').assistant(electron,()=>win)
+  cloud = require('./assistant.cjs').assistant(electron,()=>win)
   session.defaultSession.setPermissionRequestHandler((contents,permission,reply)=>{
     reply(contents===win?.webContents && permission==='clipboard-read')
   })
   sys = require('./system.cjs').system(electron)
   if(sys){
     ui = require('./card.cjs').card(electron)
-    flow = require('./everywhere.cjs').everywhere({sys, ui})
+    flow = require('./everywhere.cjs').everywhere({sys, ui, translate: (text, to) => cloud.translate(text, to)})
     ui.warm()
   }
   const fromWindow = event => event.senderFrame===win?.webContents.mainFrame
@@ -161,6 +161,6 @@ app.on('before-quit',()=>{quitting = true})
 app.on('will-quit',()=>{
   typing?.stop()
   globalShortcut.unregisterAll()
-  stopAI?.()
+  cloud?.stop()
   ui?.destroy()
 })

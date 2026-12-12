@@ -53,7 +53,8 @@
 <div id="announce" class="sr" aria-live="polite"></div>
 <div class="bottom"><div class="aiLine"><span id="count"></span>
 <div id="aiActions" hidden><button id="ask"><i data-lucide="sparkles"></i><span data-t="ai.check"></span></button>
-<button id="shorten" data-t="ai.shorten"></button><button id="soften" data-t="ai.soften"></button></div></div><div class="actions">
+<button id="shorten" data-t="ai.shorten"></button><button id="soften" data-t="ai.soften"></button>
+<span class="translate"><button id="translate"><i data-lucide="languages"></i><span data-t="ai.translate"></span></button><select id="translateTo" data-t-label="ai.translateTo"></select></span></div></div><div class="actions">
 <button id="all" hidden></button>
 <button id="paste"><i data-lucide="clipboard"></i><span data-t="action.paste"></span></button>
 <button id="copy"><i data-lucide="copy"></i><span data-t="action.copy"></span></button>
@@ -102,6 +103,7 @@
 <div class="group card">
 <div id="accountRow" class="row"><span class="mark"><img id="accountLogo" src="./assets/logo.svg" alt=""></span><span><b id="accountTitle"></b><small id="accountInfo"></small></span><button id="manage"></button></div>
 <label id="autoRow" class="row" hidden><span><b data-t="set.live"></b><small data-t="set.live.note"></small></span><input type="checkbox" id="live" role="switch"></label>
+<label id="appsRow" class="row" hidden><span><b data-t="set.apps.translate"></b><small id="appsInfo"></small></span><input type="checkbox" id="appsTranslate" role="switch"></label>
 </div>
 </div>
 <h3 class="caption" data-t="set.language"></h3>

@@ -140,6 +140,9 @@ mark.current{box-shadow:inset 0 -2px 0 var(--mark-line)}
 #aiActions{gap:2px}
 #aiActions button{font-size:13px}
 #ask svg{color:var(--accent)}
+.translate{display:flex;align-items:center;margin-left:4px;border-radius:9px;box-shadow:inset 0 0 0 1px var(--line)}
+.translate button{padding-right:6px}
+#translateTo{font-size:13px;color:var(--ink-2);background-color:transparent;padding:6px 24px 6px 4px;background-position:right 8px center;max-width:120px}
 
 .samples{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin-top:22px;font-size:13px;color:var(--ink-3)}
 .samples span{margin-right:4px}

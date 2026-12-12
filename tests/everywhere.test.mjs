@@ -175,3 +175,32 @@ test('very long selections are declined politely',async()=>{
   const {sys} = desk({value: 'a'.repeat(13000), start: 0, end: 13000})
   assert.equal(await everywhere({sys, ui: answer(l => l[0].text), wait}).run(), 'long')
 })
+
+test('translate in the card: only after the choice, then replaced in place',async()=>{
+  const {app, sys} = desk({value: 'Добрий день, колеги', start: 0, end: 19})
+  const sent = []
+  const ui = {...answer(() => ({translate: 'en'})), working: async c => { ui.notices.push(c) }, hide: () => {}}
+  const translate = async (text, to) => { sent.push([text, to]); return 'Good afternoon, colleagues' }
+  ui.ask = async () => ({translate: 'en'})
+  assert.equal(await everywhere({sys, ui, wait, translate}).run(), 'replaced')
+  assert.deepEqual(sent, [['Добрий день, колеги', 'en']])
+  assert.equal(app.value, 'Good afternoon, colleagues')
+  assert.deepEqual(ui.notices, ['translating'])
+  assert.deepEqual(app.clip, {text: 'keep me', html: '<b>keep me</b>'})
+})
+
+test('translate fails or moves: nothing pasted, clipboard restored',async()=>{
+  for (const [translate, expect] of [[async () => { throw new Error('auth') }, 'cloud'], [async () => null, 'same']]) {
+    const {app, sys} = desk({value: 'Привіт', start: 0, end: 6})
+    const ui = {...answer(() => null), working: async () => {}, hide: () => {}}
+    ui.ask = async () => ({translate: 'en'})
+    assert.equal(await everywhere({sys, ui, wait, translate}).run(), expect)
+    assert.equal(app.value, 'Привіт')
+    assert.ok(!app.log.includes('paste'))
+  }
+  const {app, sys} = desk({value: 'Привіт', start: 0, end: 6})
+  const ui = {...answer(() => null), working: async () => {}, hide: () => {}}
+  ui.ask = async () => ({translate: 'en'})
+  assert.equal(await everywhere({sys, ui, wait, translate: async () => { app.window = 'chrome'; return 'Hi' }}).run(), 'moved')
+  assert.equal(app.value, 'Привіт')
+})

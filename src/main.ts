@@ -417,6 +417,8 @@ if(native) {
   if(settings.getItem('shortcut')!=='false')void setShortcut(true)
   void native.system?.().then(system=>{
     if(!system)return
+    document.documentElement.dataset.everywhere=String(system.everywhere)
+    window.dispatchEvent(new Event('movakey:system'))
     if(system.everywhere){
       $('#shortcutTitle').textContent=t('set.everywhere')
       $('#shortcutInfo').textContent=t('set.everywhere.note',{key:native.key})

@@ -80,11 +80,23 @@ function assistant({app,safeStorage,shell,ipcMain},window) {
     active?.abort()
     const task=active=new AbortController()
     try{
-      const result=await suggest(account,job,AbortSignal.any([task.signal,AbortSignal.timeout(18000)]))
+      const result=await suggest(account,job,AbortSignal.any([task.signal,AbortSignal.timeout(job?.task==='translate'?45000:18000)]))
       task.signal.throwIfAborted()
       return {result}
     }finally{if(active===task)active=undefined}
   })
-  return stop
+  // Translation for the card in other applications. Same account, same
+  // limits; the card asks only after the person chose "Translate".
+  async function translate(text,target){
+    if(!account)throw new Error('auth')
+    active?.abort()
+    const task=active=new AbortController()
+    try{
+      const result=await suggest(account,{task:'translate',text,target,auto:false,language:'uk'},
+        AbortSignal.any([task.signal,AbortSignal.timeout(45000)]))
+      return result?.text??null
+    }finally{if(active===task)active=undefined}
+  }
+  return {stop,translate}
 }
 module.exports={assistant}

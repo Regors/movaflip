@@ -7,6 +7,7 @@ import './card.css'
 import {proposals, type Proposal} from './everywhere.ts'
 import type {Language} from './engine.ts'
 import {t, translate, type Key} from './i18n/index.ts'
+import {targets} from './translate.ts'
 import {Typist, type Key as Press, type Action} from './typing.ts'
 
 type Show = {mode: 'ask', text: string} | {mode: 'notice', code: string}
@@ -16,7 +17,7 @@ declare global {
       onShow: (callback: (job: Show) => void) => void,
       onKey: (callback: (key: 'up'|'down'|'apply') => void) => void,
       ready: (size: {width: number, height: number, count: number}) => void,
-      choose: (text: string | null) => void,
+      choose: (text: string | {translate: string} | null) => void,
       onTyping: (callback: (key: Press, layout: Language | null) => Action | null) => void
     }
   }
@@ -24,7 +25,8 @@ declare global {
 
 translate()
 const card = document.querySelector<HTMLElement>('#card')!
-let list: Proposal[] = []
+type Option = Proposal | {kind: 'translate', text: string, label: string, to: string}
+let list: Option[] = []
 let on = 0
 
 function settings() {
@@ -57,14 +59,19 @@ function report() {
 function ask(text: string) {
   const {prefer, ignored} = settings()
   list = proposals(text, prefer, ignored)
+  // Translation is a cloud request: offered only once switched on in settings.
+  const to = localStorage.getItem('translateTo') ?? ''
+  if (localStorage.getItem('translateApps') === 'true' && to in targets)
+    list.push({kind: 'translate', text: to, label: t('card.translate'), to: targets[to as keyof typeof targets]})
   card.replaceChildren()
   if (!list.length) return notice('nothing', true)
   list.forEach((p, i) => {
     const option = el('button', 'option')
     option.setAttribute('role', 'option')
-    option.append(el('span', '', p.label), el('small', '', p.kind === 'flip' ? t('card.flip') + ' → ' + p.to : p.to), el('kbd', '', 'Tab'))
+    option.append(el('span', '', p.label), el('small', '', p.kind === 'flip' ? t('card.flip') + ' → ' + p.to : p.kind === 'translate' ? '→ ' + p.to : p.to), el('kbd', '', 'Tab'))
+    if (p.kind === 'translate') option.classList.add('cloud')
     option.onmouseenter = () => highlight(i)
-    option.onclick = () => window.card.choose(list[i].text)
+    option.onclick = () => choose(i)
     card.append(option)
   })
   const foot = el('div', 'foot')
@@ -74,6 +81,11 @@ function ask(text: string) {
   card.append(foot)
   highlight(0)
   report()
+}
+
+function choose(index: number) {
+  const p = list[index]
+  window.card.choose(p.kind === 'translate' ? {translate: p.text} : p.text)
 }
 
 function notice(code: string, calm = false) {
@@ -87,7 +99,7 @@ function notice(code: string, calm = false) {
 window.card.onShow(job => job.mode === 'ask' ? ask(job.text) : notice(job.code))
 window.card.onKey(key => {
   if (!list.length) return
-  if (key === 'apply') window.card.choose(list[on].text)
+  if (key === 'apply') choose(on)
   else highlight(on + (key === 'down' ? 1 : -1))
 })
 
