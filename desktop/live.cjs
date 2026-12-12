@@ -35,13 +35,22 @@ function meaning(event, capsLock) {
 }
 
 // hook: uiohook-napi's uIOhook; decide(key, layout) → Promise<action|null>.
+// Programs where typing correction never acts: terminals, password
+// managers, remote desktops. The person can add more in Settings.
+const always = ['windowsterminal.exe', 'wt.exe', 'cmd.exe', 'powershell.exe', 'pwsh.exe', 'conhost.exe', 'putty.exe',
+  'mintty.exe', 'alacritty.exe', 'wezterm-gui.exe', 'keepass.exe', 'keepassxc.exe', '1password.exe', 'bitwarden.exe',
+  'mstsc.exe', 'vmconnect.exe']
+
 function live({hook, sys, decide, now = Date.now}) {
   let on = false
+  let excluded = new Set(always)
   let echo = {backspaces: 0, until: 0}  // our own Backspaces coming back through the hook
   let chain = Promise.resolve()
 
   async function act(action) {
     if (!action) return
+    // Password fields (macOS reports them) and excluded programs: hands off.
+    if (sys.secure?.() || excluded.has(sys.app?.() ?? '')) return
     echo = {backspaces: action.erase, until: now() + 400}
     sys.type(action.erase, action.insert)
     sys.switchTo(action.layout)
@@ -68,8 +77,9 @@ function live({hook, sys, decide, now = Date.now}) {
   return {
     start() { if (on) return true; hook.start(); on = true; return true },
     stop() { if (!on) return; on = false; hook.stop() },
+    exclude(names) { excluded = new Set([...always, ...names.map(n => String(n).trim().toLowerCase()).filter(Boolean)]) },
     get on() { return on }
   }
 }
 
-module.exports = {live, meaning}
+module.exports = {live, meaning, always}

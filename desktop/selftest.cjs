@@ -39,6 +39,7 @@ async function selftest(electron, out) {
       const notepad = spawn('notepad.exe', [file], {detached: true, stdio: 'ignore'})
       await sleep(2500)
       step('foreground', sys.foreground())
+      step('app', sys.app())
       sys.selectAll()
       const flow = require('./everywhere.cjs').everywhere({sys, ui})
       accept()

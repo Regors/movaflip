@@ -51,6 +51,14 @@ function windows(koffi) {
   const layouts = user32.func('int __stdcall GetKeyboardLayoutList(int count, _Out_ uint64_t *list)')
   const post = user32.func('bool __stdcall PostMessageW(void* hwnd, uint32_t message, uintptr_t w, intptr_t l)')
   const toggled = user32.func('int16_t __stdcall GetKeyState(int vk)')
+  const owner = user32.func('uint32_t __stdcall GetWindowThreadProcessId(void* hwnd, _Out_ uint32_t *pid)')
+  const kernel32 = koffi.load('kernel32.dll')
+  const openProcess = kernel32.func('void* __stdcall OpenProcess(uint32_t access, bool inherit, uint32_t pid)')
+  const imageName = kernel32.func('bool __stdcall QueryFullProcessImageNameW(void* process, uint32_t flags, void* name, _Inout_ uint32_t *size)')
+  const closeHandle = kernel32.func('bool __stdcall CloseHandle(void* handle)')
+  // The program in front, as its file name ("windowsterminal.exe"),
+  // remembered per window so typing does not ask the system on every word.
+  let lastWindow = null, lastApp = ''
   const KEYBDINPUT = koffi.struct('MovaKeyKeyboardInput', {wVk: 'uint16_t', wScan: 'uint16_t', dwFlags: 'uint32_t', time: 'uint32_t', dwExtraInfo: 'uintptr_t'})
   // INPUT is a type and a union whose largest member is 32 bytes: 40 in all.
   const INPUT = koffi.struct('MovaKeyInput', {type: 'uint32_t', ki: KEYBDINPUT, pad: koffi.array('uint8_t', 8)})
@@ -85,6 +93,23 @@ function windows(koffi) {
     foreground: () => {
       const hwnd = foreground()
       return hwnd ? String(koffi.address(hwnd)) : 'none'
+    },
+    app: () => {
+      const hwnd = foreground()
+      if (!hwnd) return ''
+      const id = String(koffi.address(hwnd))
+      if (id === lastWindow) return lastApp
+      const pid = [0]
+      owner(hwnd, pid)
+      let name = ''
+      const process = pid[0] ? openProcess(0x1000, false, pid[0]) : null
+      if (process) {
+        const buffer = Buffer.alloc(1040), size = [520]
+        if (imageName(process, 0, buffer, size)) name = buffer.toString('utf16le', 0, size[0] * 2).split('\\').pop().toLowerCase()
+        closeHandle(process)
+      }
+      lastWindow = id
+      return lastApp = name
     },
     caret: () => {
       const hwnd = foreground()

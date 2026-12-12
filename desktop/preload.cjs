@@ -18,6 +18,7 @@ contextBridge.exposeInMainWorld('movakey',{
   access: ()=>ipcRenderer.invoke('access'),
   locale: code=>ipcRenderer.invoke('locale',code),
   license: (action,value)=>ipcRenderer.invoke('license',action,value),
+  exclude: list=>ipcRenderer.invoke('exclude',list),
   update: (action,value)=>ipcRenderer.invoke('update',action,value),
   onUpdate: callback=>ipcRenderer.on('update',(_event,state)=>callback(state))
 })

@@ -21,6 +21,7 @@ declare global {
       access?: ()=>Promise<boolean>,
       locale?: (code:string)=>Promise<void>,
       license?: (action:'status'|'activate'|'remove'|'buy',value?:string)=>Promise<License|null>,
+      exclude?: (list:string[])=>Promise<boolean>,
       update?: (action:'state'|'check'|'install'|'open'|'auto',value?:boolean)=>Promise<Update|null>,
       onUpdate?: (callback:(state:Update)=>void)=>void
     }
@@ -447,9 +448,15 @@ if(native) {
       typing.checked=on&&await native.typing!(on)
       settings.setItem('typing',String(typing.checked))
     }
-    typing.onchange=()=>void setTyping(typing.checked)
-    native.onTyping?.(on=>{typing.checked=on;settings.setItem('typing',String(on))})
-    if(system.typing&&settings.getItem('typing')==='true')void setTyping(true)
+    typing.onchange=()=>{void setTyping(typing.checked);exclusions.hidden=!typing.checked||system.mac}
+    // Per-program exclusions (Windows reports the program in front).
+    const exclusions=$('#excludeRow'),field=check('exclude')
+    field.value=settings.getItem('excludedApps')??''
+    const sendList=()=>void native.exclude?.(field.value.split(/[,;\s]+/).filter(Boolean))
+    field.onchange=()=>{settings.setItem('excludedApps',field.value);sendList()}
+    sendList()
+    native.onTyping?.(on=>{typing.checked=on;settings.setItem('typing',String(on));exclusions.hidden=!on||system.mac})
+    if(system.typing&&settings.getItem('typing')==='true')void setTyping(true).then(()=>{exclusions.hidden=!typing.checked||system.mac})
     const login=check('login')
     $('#loginRow').hidden=false
     $('#loginInfo').textContent=t(system.mac?'set.login.mac':'set.login.win')

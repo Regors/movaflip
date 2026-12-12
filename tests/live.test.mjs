@@ -23,6 +23,8 @@ function desk(layout = 'en') {
     return ch === lower ? out : out.toUpperCase()
   }
   const sys = {
+    app: () => app.program ?? 'notepad.exe',
+    secure: () => !!app.secure,
     capsLock: () => app.caps,
     layout: () => app.layout,
     switchTo: l => { app.layout = l; return true },
@@ -105,4 +107,18 @@ test('switched off: nothing happens',async()=>{
   d.flow.stop()
   await d.type('ghbdsn ')
   assert.equal(d.app.screen, 'ghbdsn ')
+})
+
+test('terminals, password managers, password fields and listed apps are left alone',async()=>{
+  for (const [setup, why] of [[a => { a.program = 'windowsterminal.exe' }, 'terminal'], [a => { a.program = 'keepassxc.exe' }, 'passwords'],
+    [a => { a.secure = true }, 'secure input'], [(a, flow) => { a.program = 'telegram.exe'; flow.exclude(['Telegram.exe']) }, 'listed']]) {
+    const d = desk('en')
+    setup(d.app, d.flow)
+    await d.type('ghbdsn ')
+    assert.equal(d.app.screen, 'ghbdsn ', why)
+  }
+  const d = desk('en')
+  d.flow.exclude(['Telegram.exe'])
+  await d.type('ghbdsn ')
+  assert.equal(d.app.screen, 'привіт ', 'other programs still get fixed')
 })

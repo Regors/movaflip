@@ -69,6 +69,9 @@ function setShortcut(enabled) {
   return enabled ? shortcut : true
 }
 
+// Programs the person asked MovaKey to leave alone while typing.
+let excludedApps = []
+
 // Correction while typing (Punto-like). Off until switched on in settings.
 function setTyping(on) {
   if(!flow || !sys?.type)return false
@@ -77,6 +80,7 @@ function setTyping(on) {
   if(!trusted()){ trusted(true); return false }
   try {
     typing ??= require('./live.cjs').live({hook: require('uiohook-napi').uIOhook, sys, decide: (key, layout) => ui.typing(key, layout)})
+    typing.exclude(excludedApps)
     typing.start()
   } catch (error) {
     console.error('MovaKey: keyboard hook unavailable', error)
@@ -168,6 +172,12 @@ app.whenReady().then(()=>{
       if(action==='buy'){ const url=require('./license-config.json').buy; if(/^https:\/\//.test(url))void shell.openExternal(url); return lic.status() }
       return lic.status()
     }catch(error){ return {...lic.status(), error: error.message} }
+  })
+  ipcMain.handle('exclude',(event,list)=>{
+    if(!fromWindow(event)||!Array.isArray(list))return false
+    excludedApps=list.filter(n=>typeof n==='string'&&n.length<80).slice(0,50)
+    typing?.exclude(excludedApps)
+    return true
   })
   ipcMain.handle('update',async(event,action,value)=>{
     if(!fromWindow(event)||!up)return null
