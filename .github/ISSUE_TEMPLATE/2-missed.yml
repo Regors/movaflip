@@ -1,0 +1,27 @@
+name: "🙈 MovaKey не помітив"
+description: Слово набране не в тій розкладці, а підказки немає
+title: "Не помітив: "
+labels: ["пропущена помилка"]
+body:
+  - type: markdown
+    attributes:
+      value: "⚠️ Не вставляйте особисті дані. Вистачить фрази, на якій це повторюється."
+  - type: input
+    id: text
+    attributes:
+      label: Фраза, як її надруковано
+      placeholder: "Ghbdsn, zr cghfdb?"
+    validations:
+      required: true
+  - type: input
+    id: expected
+    attributes:
+      label: Що мало бути
+      placeholder: "Привіт, як справи?"
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Деталі
+      description: Версія, налаштування, мова над текстом

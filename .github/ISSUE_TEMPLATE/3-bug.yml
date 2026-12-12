@@ -1,0 +1,32 @@
+name: "🐞 Баг"
+description: Щось зламалося, зависло чи виглядає дивно
+labels: ["баг"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Що сталося
+      description: Кроки, щоб повторити, і що ви очікували побачити
+    validations:
+      required: true
+  - type: dropdown
+    id: build
+    attributes:
+      label: Версія
+      options:
+        - MovaKey.html у браузері
+        - Windows
+        - macOS
+        - Зібрано з коду
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Система й браузер
+      placeholder: "Windows 11, Chrome 143"
+  - type: textarea
+    id: extra
+    attributes:
+      label: Знімок екрана чи помилка з консолі
+      description: Перевірте, що на знімку немає особистого

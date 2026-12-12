@@ -1,0 +1,29 @@
+name: Тести
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Рушій і правила редактора
+        run: npm test
+      - name: Збирання
+        run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Браузерні тести
+        run: npm run test:ui

@@ -1,0 +1,50 @@
+name: "😬 MovaKey виправив дарма"
+description: Підказка чи автозаміна там, де все й так було правильно
+title: "Дарма: "
+labels: ["хибна підказка"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Дякуємо! Це найцінніший тип звіту: хибна підказка гірша за пропущену.
+        ⚠️ Не вставляйте паролі, адреси, номери чи робоче листування. Імена можна замінити на вигадані.
+  - type: input
+    id: text
+    attributes:
+      label: Фраза
+      description: Мінімальний текст, на якому це повторюється
+      placeholder: "наприклад: відкрий vs code і запусти тести"
+    validations:
+      required: true
+  - type: input
+    id: suggestion
+    attributes:
+      label: Що запропонував MovaKey
+      placeholder: "мі сщву"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Як це сталося
+      options:
+        - Лише підсвітка й підказка
+        - Автоматична заміна
+        - «Виправити все»
+        - ШІ-помічник
+    validations:
+      required: true
+  - type: dropdown
+    id: build
+    attributes:
+      label: Версія
+      options:
+        - MovaKey.html у браузері
+        - Windows
+        - macOS
+        - Зібрано з коду
+  - type: textarea
+    id: notes
+    attributes:
+      label: Що ще варто знати
+      description: Налаштування «Я переважно пишу», обрана мова над текстом, словник

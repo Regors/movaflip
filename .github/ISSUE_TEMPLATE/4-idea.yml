@@ -1,0 +1,11 @@
+name: "💡 Ідея"
+description: Чого бракує MovaKey
+labels: ["ідея"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Що хочеться
+      description: Опишіть ситуацію, а не лише рішення. «Коли я пишу в Telegram…» корисніше, ніж «додайте кнопку»
+    validations:
+      required: true
