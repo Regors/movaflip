@@ -19,10 +19,13 @@ declare global {
       login?: (on:boolean)=>Promise<boolean>,
       access?: ()=>Promise<boolean>,
       locale?: (code:string)=>Promise<void>,
-      license?: (action:'status'|'activate'|'remove'|'buy',value?:string)=>Promise<License|null>
+      license?: (action:'status'|'activate'|'remove'|'buy',value?:string)=>Promise<License|null>,
+      update?: (action:'state'|'check'|'install'|'open'|'auto',value?:boolean)=>Promise<Update|null>,
+      onUpdate?: (callback:(state:Update)=>void)=>void
     }
   }
 }
+type Update = {status:string,current:string,version?:string,progress?:number,error?:string|null}
 type License = {state:string,pro:boolean,name?:string,expires?:number|null,days?:number,buy?:string,error?:string}
 translate()
 const $ = <T extends HTMLElement=HTMLElement>(selector:string) => document.querySelector<T>(selector)!
@@ -476,6 +479,26 @@ if(native) {
     button('licRemove').onclick=async()=>show(await native.license!('remove'))
     button('licBuy').onclick=async()=>show(await native.license!('buy'))
     void native.license('status').then(show)
+  }
+  // Updates: quiet by default; the settings show where things stand.
+  if(native.update){
+    const auto=check('upAuto'),action=button('upAction')
+    const show=(u:Update|null)=>{
+      if(!u)return
+      $('#updateGroup').hidden=false
+      $('#upVersion').textContent=t('up.version',{version:u.current})
+      const key=u.status==='error'&&u.error==='verify'?'up.verify':('up.'+u.status) as 'up.latest'
+      $('#upState').textContent=t(key,{version:u.version??'',progress:u.progress??0})
+      const next=u.status==='ready'?'restart':u.status==='available'?'download':'check'
+      action.textContent=t(('up.'+next) as 'up.check')
+      action.classList.toggle('primary',next!=='check')
+      action.disabled=['checking','downloading','installing','unsupported'].includes(u.status)
+      action.onclick=async()=>show(await native.update!(next==='restart'?'install':next==='download'?'open':'check'))
+    }
+    auto.checked=settings.getItem('autoUpdate')!=='false'
+    auto.onchange=async()=>{settings.setItem('autoUpdate',String(auto.checked));show(await native.update!('auto',auto.checked))}
+    native.onUpdate?.(show)
+    void native.update('auto',auto.checked).then(show)
   }
   native.receive(text=>{
     navigate('editor')

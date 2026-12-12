@@ -274,10 +274,17 @@ test('licence: trial, a wrong key, an owner key; translation through MovaKey Clo
       return state
     }
     m.ai.status=async()=>({account:null,cloud:true})
+    window.__update=[]
+    m.update=async(action,value)=>{window.__update.push(action);return {status:'ready',current:'0.4.0',version:'0.4.1'}}
+    m.onUpdate=()=>{}
   })
   await page.reload()
   await page.click('[data-page=settings]')
   assert.equal(await page.textContent('#licState'),'Пробний період')
+  assert.equal(await page.textContent('#upVersion'),'MovaKey 0.4.0')
+  assert.equal(await page.textContent('#upState'),'Версія 0.4.1 готова — встановиться під час перезапуску')
+  await page.click('#upAction')
+  await page.waitForFunction(()=>window.__update.includes('install'))
   assert.equal(await page.textContent('#licNote'),'Ще 9 днів з усіма можливостями.')
   assert.equal(await page.isVisible('#licBuy'),true)
   await page.fill('#licKey','hello')

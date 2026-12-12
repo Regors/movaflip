@@ -5,7 +5,7 @@ const path = require('node:path')
 require('./migrate.cjs').migrate(path.join(app.getPath('appData'),'Luma'), app.getPath('userData'))
 const key = 'CommandOrControl+Shift+Space'
 const mac = process.platform === 'darwin'
-let win = null, tray = null, cloud = null, lic = null, flow = null, ui = null, sys = null, typing = null, quitting = false, shortcut = false
+let win = null, tray = null, cloud = null, lic = null, up = null, flow = null, ui = null, sys = null, typing = null, quitting = false, shortcut = false
 
 // Started at login: stay in the tray / menu bar until called.
 const hidden = process.argv.includes('--hidden') || (mac && app.getLoginItemSettings().wasOpenedAtLogin)
@@ -100,6 +100,10 @@ function paintTray() {
     {type: 'separator'},
     {label: w.login, type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin, click: item => login(item.checked)},
     {type: 'separator'},
+    up?.state.status === 'ready' ? {label: w.restart, click: () => { if (up.install()) { quitting = true; app.quit() } }} :
+      up?.state.status === 'available' ? {label: `${w.update} · ${up.state.version}`, click: () => up.open()} :
+      {label: w.update, enabled: !['checking', 'downloading', 'unsupported'].includes(up?.state.status), click: () => void up?.check({manual: true})},
+    {type: 'separator'},
     {label: w.quit, role: 'quit'}
   ]))
 }
@@ -135,6 +139,9 @@ app.whenReady().then(()=>{
   void lic.refresh()
   setInterval(() => void lic.refresh(), 12 * 3600000).unref?.()
   cloud = require('./assistant.cjs').assistant(electron,()=>win,lic)
+  up = require('./updater.cjs').updater({app, shell, publicKey: require('./license.cjs').publicKeyFrom(require('./license-config.json').publicKey),
+    onChange: state => { paintTray(); win?.webContents.send('update', state) }})
+  up.start(true)
   session.defaultSession.setPermissionRequestHandler((contents,permission,reply)=>{
     reply(contents===win?.webContents && permission==='clipboard-read')
   })
@@ -162,6 +169,14 @@ app.whenReady().then(()=>{
       return lic.status()
     }catch(error){ return {...lic.status(), error: error.message} }
   })
+  ipcMain.handle('update',async(event,action,value)=>{
+    if(!fromWindow(event)||!up)return null
+    if(action==='check')return await up.check({manual:true})
+    if(action==='install'&&up.install()){ quitting=true; app.quit(); return up.state }
+    if(action==='open')up.open()
+    if(action==='auto'&&typeof value==='boolean')up.setAuto(value)
+    return {...up.state}
+  })
   ipcMain.handle('login',(event,on)=>fromWindow(event) && typeof on==='boolean' ? login(on) : false)
   ipcMain.handle('locale',(event,code)=>{
     if(!fromWindow(event)||typeof code!=='string'||!/^[a-z]{2}$/.test(code)||locale===code)return
@@ -184,7 +199,11 @@ app.whenReady().then(()=>{
 })
 // The tray keeps MovaKey alive; without one, closing the last window quits.
 app.on('window-all-closed',()=>{if(!tray && !mac)app.quit()})
-app.on('before-quit',()=>{quitting = true})
+app.on('before-quit',()=>{
+  // A downloaded update installs quietly as MovaKey quits (Windows).
+  if(!quitting && up?.state.status === 'ready') up.install({restart: false})
+  quitting = true
+})
 app.on('will-quit',()=>{
   typing?.stop()
   globalShortcut.unregisterAll()

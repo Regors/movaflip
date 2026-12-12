@@ -100,12 +100,15 @@ jobs:
       - name: Публікація
         env:
           GH_TOKEN: ${{ github.token }}
+          MOVAKEY_SIGNING_KEY: ${{ secrets.MOVAKEY_SIGNING_KEY }}
         run: |
           V=${GITHUB_REF_NAME#v}
           mkdir upload
           cp release/MovaKey.html upload/MovaKey-$V-demo.html
           find artifacts -name '*.exe' -o -name '*.dmg' | xargs -I{} cp {} upload/
           (cd upload && sha256sum * > SHA256SUMS.txt)
+          # Updates check this signature once the owner has a signing key.
+          if [ -n "$MOVAKEY_SIGNING_KEY" ]; then node tools/sign-sums.mjs upload/SHA256SUMS.txt; fi
           ls -la upload
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" upload/* --clobber
