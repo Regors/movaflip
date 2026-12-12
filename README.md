@@ -11,11 +11,11 @@
 
 <p align="center">
   <a href="https://github.com/Regors/movakey/actions/workflows/ci.yml"><img src="https://github.com/Regors/movakey/actions/workflows/ci.yml/badge.svg" alt="Тести"></a>
-  <a href="https://github.com/Regors/movakey/releases/latest"><img src="https://img.shields.io/github/v/release/Regors/movakey?include_prereleases&label=%D0%B2%D0%B5%D1%80%D1%81%D1%96%D1%8F&color=6AB7F3" alt="Версія"></a>
+  <a href="https://github.com/Regors/movakey/releases"><img src="https://img.shields.io/github/v/release/Regors/movakey?include_prereleases&label=%D0%B2%D0%B5%D1%80%D1%81%D1%96%D1%8F&color=6AB7F3" alt="Версія"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Regors/movakey/releases/latest">⬇️ Завантажити</a> ·
+  <a href="https://github.com/Regors/movakey/releases">⬇️ Завантажити</a> ·
   <a href="docs/blog/">📝 Блог</a> ·
   <a href="CHANGELOG.md">🗒️ Що нового</a> ·
   <a href="https://github.com/Regors/movakey/issues/new/choose">🐞 Повідомити про помилку</a>
@@ -63,7 +63,7 @@
 
 ## 🚀 Спробувати
 
-Найпростіше — завантажити **`MovaKey-0.2.1.html`** з [останнього релізу](https://github.com/Regors/movakey/releases/latest) і відкрити в браузері. Нічого не встановлюється, усе працює локально, без мережі.
+Найпростіше — завантажити **`MovaKey-0.2.1.html`** з [останнього релізу](https://github.com/Regors/movakey/releases) і відкрити в браузері. Нічого не встановлюється, усе працює локально, без мережі.
 
 Настільні збірки теж є в релізі:
 
