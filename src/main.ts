@@ -1,6 +1,6 @@
 import '@fontsource-variable/inter/index.css'
 import './style.css'
-import {createIcons,SquarePen,BookOpen,Settings2,ShieldCheck,Languages,ChevronDown,Undo2,Redo2,Trash2,Clipboard,Copy,Sparkles,ArrowRight,X,ExternalLink} from 'lucide'
+import {createIcons,createElement,ShieldCheck,Languages,ChevronDown,Undo2,Redo2,Trash2,Clipboard,Copy,Sparkles,ArrowRight,X,ExternalLink} from 'lucide'
 import {installAssistant,type Assistant} from './assistant.ts'
 import {analyze,type Target,type Suggestion} from './engine.ts'
 import {boundary,choose,follow,pending} from './editing.ts'
@@ -26,6 +26,8 @@ const initial = 'Привет! Я уже на месте.\nRfr ltkf?'
 const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl+'
 let target:Target='auto'
 let tip:Suggestion|undefined
+// Unambiguous suggestions that "Исправить все" may apply together.
+let certain:Suggestion[]=[]
 const skipped = new Map<number,string>()
 let toastTimer:number
 let showingDemo = true
@@ -43,9 +45,9 @@ function toast(message:string) {
 }
 
 const pages = {
-  editor:['Умный редактор','Набирайте текст, а Luma подскажет, где сменить раскладку.'],
-  dictionary:['Личный словарь','Добавьте слова, которые Luma должна оставлять без изменений.'],
-  settings:['Настройки','Выберите, как Luma будет помогать вам при наборе.']
+  editor:['Редактор',''],
+  dictionary:['Словарь','Слова, которые Luma оставляет как есть.'],
+  settings:['Настройки','Как Luma помогает при наборе.']
 }
 function navigate(page:keyof typeof pages) {
   clearAI?.()
@@ -57,6 +59,7 @@ function navigate(page:keyof typeof pages) {
   }
   $('h1').textContent=pages[page][0]
   $('#subtitle').textContent=pages[page][1]
+  $('.heading').classList.toggle('quiet',page==='editor')
   document.title='Luma · '+pages[page][0]
 }
 document.querySelectorAll<HTMLButtonElement>('[data-page]').forEach(el=>el.onclick=()=>navigate(el.dataset.page as keyof typeof pages))
@@ -69,9 +72,20 @@ function draw() {
   clearAI?.()
   const value=input.value
   const caret=input.selectionEnd
-  const tips=analyze(value,target,ignored).filter(t=>!skipped.has(t.start) &&
-    !(t.end===caret && pending(value,caret,typing)))
+  let tips=analyze(value,target,ignored)
+  // The word under the caret waits; words before it in the same phrase do not.
+  const open=pending(value,caret,typing) ? tips.find(t=>t.end===caret) : undefined
+  if(open) {
+    const word=value.slice(0,caret).search(/\S+$/u)
+    tips=tips.filter(t=>t!==open)
+    if(open.start<word) tips.push(...analyze(value.slice(0,word),target,ignored).filter(t=>t.start>=open.start))
+    tips.sort((a,b)=>a.start-b.start)
+  }
+  tips=tips.filter(t=>skipped.get(t.start)!==t.original)
   tip=choose(tips,caret)
+  certain=tips.filter(t=>t.alternatives.length===1)
+  button('all').hidden=certain.length<2
+  button('all').textContent='Исправить все · '+certain.length
   mirror.replaceChildren()
   let pos=0
   if(check('highlight').checked) for(const item of tips) {
@@ -89,14 +103,18 @@ function draw() {
   button('undo').disabled=!past.length
   button('redo').disabled=!future.length
   $('.advice').classList.toggle('clean',!tip)
-  $('#note').textContent=tip?'Подсказка Luma':value?'Ошибок раскладки не найдено':'Здесь появятся подсказки'
+  $('#note').textContent=!tip?'':tip.alternatives.length>1?'Возможно, другая раскладка — выберите вариант':
+    tips.length>1?'Похоже, другая раскладка · ещё '+(tips.length-1):'Похоже, другая раскладка'
   $('#direction').textContent=tip?(tip.from+' → '+tip.to).toUpperCase():''
   $('#wrong').textContent=tip?.original||''
   $('#correct').textContent=tip?.replacement||''
   $('#alternatives').replaceChildren()
   for (const item of tip?.alternatives.slice(1) || []) {
     const alternative=document.createElement('button')
-    alternative.textContent=item.text+' · '+item.to.toUpperCase()
+    const lang=document.createElement('small')
+    lang.textContent=item.to.toUpperCase()
+    alternative.append(item.text,lang)
+    alternative.title='Заменить на «'+item.text+'»'
     alternative.onclick=()=>apply(item.text)
     $('#alternatives').append(alternative)
   }
@@ -149,7 +167,7 @@ function apply(replacement=tip?.replacement) {
 let composing=false
 input.addEventListener('compositionstart',()=>composing=true)
 input.addEventListener('compositionend',()=>{composing=false;draw()})
-const last={kind:'',at:0}
+const last={kind:'',at:0,space:false}
 input.onbeforeinput=e=>{
   if(e.inputType==='historyUndo'||e.inputType==='historyRedo'){
     e.preventDefault()
@@ -169,7 +187,7 @@ input.oninput=e=>{
   if(composing||event.isComposing)return
   if(check('automatic').checked && event.inputType==='insertText' && event.data===' ' &&
     input.selectionStart===input.value.length) {
-    const word=analyze(input.value).find(t=>t.safe && !skipped.has(t.start) &&
+    const word=analyze(input.value).find(t=>t.safe && skipped.get(t.start)!==t.original &&
       !ignored.has(t.original.toLowerCase()) && (target==='auto'||target===t.to) &&
       t.end===input.selectionStart-1)
     if(word) {
@@ -186,7 +204,6 @@ input.onscroll=()=>mirror.scrollTop=input.scrollTop
 // Moving the caret means the word is finished: judge it now.
 const settle=()=>{if(typing){typing=false;last.kind='';draw()}}
 input.addEventListener('pointerup',settle)
-input.addEventListener('blur',settle)
 input.addEventListener('keyup',e=>{if(/^(Arrow|Home|End|Page)/.test(e.key))settle()})
 input.onkeydown=e=>{
   if(composing||e.isComposing)return
@@ -199,6 +216,13 @@ input.onkeydown=e=>{
   } else if(e.key==='Escape'&&tip)button('skip').click()
 }
 $('#apply').onclick=()=>apply()
+$('#all').onclick=()=>{
+  if(certain.length<2)return
+  let value=input.value
+  for(const t of [...certain].reverse()) value=value.slice(0,t.start)+t.replacement+value.slice(t.end)
+  change(value,input.selectionStart+value.length-input.value.length)
+  toast('Исправлено: '+certain.length+' · '+mod+'Z — вернуть')
+}
 $('#skip').onclick=()=>{if(tip)skipped.set(tip.start,tip.original);draw();input.focus()}
 $('#undo').onclick=()=>travel(true)
 $('#redo').onclick=()=>travel(false)
@@ -241,12 +265,17 @@ function entries(){
   area.replaceChildren()
   for(const word of [...ignored].sort()){
     const item=document.createElement('button')
-    item.textContent=word+'  ×'
+    item.append(word,createElement(X))
     item.title='Удалить из словаря'
     item.onclick=()=>{ignored.delete(word);saveDictionary()}
     area.append(item)
   }
-  if(!ignored.size)area.textContent='Словарь пока пуст'
+  if(!ignored.size){
+    const empty=document.createElement('span')
+    empty.className='empty'
+    empty.textContent='Пока пусто. Нажмите «Оставить» под подсказкой или добавьте слово здесь.'
+    area.append(empty)
+  }
 }
 function saveDictionary(){
   settings.setItem('ignored',JSON.stringify([...ignored]))
@@ -286,14 +315,7 @@ if(native) {
     change(text)
   })
 }
-for(let i=0;i<28;i++){
-  const path=document.createElementNS('http://www.w3.org/2000/svg','path')
-  path.setAttribute('d','M0 '+(124+i*3)+' Q210 '+(40-i*3)+' 400 '+(112+i*2)+' T760 '+(73+i*4)+' T1000 120')
-  path.setAttribute('stroke',i<13?'#879afb':'#ae89fb')
-  path.setAttribute('stroke-opacity','.18')
-  path.setAttribute('fill','none')
-  $('#waves').append(path)
-}
 entries()
 draw()
-createIcons({icons:{SquarePen,BookOpen,Settings2,ShieldCheck,Languages,ChevronDown,Undo2,Redo2,Trash2,Clipboard,Copy,Sparkles,ArrowRight,X,ExternalLink}})
+document.querySelectorAll('.mod').forEach(el=>el.textContent=mod)
+createIcons({icons:{ShieldCheck,Languages,ChevronDown,Undo2,Redo2,Trash2,Clipboard,Copy,Sparkles,ArrowRight,X,ExternalLink}})

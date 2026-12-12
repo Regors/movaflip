@@ -15,7 +15,7 @@ test('skipped words move with the text and survive a following space',()=>{
   follow(skipped,'Hello ghbdtn ','Oh, Hello ghbdtn ')
   assert.deepEqual([...skipped],[[10,'ghbdtn']])
   follow(skipped,'Oh, Hello ghbdtn ','Oh, Hello ghbdtnx ')
-  assert.deepEqual([...skipped],[],'continuing the word forgets the skip')
+  assert.deepEqual([...skipped],[[10,'ghbdtn']],'kept, but no longer matches the longer word')
   const other=new Map([[0,'rfr']])
   follow(other,'rfr ltkf','rfr  ltkf')
   assert.deepEqual([...other],[[0,'rfr']])
@@ -41,9 +41,9 @@ test('the suggestion at or before the caret is offered first',()=>{
 })
 
 test('undo steps group words, not keystrokes',()=>{
-  const last={kind:'',at:0}
+  const last={kind:'',at:0,space:false}
   const steps=[...'hi there'].map((c,i)=>boundary('insertText',c,last,i*100))
-  assert.deepEqual(steps,[true,false,true,false,false,false,false,false])
+  assert.deepEqual(steps,[true,false,false,true,false,false,false,false])
   assert.equal(boundary('deleteContentBackward',null,last,900),true)
   assert.equal(boundary('deleteContentBackward',null,last,1000),false)
   assert.equal(boundary('insertText','x',last,5000),true)
@@ -56,5 +56,5 @@ test('a space typed just before a skipped word keeps it',()=>{
   follow(skipped,'rfr','Ok rfr')
   assert.deepEqual([...skipped],[[3,'rfr']])
   follow(skipped,'Ok rfr','Ok xrfr')
-  assert.deepEqual([...skipped],[])
+  assert.deepEqual([...skipped],[[4,'rfr']],'kept by position; "xrfr" is a different word')
 })

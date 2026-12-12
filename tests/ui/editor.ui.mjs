@@ -1,0 +1,171 @@
+// Browser tests for the built editor (dist/). They drive real keystrokes in
+// Chromium with a simulated Electron bridge and simulated model answers.
+// Run: npm run build && npm run test:ui   (needs `npx playwright install chromium` once)
+import {test,before,after} from 'node:test'
+import assert from 'node:assert/strict'
+import {createServer} from 'node:http'
+import {readFile} from 'node:fs/promises'
+import {extname,join} from 'node:path'
+import {chromium} from 'playwright'
+
+const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2'}
+let server,browser,base
+before(async()=>{
+  server=createServer(async(req,res)=>{
+    const path=decodeURIComponent(req.url.split('?')[0])
+    try{
+      const file=join('dist',path==='/'?'index.html':path)
+      res.writeHead(200,{'content-type':types[extname(file)]??'application/octet-stream'}).end(await readFile(file))
+    }catch{res.writeHead(404).end()}
+  }).listen(0)
+  base='http://127.0.0.1:'+server.address().port+'/'
+  browser=await chromium.launch()
+})
+after(async()=>{await browser?.close();server?.close()})
+
+// A minimal stand-in for desktop/preload.cjs. Answers are slow on purpose so
+// that tests can edit the text while a request is in flight.
+const bridge=`
+window.__asked=[]
+window.luma={key:'Ctrl + Shift + Space',enable:async()=>true,receive(){},ai:{
+  status:async()=>({account:{id:'claude',via:'router'}}),connect:async()=>({}),portal:async()=>({}),
+  disconnect:async()=>({account:null}),cancel:async()=>{},
+  ask:async job=>{window.__asked.push(job);await new Promise(r=>setTimeout(r,250));
+    return {result:{text:job.task==='layout'?job.options[0]:'Готовый текст.',reason:'Проверено'}}}}}
+localStorage.setItem('welcomeDone','true')`
+
+async function open(options={}) {
+  const context=await browser.newContext()
+  const page=await context.newPage()
+  const errors=[]
+  page.on('pageerror',e=>errors.push(String(e)))
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+  if(options.desktop)await page.addInitScript(bridge)
+  if(options.automatic)await page.addInitScript(()=>localStorage.setItem('automatic','true'))
+  await page.goto(base)
+  await page.click('#clear')
+  page.errors=errors
+  return page
+}
+const value=page=>page.$eval('textarea',t=>t.value)
+const marks=page=>page.$$eval('#mirror mark',m=>m.map(x=>x.textContent))
+const advice=page=>page.$eval('.advice',a=>a.classList.contains('clean')?null:document.querySelector('#correct').textContent)
+const type=(page,text)=>page.keyboard.type(text,{delay:15})
+
+test('the word being typed is not judged until it is finished',async()=>{
+  const page=await open()
+  await page.focus('textarea')
+  await type(page,'Ghbdtn')
+  assert.deepEqual(await marks(page),[])
+  assert.equal(await advice(page),null)
+  await type(page,' ')
+  assert.deepEqual(await marks(page),['Ghbdtn'])
+  assert.equal(await advice(page),'Привет')
+  await type(page,'rfr')
+  assert.deepEqual(await marks(page),['Ghbdtn'],'the next word waits again')
+  await page.keyboard.press('ArrowLeft')
+  assert.deepEqual(await marks(page),['Ghbdtn rfr'],'moving the caret finishes the word')
+  assert.deepEqual(page.errors,[])
+})
+
+test('Tab applies the suggestion at the caret, undo restores it in one step',async()=>{
+  const page=await open()
+  await page.focus('textarea')
+  await type(page,'Привет, Ghbdtn ')
+  await page.keyboard.press('Tab')
+  assert.equal(await value(page),'Привет, Привет ')
+  assert.equal(await page.evaluate(()=>document.activeElement.tagName),'TEXTAREA','focus stays in the text')
+  await page.keyboard.press('Control+z')
+  assert.equal(await value(page),'Привет, Ghbdtn ')
+  await page.keyboard.press('Control+Shift+z')
+  assert.equal(await value(page),'Привет, Привет ')
+})
+
+test('undo goes back by words, not by letters',async()=>{
+  const page=await open()
+  await page.focus('textarea')
+  await type(page,'один два три')
+  await page.keyboard.press('Control+z')
+  assert.equal(await value(page),'один два ')
+  await page.keyboard.press('Control+z')
+  assert.equal(await value(page),'один ')
+})
+
+test('Escape keeps the original, and it stays kept while typing on',async()=>{
+  const page=await open()
+  await page.focus('textarea')
+  await type(page,'Ckjdj ')
+  assert.equal(await advice(page),'Слово')
+  await page.keyboard.press('Escape')
+  assert.equal(await advice(page),null)
+  await type(page,'is here. Ok')
+  await page.keyboard.press('Home')
+  await type(page,'Hi ')
+  assert.deepEqual(await marks(page),[],'the kept word moved with the text and stayed kept')
+})
+
+test('ambiguous words offer a choice and are never replaced on their own',async()=>{
+  const page=await open({automatic:true})
+  await page.focus('textarea')
+  await type(page,'учні цієї irjks ')
+  assert.equal(await value(page),'учні цієї irjks ')
+  assert.equal(await advice(page),'школі')
+  assert.deepEqual(await page.$$eval('#alternatives button',b=>b.map(x=>x.firstChild.textContent)),['школы'])
+  await page.click('#alternatives button')
+  assert.equal(await value(page),'учні цієї школы ')
+})
+
+test('automatic correction is undone with one keystroke and then respected',async()=>{
+  const page=await open({automatic:true})
+  await page.focus('textarea')
+  await type(page,'ghbdtn ')
+  assert.equal(await value(page),'привет ')
+  assert.match(await page.textContent('#toast'),/ghbdtn → привет/)
+  await page.keyboard.press('Control+z')
+  assert.equal(await value(page),'ghbdtn ')
+  assert.deepEqual(await marks(page),[],'undoing says "I meant it"')
+  await type(page,'vbh ')
+  assert.equal(await value(page),'ghbdtn vbh ','short words are never automatic')
+})
+
+test('a late model answer never touches text edited in the meantime',async()=>{
+  const page=await open({desktop:true})
+  await page.focus('textarea')
+  await type(page,'Ну и как там дела')
+  await page.click('#ask')
+  await page.focus('textarea')
+  await type(page,'?')
+  await page.waitForTimeout(400)
+  assert.equal(await page.isHidden('#response'),true)
+  assert.equal(await value(page),'Ну и как там дела?')
+  await page.click('#ask')
+  await page.waitForSelector('#use:not([hidden])')
+  await page.click('#use')
+  assert.equal(await value(page),'Готовый текст.')
+  await page.keyboard.press('Control+z')
+  assert.equal(await value(page),'Ну и как там дела?')
+  assert.deepEqual(page.errors,[])
+})
+
+test('the dictionary silences a word everywhere',async()=>{
+  const page=await open()
+  await page.click('[data-page=dictionary]')
+  await page.fill('#exception','Ghbdtn')
+  await page.keyboard.press('Enter')
+  assert.deepEqual(await page.$$eval('#entries button',b=>b.map(x=>x.textContent)),['ghbdtn'])
+  await page.click('[data-page=editor]')
+  await page.focus('textarea')
+  await type(page,'ghbdtn ')
+  assert.equal(await advice(page),null)
+})
+
+test('"fix all" applies only unambiguous suggestions, as one undo step',async()=>{
+  const page=await open()
+  await page.focus('textarea')
+  await type(page,'Ghbdtn, rfr ltkf? Вчера я был около irjks ')
+  assert.equal(await page.textContent('#all'),'Исправить все · 2')
+  await page.click('#all')
+  assert.equal(await value(page),'Привет, как дела? Вчера я был около irjks ')
+  await page.keyboard.press('Control+z')
+  assert.equal(await value(page),'Ghbdtn, rfr ltkf? Вчера я был около irjks ')
+})

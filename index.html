@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'">
-<title>Luma · Умный редактор</title>
+<title>Luma · Редактор</title>
 <link rel="icon" href="./assets/logo.svg">
 <script type="module" src="/src/main.ts"></script>
 </head>
@@ -12,24 +13,21 @@
 <header><div class="bar">
 <div class="brand"><img src="./assets/logo.svg" alt="">Luma</div>
 <nav aria-label="Разделы">
-<button data-page="editor" class="selected"><i data-lucide="square-pen"></i>Редактор</button>
-<button data-page="dictionary"><i data-lucide="book-open"></i>Словарь</button>
-<button data-page="settings"><i data-lucide="settings-2"></i>Настройки</button>
+<button data-page="editor" class="selected" aria-current="page">Редактор</button>
+<button data-page="dictionary">Словарь</button>
+<button data-page="settings">Настройки</button>
 </nav>
-<button id="privacy"><i data-lucide="shield-check"></i><span>Всё локально</span></button>
+<div class="status"><button id="privacy"><span class="dot"></span><span>Всё локально</span></button></div>
 </div></header>
 <main>
-<div class="hero">
-<div><h1>Умный редактор</h1><p id="subtitle">Набирайте текст, а Luma подскажет, где сменить раскладку.</p></div>
-<div class="art"><svg viewBox="0 0 1000 240" aria-hidden="true" id="waves"></svg><img src="./assets/keys.svg" alt=""></div>
-</div>
+<div class="heading quiet"><h1>Редактор</h1><p id="subtitle"></p></div>
 <section id="editor">
 <div class="card sheet">
 <div class="toolbar">
 <div class="picker">
 <button id="target" aria-haspopup="true" aria-expanded="false"><i data-lucide="languages"></i><span>Автоопределение</span><i data-lucide="chevron-down"></i></button>
 <div id="menu" hidden>
-<small>Язык исправления</small>
+<small>Исправлять на</small>
 <button data-lang="auto">Автоопределение</button>
 <button data-lang="ru">Русский</button>
 <button data-lang="uk">Українська</button>
@@ -47,57 +45,64 @@
 <div id="mirror" aria-hidden="true"></div>
 <textarea aria-label="Ваш текст" maxlength="12000" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Введите или вставьте текст…"></textarea>
 </div>
-<div class="bottom"><div class="aiLine"><span id="count"></span>
-<div id="aiActions" hidden><button id="ask" class="soft"><i data-lucide="sparkles"></i>Проверить</button>
-<button id="shorten">Короче</button><button id="soften">Мягче</button></div></div><div class="actions">
-<button id="paste"><i data-lucide="clipboard"></i>Вставить</button>
-<button id="copy" class="soft"><i data-lucide="copy"></i>Скопировать</button>
-</div></div>
-</div>
-<div id="response" class="card" hidden aria-live="polite">
-<div class="replyHead"><span class="orb"></span><b id="replyTitle"></b><button id="dismiss" aria-label="Скрыть ответ"><i data-lucide="x"></i></button></div>
-<div id="replyText"></div>
-<div class="replyFoot"><span id="reason"></span><button id="use" class="primary">Применить</button></div>
-</div>
-<div class="card advice" aria-live="polite">
-<div class="badge"><i data-lucide="sparkles"></i></div>
+<div class="advice clean" aria-live="polite">
 <div class="proposal">
 <div class="label"><span id="note"></span><span id="direction"></span></div>
 <div class="result"><span id="wrong"></span><i data-lucide="arrow-right"></i><span id="correct"></span></div>
 <div id="alternatives"></div>
 </div>
 <div class="accept">
+<button id="all" hidden></button>
+<button id="skip" title="Оставить как есть">Оставить <kbd>Esc</kbd></button>
 <button id="apply" class="primary">Исправить <kbd>Tab</kbd></button>
-<button id="skip" title="Пропустить" aria-label="Пропустить"><i data-lucide="x"></i></button>
 </div>
+</div>
+<div class="bottom"><div class="aiLine"><span id="count"></span>
+<div id="aiActions" hidden><button id="ask"><i data-lucide="sparkles"></i>Проверить</button>
+<button id="shorten">Короче</button><button id="soften">Мягче</button></div></div><div class="actions">
+<button id="paste"><i data-lucide="clipboard"></i>Вставить</button>
+<button id="copy"><i data-lucide="copy"></i>Скопировать</button>
+</div></div>
+</div>
+<div id="response" class="card" hidden aria-live="polite">
+<div class="replyHead"><img id="replyLogo" class="glyph" src="./assets/logo.svg" alt=""><b id="replyTitle"></b><button id="dismiss" aria-label="Скрыть ответ"><i data-lucide="x"></i></button></div>
+<div id="replyText"></div>
+<div class="replyFoot"><span id="reason"></span><button id="use" class="primary">Применить</button></div>
 </div>
 <div class="samples"><span>Попробуйте</span>
 <button data-sample="Ghbdtn, rfr ltkf?">Ghbdtn <i data-lucide="arrow-right"></i> Привет</button>
 <button data-sample="Ghbdsn! Zr cghfdb?">Ghbdsn <i data-lucide="arrow-right"></i> Привіт</button>
 <button data-sample="Руддщ цщкдв!">Руддщ <i data-lucide="arrow-right"></i> Hello</button>
+<button data-sample="Вчера я был около irjks">irjks <i data-lucide="arrow-right"></i> школы?</button>
 </div>
 </section>
-<section id="dictionary" class="card panel" hidden>
-<h2>Слова-исключения</h2><p>Имена, аббревиатуры и другие слова, для которых не нужны подсказки.</p>
+<section id="dictionary" hidden>
+<div class="card panel">
 <form><input id="exception" autocomplete="off" required maxlength="50" placeholder="Добавить слово" aria-label="Слово-исключение"><button class="primary">Добавить</button></form>
 <div id="entries"></div>
+</div>
+<p class="footnote">Имена, термины и сленг, которые Luma не должна исправлять. Регистр не учитывается.</p>
 </section>
-<section id="settings" class="card panel" hidden>
-<div id="accountRow" hidden><span class="orb"></span><div><b id="accountTitle">ИИ-помощник</b><small id="accountInfo"></small></div><button class="soft" id="manage">Подключить</button></div>
-<label id="autoRow" hidden><span><b>Советы после паузы</b><small>После набора отправлять до 320 символов вокруг ошибки или короткую фразу выбранному сервису. Запросы могут быть платными. Все правки ИИ требуют подтверждения.</small></span><input type="checkbox" id="live" role="switch"></label>
-<label><span><b>Автоисправление</b><small>После пробела исправлять только уверенно распознанные слова от пяти букв в нижнем регистре.</small></span><input type="checkbox" id="automatic" role="switch"></label>
-<label><span><b>Подсветка ошибок</b><small>Отмечать в тексте фрагменты с возможной ошибкой раскладки.</small></span><input type="checkbox" id="highlight" role="switch"></label>
+<section id="settings" hidden>
+<div class="group card" id="aiGroup">
+<div id="accountRow" hidden><span class="mark"><img id="accountLogo" src="./assets/logo.svg" alt=""></span><div><b id="accountTitle">ИИ-помощник</b><small id="accountInfo"></small></div><button id="manage">Подключить</button></div>
+<label id="autoRow" hidden><span><b>Советы после паузы</b><small>После паузы в наборе отправлять короткую фразу или фрагмент с ошибкой выбранному сервису. Запросы могут быть платными. Правки применяются только по вашему подтверждению.</small></span><input type="checkbox" id="live" role="switch"></label>
+</div>
+<div class="group card">
+<label><span><b>Подсветка ошибок</b><small>Отмечать в тексте слова, набранные не в той раскладке.</small></span><input type="checkbox" id="highlight" role="switch"></label>
+<label><span><b>Автоисправление</b><small>Исправлять после пробела только однозначные слова от пяти букв. Отмена — <span class="mod"></span>Z, и Luma запомнит ваш выбор.</small></span><input type="checkbox" id="automatic" role="switch"></label>
 <label id="shortcutRow"><span><b>Проверка из других приложений</b><small id="shortcutInfo"></small></span><input type="checkbox" role="switch" id="shortcut"></label>
-<div class="info"><i data-lucide="shield-check"></i><div><b>Конфиденциальность</b><p>Проверка раскладки работает на устройстве. Облачный помощник получает только фрагменты при запросе или при включённых советах после паузы. Буфер обмена читается по вашей команде.</p></div></div>
+</div>
+<div class="info"><i data-lucide="shield-check"></i><p>Проверка раскладки работает на устройстве, без сети. Облачный помощник получает только фрагменты — по вашей команде или при включённых советах. Буфер обмена читается по вашему действию.</p></div>
 </section>
 </main>
 <div id="toast" role="status" hidden></div>
-<dialog id="local"><h2>Всё локально</h2><p>Модель Luma сравнивает частоту слов и сочетаний букв на русском, украинском и английском. Текст остаётся на устройстве.</p><p>Редактор не отслеживает нажатия в других программах. Настройки и личный словарь сохраняются локально.</p><button class="primary">Понятно</button></dialog>
+<dialog id="local"><h2>Всё локально</h2><p>Luma сравнивает частоту слов и сочетаний букв в русском, украинском и английском. Текст не покидает устройство.</p><p>Luma не следит за нажатиями в других программах. Настройки и словарь хранятся только здесь.</p><button class="primary">Понятно</button></dialog>
 <dialog id="welcome" aria-labelledby="welcomeTitle">
 <button id="closeWelcome" aria-label="Закрыть"><i data-lucide="x"></i></button>
-<div class="halo"><span class="orb"></span></div>
-<h2 id="welcomeTitle">Выберите ИИ-помощника</h2>
-<p id="intro">Проверяйте смысл фразы и меняйте тон. Вы решаете, какие правки принять.</p>
+<div class="halo"><img src="./assets/logo.svg" alt=""></div>
+<h2 id="welcomeTitle">Помощник для текста</h2>
+<p id="intro">Проверка смысла и тона фразы. Luma предлагает — вы решаете.</p>
 <div class="models">
 <button data-model="openai"><img src="./assets/openai.svg" alt=""><b>OpenAI</b><small>GPT-5.4 mini</small></button>
 <button data-model="claude"><img src="./assets/claude.svg" alt=""><b>Claude</b><small>Haiku 4.5</small></button>

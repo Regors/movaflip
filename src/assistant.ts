@@ -1,5 +1,9 @@
 import type {Suggestion} from './engine.ts'
 import './assistant.css'
+import openai from '../assets/openai.svg'
+import claude from '../assets/claude.svg'
+import gemini from '../assets/googlegemini.svg'
+import luma from '../assets/logo.svg'
 
 type Provider = 'openai'|'claude'|'gemini'
 type Via = 'router'|'direct'
@@ -16,6 +20,7 @@ export type Assistant = {
   ask:(job:Job)=>Promise<{result?:{text:string,reason:string}|null,error?:string}>
 }
 const names={openai:'OpenAI',claude:'Claude',gemini:'Gemini'}
+const logos={openai,claude,gemini}
 const errors:Record<string,string>={
   storage:'Системное хранилище ключей недоступно. Проверьте доступ к нему и повторите попытку.',
   network:'Нет ответа от сервиса. Проверьте подключение и попробуйте снова.',
@@ -56,11 +61,14 @@ export function installAssistant(ai:Assistant,input:HTMLTextAreaElement,getTip:(
     $('accountRow').hidden=false
     $('autoRow').hidden=!account
     $('accountTitle').textContent=name
+    $<HTMLImageElement>('accountLogo').src=account?logos[account.id]:luma
+    $<HTMLImageElement>('replyLogo').src=account?logos[account.id]:luma
+    $('accountLogo').classList.toggle('glyph',!!account)
     $('accountInfo').textContent=account?(account.via==='router'?'Через OpenRouter':'Через API')+' · '+(live.checked?'После паузы':'По запросу'):'Облачные подсказки отключены'
     $('manage').textContent=account?'Изменить':'Подключить'
     $('aiActions').hidden=!account
     $('count').hidden=!!account
-    $('privacy').querySelector('span')!.textContent=account?name+(live.checked?' · Авто':' · По запросу'):'Подключить ИИ'
+    $('privacy').lastElementChild!.textContent=account?name+(live.checked?' · советы':' · по запросу'):'Всё локально'
     $('privacy').classList.toggle('connected',!!account)
     $('privacy').title=account?'Настроить ИИ':'Выбрать ИИ-помощника'
   }
@@ -228,6 +236,7 @@ export function installAssistant(ai:Assistant,input:HTMLTextAreaElement,getTip:(
     $('replyText').textContent=result.text
     $('reason').textContent=result.reason
     $('use').hidden=false
+    view.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
     $('use').onclick=()=>{
       if(seq!==revision||input.value!==snapshot)return reset()
       change(snapshot.slice(0,start)+result.text+snapshot.slice(end),start+result.text.length)

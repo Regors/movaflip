@@ -13,18 +13,16 @@ export function edit(before: string, after: string) {
   return {start, removed: before.length - start - tail, delta: after.length - before.length}
 }
 
-// Skipped suggestions are remembered by position. Move them along with the
-// text, and forget the ones whose word was edited.
+// Skipped suggestions are remembered by position and text. Move them along
+// with the edits around them; an edit inside the word forgets it. A word that
+// grows ("ghbd" → "ghbdtn") no longer matches its text and is judged afresh.
 export function follow(skipped: Map<number,string>, before: string, after: string) {
   if (before === after) return
   const {start, removed, delta} = edit(before, after)
   const moved: [number,string][] = []
   for (const [at, text] of skipped) {
-    const end = at + text.length
-    // Typing right after the word only continues it if a letter follows.
-    if (end < start || end === start && !/[\p{L}\p{N}'’-]/u.test(after[start] ?? '')) moved.push([at, text])
-    else if (at > start + removed || at === start + removed && delta > -removed &&
-      !/[\p{L}\p{N}'’-]/u.test(after[at + delta - 1] ?? '')) moved.push([at + delta, text])
+    if (at + text.length <= start) moved.push([at, text])
+    else if (at >= start + removed) moved.push([at + delta, text])
   }
   skipped.clear()
   for (const [at, text] of moved) if (after.startsWith(text, at)) skipped.set(at, text)
@@ -43,13 +41,16 @@ export function choose(tips: Suggestion[], caret: number) {
     tips.findLast(t => t.end < caret) ?? tips[0]
 }
 
-// Undo steps follow words rather than keystrokes: a new step starts after a
-// pause, at a word boundary, or when typing turns into deleting.
-export function boundary(kind: string, data: string|null, last: {kind: string, at: number}, now: number) {
+// Undo steps follow words rather than keystrokes: a new step starts with the
+// first letter after a space, after a pause, or when typing turns into deleting.
+export type Rhythm = {kind: string, at: number, space: boolean}
+export function boundary(kind: string, data: string|null, last: Rhythm, now: number) {
   const group = kind.startsWith('delete') ? 'delete' : kind === 'insertText' ? 'insert' : kind
-  const split = group !== last.kind || now - last.at > 1200 || group === kind && group !== 'insert' && group !== 'delete' ||
-    (group === 'insert' && /^\s$/u.test(data ?? ''))
+  const space = /^\s+$/u.test(data ?? '')
+  const split = group !== last.kind || now - last.at > 1200 ||
+    (group !== 'insert' && group !== 'delete') || (group === 'insert' && last.space && !space)
   last.kind = group
   last.at = now
+  last.space = space
   return split
 }
