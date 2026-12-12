@@ -19,11 +19,11 @@ async function authorize(openExternal, signal, request = fetch) {
     const query = new URL(req.url,'http://127.0.0.1').searchParams
     const code = query.get('code')
     if(!code || code.length>2048 || query.has('error')){
-      res.writeHead(400).end('Вход отменён. Вернитесь в MovaKey.')
+      res.writeHead(400).end('Вхід скасовано. Поверніться до MovaKey.')
       reject(new Error('cancelled'))
       return
     }
-    res.end('Код получен. Вернитесь в MovaKey, чтобы проверить подключение. Эту вкладку можно закрыть.')
+    res.end('Код отримано. Поверніться до MovaKey, щоб перевірити підключення. Цю вкладку можна закрити.')
     resolve(code)
   })
   const cancel = ()=>reject(new Error('cancelled'))

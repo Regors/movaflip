@@ -49,7 +49,7 @@ async function open(options={}) {
 }
 const value=page=>page.$eval('textarea',t=>t.value)
 const marks=page=>page.$$eval('#mirror mark',m=>m.map(x=>x.textContent))
-const advice=page=>page.$eval('.advice',a=>a.classList.contains('clean')?null:document.querySelector('#correct').textContent)
+const advice=page=>page.waitForTimeout(40).then(()=>page.$eval('#advice',a=>a.classList.contains('clean')?null:document.querySelector('#correct').textContent))
 const type=(page,text)=>page.keyboard.type(text,{delay:15})
 
 test('the word being typed is not judged until it is finished',async()=>{
@@ -163,9 +163,54 @@ test('"fix all" applies only unambiguous suggestions, as one undo step',async()=
   const page=await open()
   await page.focus('textarea')
   await type(page,'Ghbdtn, rfr ltkf? Вчера я был около irjks ')
-  assert.equal(await page.textContent('#all'),'Исправить все · 2')
+  assert.equal(await page.textContent('#all'),'Виправити все · 2')
   await page.click('#all')
   assert.equal(await value(page),'Привет, как дела? Вчера я был около irjks ')
   await page.keyboard.press('Control+z')
   assert.equal(await value(page),'Ghbdtn, rfr ltkf? Вчера я был около irjks ')
+})
+
+test('the bubble floats just under its word and never covers the word being typed',async()=>{
+  const page=await open()
+  await page.focus('textarea')
+  await type(page,'Ну що, ghbdsn')
+  assert.equal(await advice(page),null)
+  await type(page,' ')
+  assert.equal(await advice(page),'привіт')
+  const [word,bubble]=await page.evaluate(()=>[document.querySelector('#mirror mark.current'),document.querySelector('#advice')]
+    .map(el=>{const r=el.getBoundingClientRect();return {left:r.left,top:r.top,bottom:r.bottom}}))
+  assert.ok(bubble.top>=word.bottom && bubble.top-word.bottom<16,'directly below the word')
+  assert.ok(Math.abs(bubble.left-word.left)<24,'aligned with the word')
+  assert.equal(await page.evaluate(()=>document.activeElement.tagName),'TEXTAREA')
+  await page.click('#apply')
+  assert.equal(await value(page),'Ну що, привіт ')
+  assert.equal(await page.evaluate(()=>document.activeElement.tagName),'TEXTAREA','clicking the bubble keeps the caret in the text')
+})
+
+test('"I mostly write in" settles words that read in two languages',async()=>{
+  const page=await open()
+  await page.focus('textarea')
+  await type(page,'irjks ')
+  assert.equal(await advice(page),'школі','Ukrainian by default')
+  await page.click('[data-page=settings]')
+  await page.click('[data-prefer=ru]')
+  assert.equal(await page.getAttribute('[data-prefer=ru]','aria-checked'),'true')
+  await page.click('[data-page=editor]')
+  assert.equal(await advice(page),'школы')
+  await page.reload()
+  await page.click('[data-page=settings]')
+  assert.equal(await page.getAttribute('[data-prefer=ru]','aria-checked'),'true','remembered')
+})
+
+test('the interface speaks Ukrainian everywhere',async()=>{
+  const page=await open({desktop:true})
+  assert.equal(await page.getAttribute('html','lang'),'uk')
+  for (const section of ['editor','dictionary','settings']) {
+    await page.click(`[data-page=${section}]`)
+    const text=await page.evaluate(()=>[...document.querySelectorAll('body *')].filter(el=>el.checkVisibility?.())
+      .map(el=>[el.childNodes].flatMap(n=>[...n]).filter(n=>n.nodeType===3).map(n=>n.textContent).join(' ')+' '+(el.getAttribute('placeholder')??'')+' '+(el.getAttribute('aria-label')??'')+' '+(el.title??'')).join(' '))
+    assert.doesNotMatch(text,/[ыэъё]/i,section+': no Russian-only letters')
+    assert.doesNotMatch(text,/Настройки|Словарь|Скопировать|Исправить|Оставить/,section)
+  }
+  assert.deepEqual(page.errors,[])
 })

@@ -98,15 +98,30 @@ const letters: Record<Language,string> = {en:'ai', ru:'явксоуаиж', uk:'
 
 type Token = {index:number, token:string, core:string, plain:string, skip:boolean}
 
+// Per-token work that does not depend on the surrounding text is remembered:
+// most words in a long document are seen again on the next keystroke.
+type Shape = {core:string, plain:string, odd:boolean, quiet?:boolean}
+const shapes = new Map<string,Shape>()
+function shape(token: string): Shape {
+  let found = shapes.get(token)
+  if (!found) {
+    if (shapes.size > 50000) shapes.clear()
+    const core = token.replace(/^[«“„"(]+/u,'').replace(/[!?»”")…]+$/u,'')
+    const plain = core.replace(/[.,;]+$/u,'')
+    const odd = token.length > 32 || /[\d@#:_=+<>\\/`~$]/u.test(token) || !plain
+    found = {core, plain, odd}
+    shapes.set(token, found)
+  }
+  return found
+}
+
 function tokenize(input: string, ignored: Set<string>): Token[] {
   const list: Token[] = []
   // Keep offsets in UTF-16 so textarea selections work even after emoji.
   for (const match of input.matchAll(/\S+/gu)) {
     const token = match[0]
-    const core = token.replace(/^[«“„"(]+/u,'').replace(/[!?»”")…]+$/u,'')
-    const plain = core.replace(/[.,;]+$/u,'')
-    const skip = token.length > 32 || /[\d@#:_=+<>\\/`~$]/u.test(token) || !plain ||
-      ignored.has(token.toLowerCase()) || ignored.has(plain.toLowerCase())
+    const {core, plain, odd} = shape(token)
+    const skip = odd || (ignored.size > 0 && (ignored.has(token.toLowerCase()) || ignored.has(plain.toLowerCase())))
     list.push({index:match.index, token, core, plain, skip})
   }
   return list
@@ -115,12 +130,21 @@ function tokenize(input: string, ignored: Set<string>): Token[] {
 // Only whitespace on one line separates words of the same phrase.
 const joined = (input: string, from: number, to: number) => /^[ \t]+$/.test(input.slice(from,to))
 
-function guess(input: string, t: Token, target: Target): Suggestion|undefined {
-  if (t.skip || languages.some(lang=>frequency(t.plain.toLowerCase(),lang))) return
-  const options = [t.plain,...(t.plain===t.core ? [] : [t.core])].map(original=>({
-    original, choices:candidates(original,target)
-  })).filter(x=>x.choices.length).sort((a,b)=>b.choices[0].score-a.choices[0].score)
-  if (!options.length) return
+// Tokens with no candidates in any target are the vast majority; remember them.
+const quiet = new Set<string>()
+function guess(input: string, t: Token, target: Target, prefer?: Language): Suggestion|undefined {
+  if (t.skip) return
+  const key = target + '\u0000' + t.token
+  if (quiet.has(key)) return
+  const options = languages.some(lang=>frequency(t.plain.toLowerCase(),lang)) ? [] :
+    [t.plain,...(t.plain===t.core ? [] : [t.core])].map(original=>({
+      original, choices:candidates(original,target)
+    })).filter(x=>x.choices.length).sort((a,b)=>b.choices[0].score-a.choices[0].score)
+  if (!options.length) {
+    if (quiet.size > 50000) quiet.clear()
+    quiet.add(key)
+    return
+  }
   const original = options.length>1 ? t.core : options[0].original
   const start = t.index + t.token.indexOf(original)
   const end = start + original.length
@@ -129,7 +153,7 @@ function guess(input: string, t: Token, target: Target): Suggestion|undefined {
   })))
   if (choices.length>1) {
     const bias=context(input,start,end)
-    for(const c of choices)c.score+= c.to==='ru'?bias:c.to==='uk'?-bias:0
+    for(const c of choices)c.score+= (c.to==='ru'?bias:c.to==='uk'?-bias:0) + (c.to===prefer?3:0)
     choices.sort((a,b)=>b.score-a.score)
   }
   const best = choices[0]
@@ -166,9 +190,11 @@ function neighbour(t: Token, anchor: Suggestion): Suggestion|undefined {
   return best
 }
 
-export function analyze(input: string, target: Target = 'auto', ignored = new Set<string>()): Suggestion[] {
+// prefer: the language the person mostly writes in. It only breaks ties between
+// several plausible readings (школы / школі); context still wins over it.
+export function analyze(input: string, target: Target = 'auto', ignored = new Set<string>(), prefer?: Language): Suggestion[] {
   const tokens = tokenize(input,ignored)
-  const found: (Suggestion|undefined)[] = tokens.map(t=>guess(input,t,target))
+  const found: (Suggestion|undefined)[] = tokens.map(t=>guess(input,t,target,prefer))
   const vouched = new Set<Suggestion>()
   // Only confident words of three letters or more can vouch for a neighbour,
   // otherwise "zr lf jr" would talk itself into a phrase.
@@ -207,4 +233,26 @@ export function analyze(input: string, target: Target = 'auto', ignored = new Se
   }
   // Two-letter sequences are often abbreviations, only suggest them with context.
   return merged.filter(item=>item.original.length>=3 || /\s/.test(item.original) || vouched.has(item))
+}
+
+// Words never interact across a line break, so a document can be analysed one
+// line at a time and unchanged lines reused. Same result as analyze(), but a
+// keystroke in a long text only re-reads the line it touched.
+const lines = new Map<string,Suggestion[]>()
+let linesFor = ''
+export function analyzeText(input: string, target: Target = 'auto', ignored = new Set<string>(), prefer?: Language): Suggestion[] {
+  const key = target + '|' + (prefer ?? '') + '|' + [...ignored].join('\u0000')
+  if (key !== linesFor) { lines.clear(); linesFor = key }
+  const out: Suggestion[] = []
+  let offset = 0
+  for (const line of input.split('\n')) {
+    let tips = lines.get(line)
+    if (!tips) {
+      if (lines.size > 4000) lines.clear()
+      lines.set(line, tips = analyze(line,target,ignored,prefer))
+    }
+    for (const t of tips) out.push({...t, start:t.start+offset, end:t.end+offset, alternatives:t.alternatives.map(c=>({...c}))})
+    offset += line.length + 1
+  }
+  return out
 }

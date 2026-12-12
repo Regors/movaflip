@@ -1,124 +1,136 @@
 <!doctype html>
-<html lang="ru">
+<html lang="uk">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'">
-<title>MovaKey · Редактор</title>
+<title>MovaKey</title>
 <link rel="icon" href="./assets/logo.svg">
 <script type="module" src="/src/main.ts"></script>
 </head>
 <body>
 <header><div class="bar">
 <div class="brand"><img src="./assets/logo.svg" alt=""><span class="wordmark">MovaKey</span></div>
-<nav aria-label="Разделы">
-<button data-page="editor" class="selected" aria-current="page">Редактор</button>
-<button data-page="dictionary">Словарь</button>
-<button data-page="settings">Настройки</button>
+<nav data-t-label="nav.label">
+<button data-page="editor" class="selected" aria-current="page" data-t="nav.editor"></button>
+<button data-page="dictionary" data-t="nav.dictionary"></button>
+<button data-page="settings" data-t="nav.settings"></button>
 </nav>
-<div class="status"><button id="privacy"><span class="dot"></span><span>Всё локально</span></button></div>
+<div class="status"><button id="privacy"><span class="dot"></span><span data-t="status.local"></span></button></div>
 </div></header>
 <main>
-<div class="heading quiet"><h1>Редактор</h1><p id="subtitle"></p></div>
+<div class="heading quiet"><h1></h1><p id="subtitle"></p></div>
 <section id="editor">
 <div class="card sheet">
 <div class="toolbar">
 <div class="picker">
-<button id="target" aria-haspopup="true" aria-expanded="false"><i data-lucide="languages"></i><span>Автоопределение</span><i data-lucide="chevron-down"></i></button>
+<button id="target" aria-haspopup="true" aria-expanded="false"><i data-lucide="languages"></i><span data-t="target.auto"></span><i data-lucide="chevron-down"></i></button>
 <div id="menu" hidden>
-<small>Исправлять на</small>
-<button data-lang="auto">Автоопределение</button>
-<button data-lang="ru">Русский</button>
-<button data-lang="uk">Українська</button>
-<button data-lang="en">English</button>
+<small data-t="target.menu"></small>
+<button data-lang="auto" data-t="target.auto"></button>
+<button data-lang="uk" data-t="target.uk"></button>
+<button data-lang="en" data-t="target.en"></button>
+<button data-lang="ru" data-t="target.ru"></button>
 </div>
 </div>
 <div class="tools">
-<button id="undo" title="Отменить" aria-label="Отменить"><i data-lucide="undo-2"></i></button>
-<button id="redo" title="Повторить" aria-label="Повторить"><i data-lucide="redo-2"></i></button>
+<button id="undo" data-t-title="tool.undo" data-t-label="tool.undo"><i data-lucide="undo-2"></i></button>
+<button id="redo" data-t-title="tool.redo" data-t-label="tool.redo"><i data-lucide="redo-2"></i></button>
 <span class="divider"></span>
-<button id="clear" title="Очистить текст" aria-label="Очистить текст"><i data-lucide="trash-2"></i></button>
+<button id="clear" data-t-title="tool.clear" data-t-label="tool.clear"><i data-lucide="trash-2"></i></button>
 </div>
 </div>
 <div class="writing">
 <div id="mirror" aria-hidden="true"></div>
-<textarea aria-label="Ваш текст" maxlength="12000" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Введите или вставьте текст…"></textarea>
-</div>
-<div class="advice clean" aria-live="polite">
-<div class="proposal">
-<div class="label"><span id="note"></span><span id="direction"></span></div>
-<div class="result"><span id="wrong"></span><i data-lucide="arrow-right"></i><span id="correct"></span></div>
-<div id="alternatives"></div>
-</div>
-<div class="accept">
-<button id="all" hidden></button>
-<button id="skip" title="Оставить как есть">Оставить <kbd>Esc</kbd></button>
-<button id="apply" class="primary">Исправить <kbd>Tab</kbd></button>
+<textarea maxlength="12000" spellcheck="false" autocapitalize="off" autocomplete="off" data-t-label="editor.label" data-t-placeholder="editor.placeholder"></textarea>
+<div id="advice" class="bubble clean">
+<button id="apply" class="choice main"><span id="correct"></span><small id="direction"></small><kbd>Tab</kbd></button>
+<span id="alternatives"></span>
+<button id="skip" class="choice keep" data-t-title="tip.keep.title"><span data-t="tip.keep"></span><kbd>Esc</kbd></button>
 </div>
 </div>
+<div id="announce" class="sr" aria-live="polite"></div>
 <div class="bottom"><div class="aiLine"><span id="count"></span>
-<div id="aiActions" hidden><button id="ask"><i data-lucide="sparkles"></i>Проверить</button>
-<button id="shorten">Короче</button><button id="soften">Мягче</button></div></div><div class="actions">
-<button id="paste"><i data-lucide="clipboard"></i>Вставить</button>
-<button id="copy"><i data-lucide="copy"></i>Скопировать</button>
+<div id="aiActions" hidden><button id="ask"><i data-lucide="sparkles"></i><span data-t="ai.check"></span></button>
+<button id="shorten" data-t="ai.shorten"></button><button id="soften" data-t="ai.soften"></button></div></div><div class="actions">
+<button id="all" hidden></button>
+<button id="paste"><i data-lucide="clipboard"></i><span data-t="action.paste"></span></button>
+<button id="copy"><i data-lucide="copy"></i><span data-t="action.copy"></span></button>
 </div></div>
 </div>
 <div id="response" class="card" hidden aria-live="polite">
-<div class="replyHead"><img id="replyLogo" class="glyph" src="./assets/logo.svg" alt=""><b id="replyTitle"></b><button id="dismiss" aria-label="Скрыть ответ"><i data-lucide="x"></i></button></div>
+<div class="replyHead"><img id="replyLogo" class="glyph" src="./assets/logo.svg" alt=""><b id="replyTitle"></b><button id="dismiss" data-t-label="reply.hide"><i data-lucide="x"></i></button></div>
 <div id="replyText"></div>
-<div class="replyFoot"><span id="reason"></span><button id="use" class="primary">Применить</button></div>
+<div class="replyFoot"><span id="reason"></span><button id="use" class="primary" data-t="reply.use"></button></div>
 </div>
-<div class="samples"><span>Попробуйте</span>
-<button data-sample="Ghbdtn, rfr ltkf?">Ghbdtn <i data-lucide="arrow-right"></i> Привет</button>
+<div class="samples"><span data-t="samples.label"></span>
 <button data-sample="Ghbdsn! Zr cghfdb?">Ghbdsn <i data-lucide="arrow-right"></i> Привіт</button>
+<button data-sample="Ckfdf Erhf]ys!">Ckfdf <i data-lucide="arrow-right"></i> Слава</button>
 <button data-sample="Руддщ цщкдв!">Руддщ <i data-lucide="arrow-right"></i> Hello</button>
-<button data-sample="Вчера я был около irjks">irjks <i data-lucide="arrow-right"></i> школы?</button>
+<button data-sample="Учні цієї irjks">irjks <i data-lucide="arrow-right"></i> школі?</button>
 </div>
 </section>
 <section id="dictionary" hidden>
 <div class="card panel">
-<form><input id="exception" autocomplete="off" required maxlength="50" placeholder="Добавить слово" aria-label="Слово-исключение"><button class="primary">Добавить</button></form>
+<form><input id="exception" autocomplete="off" required maxlength="50" data-t-placeholder="dict.placeholder" data-t-label="dict.label"><button class="primary" data-t="dict.add"></button></form>
 <div id="entries"></div>
 </div>
-<p class="footnote">Имена, термины и сленг, которые MovaKey не должна исправлять. Регистр не учитывается.</p>
+<p class="footnote" data-t="dict.note"></p>
 </section>
 <section id="settings" hidden>
-<div class="group card" id="aiGroup">
-<div id="accountRow" hidden><span class="mark"><img id="accountLogo" src="./assets/logo.svg" alt=""></span><div><b id="accountTitle">ИИ-помощник</b><small id="accountInfo"></small></div><button id="manage">Подключить</button></div>
-<label id="autoRow" hidden><span><b>Советы после паузы</b><small>После паузы в наборе отправлять короткую фразу или фрагмент с ошибкой выбранному сервису. Запросы могут быть платными. Правки применяются только по вашему подтверждению.</small></span><input type="checkbox" id="live" role="switch"></label>
-</div>
+<h3 class="caption" data-t="set.typing"></h3>
 <div class="group card">
-<label><span><b>Подсветка ошибок</b><small>Отмечать в тексте слова, набранные не в той раскладке.</small></span><input type="checkbox" id="highlight" role="switch"></label>
-<label><span><b>Автоисправление</b><small>Исправлять после пробела только однозначные слова от пяти букв. Отмена — <span class="mod"></span>Z, и MovaKey запомнит ваш выбор.</small></span><input type="checkbox" id="automatic" role="switch"></label>
-<label id="shortcutRow"><span><b>Проверка из других приложений</b><small id="shortcutInfo"></small></span><input type="checkbox" role="switch" id="shortcut"></label>
+<label class="row"><span><b data-t="set.highlight"></b><small data-t="set.highlight.note"></small></span><input type="checkbox" id="highlight" role="switch"></label>
+<label class="row"><span><b data-t="set.automatic"></b><small id="automaticNote"></small></span><input type="checkbox" id="automatic" role="switch"></label>
+<div class="row"><span><b id="preferLabel" data-t="set.prefer"></b><small data-t="set.prefer.note"></small></span>
+<div class="segmented" id="prefer" role="radiogroup" aria-labelledby="preferLabel">
+<button role="radio" data-prefer="uk" data-t="prefer.uk"></button><button role="radio" data-prefer="en" data-t="prefer.en"></button><button role="radio" data-prefer="ru" data-t="prefer.ru"></button>
+</div></div>
 </div>
-<div class="info"><i data-lucide="shield-check"></i><p>Проверка раскладки работает на устройстве, без сети. Облачный помощник получает только фрагменты — по вашей команде или при включённых советах. Буфер обмена читается по вашему действию.</p></div>
+<div id="appsGroup">
+<h3 class="caption" data-t="set.apps"></h3>
+<div class="group card">
+<label class="row" id="shortcutRow"><span><b data-t="set.shortcut"></b><small id="shortcutInfo"></small></span><input type="checkbox" role="switch" id="shortcut"></label>
+</div>
+</div>
+<div id="aiGroup" hidden>
+<h3 class="caption" data-t="set.ai"></h3>
+<div class="group card">
+<div id="accountRow" class="row"><span class="mark"><img id="accountLogo" src="./assets/logo.svg" alt=""></span><span><b id="accountTitle"></b><small id="accountInfo"></small></span><button id="manage"></button></div>
+<label id="autoRow" class="row" hidden><span><b data-t="set.live"></b><small data-t="set.live.note"></small></span><input type="checkbox" id="live" role="switch"></label>
+</div>
+</div>
+<h3 class="caption" data-t="set.language"></h3>
+<div class="group card">
+<label class="row"><span><b data-t="set.language.ui"></b></span><select id="uiLanguage"><option value="uk">Українська</option></select></label>
+</div>
+<p class="info"><i data-lucide="shield-check"></i><span data-t="set.privacy"></span></p>
 </section>
 </main>
 <div id="toast" role="status" hidden></div>
-<dialog id="local"><h2>Всё локально</h2><p>MovaKey сравнивает частоту слов и сочетаний букв в русском, украинском и английском. Текст не покидает устройство.</p><p>MovaKey не следит за нажатиями в других программах. Настройки и словарь хранятся только здесь.</p><button class="primary">Понятно</button></dialog>
+<dialog id="local"><h2 data-t="local.title"></h2><p data-t="local.p1"></p><p data-t="local.p2"></p><button class="primary" data-t="local.ok"></button></dialog>
 <dialog id="welcome" aria-labelledby="welcomeTitle">
-<button id="closeWelcome" aria-label="Закрыть"><i data-lucide="x"></i></button>
+<button id="closeWelcome" data-t-label="welcome.close"><i data-lucide="x"></i></button>
 <div class="halo"><img src="./assets/logo.svg" alt=""></div>
-<h2 id="welcomeTitle">Помощник для текста</h2>
-<p id="intro">Проверка смысла и тона фразы. MovaKey предлагает — вы решаете.</p>
+<h2 id="welcomeTitle" data-t="welcome.title"></h2>
+<p id="intro" data-t="welcome.intro"></p>
 <div class="models">
 <button data-model="openai"><img src="./assets/openai.svg" alt=""><b>OpenAI</b><small>GPT-5.4 mini</small></button>
 <button data-model="claude"><img src="./assets/claude.svg" alt=""><b>Claude</b><small>Haiku 4.5</small></button>
 <button data-model="gemini"><img src="./assets/googlegemini.svg" alt=""><b>Gemini</b><small>3.5 Flash</small></button>
 </div>
 <div id="connection">
-<div class="methods"><button id="router">Через браузер</button><button id="direct">Свой API-ключ</button></div>
+<div class="methods"><button id="router" data-t="welcome.browser"></button><button id="direct" data-t="welcome.key"></button></div>
 <div id="credentials" hidden>
-<input id="apiKey" type="password" placeholder="Вставьте API-ключ" aria-label="API-ключ" autocomplete="off" spellcheck="false" maxlength="1024">
-<button id="portal">Получить ключ <i data-lucide="external-link"></i></button>
+<input id="apiKey" type="password" data-t-placeholder="welcome.keyPlaceholder" data-t-label="welcome.key" autocomplete="off" spellcheck="false" maxlength="1024">
+<button id="portal"><span data-t="welcome.getKey"></span> <i data-lucide="external-link"></i></button>
 </div>
 <p id="disclosure"></p>
 <button class="primary" id="connect"><span id="connectLabel"></span><i data-lucide="external-link"></i></button>
 </div>
-<div id="waiting" hidden><span class="loader"></span><p id="waitText"></p><button id="abort">Отменить</button></div>
+<div id="waiting" hidden><span class="loader"></span><p id="waitText"></p><button id="abort" data-t="welcome.cancel"></button></div>
 <p id="authError" role="alert"></p>
-<button id="offline">Продолжить без облака</button>
+<button id="offline"></button>
 </dialog>
 </body></html>

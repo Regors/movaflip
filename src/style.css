@@ -109,24 +109,30 @@ textarea::placeholder{color:var(--ink-4)}
 #mirror{color:transparent;pointer-events:none}
 mark{color:transparent;background:var(--mark);border-radius:3px;box-shadow:inset 0 -1.5px 0 var(--mark-line);transition:background .2s}
 
-/* Inline suggestion: appears under the text only when there is something to say. */
-.advice{display:flex;align-items:center;gap:16px;margin:4px 16px 0;padding:12px 12px 12px 14px;border-radius:13px;
-  background:var(--sunken);box-shadow:inset 0 0 0 1px var(--line);animation:rise .22s var(--ease)}
-.advice.clean{display:none}
-.proposal{flex:1;min-width:0}
-.label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-3)}
-#direction{font-size:10.5px;font-weight:600;letter-spacing:.04em;color:var(--ink-3);padding:1px 5px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--line-2)}
-#direction:empty{display:none}
-.result{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin-top:2px;font-size:17px;letter-spacing:-.01em;overflow-wrap:anywhere}
-.result svg{width:15px;height:15px;color:var(--ink-4);align-self:center}
-#wrong{color:var(--ink-3);text-decoration:line-through;text-decoration-color:var(--ink-4);text-decoration-thickness:1px}
-#correct{font-weight:600}
-#alternatives{display:flex;flex-wrap:wrap;gap:6px}
-#alternatives:not(:empty){margin-top:8px}
-#alternatives button{font-size:13px;padding:4px 10px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line-2);color:var(--ink)}
-#alternatives button small{color:var(--ink-3);font-size:11px;font-weight:600;letter-spacing:.04em}
-.accept{display:flex;align-items:center;gap:6px;flex:none}
-#skip,#all{color:var(--ink-2)}
+/* Floating suggestion: sits under its word, like the macOS correction bubble.
+   Only transform and opacity animate, so it stays on the compositor. */
+.writing{z-index:2}
+.bubble{position:absolute;top:0;left:0;z-index:5;display:flex;align-items:stretch;gap:1px;padding:3px;border-radius:12px;
+  background:var(--raised);box-shadow:var(--shadow-pop),0 0 0 .5px var(--line-2);will-change:transform;max-width:min(560px,100%)}
+.bubble.clean{visibility:hidden;opacity:0;pointer-events:none}
+.bubble.enter{animation:bubble .18s var(--ease)}
+@keyframes bubble{from{opacity:0;scale:.94;translate:0 -4px}}
+.choice{gap:6px;padding:6px 10px;border-radius:9px;font-size:15px;color:var(--ink);font-weight:500}
+.choice small{font-size:10px;font-weight:650;letter-spacing:.05em;color:var(--ink-3)}
+.choice kbd{margin-left:2px}
+.choice.main{background:var(--primary);color:var(--primary-ink);font-weight:600}
+.choice.main:hover:not(:disabled){background:var(--primary-hover);color:var(--primary-ink)}
+.choice.main small{color:inherit;opacity:.6}
+.choice.main kbd{background:rgba(255,255,255,.14);color:inherit;opacity:.75;box-shadow:none}
+@media (prefers-color-scheme:dark){.choice.main kbd{background:rgba(0,0,0,.1)}}
+#alternatives{display:contents}
+.choice.keep{color:var(--ink-2);font-size:13px}
+.bubble>*+*{position:relative}
+.bubble>.choice:not(.main)+.choice:before,#alternatives>.choice:first-child:before{content:'';position:absolute;left:-1px;top:8px;bottom:8px;width:1px;background:var(--line)}
+mark.current{box-shadow:inset 0 -2px 0 var(--mark-line)}
+#mirror.plain mark{background:none;box-shadow:none}
+#all{color:var(--ink);font-size:13px;box-shadow:inset 0 0 0 1px var(--line-2);margin-right:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 .bottom{justify-content:space-between;gap:12px;padding:10px 12px 12px 16px}
 #count{font-size:12px;color:var(--ink-3);padding-left:12px;font-variant-numeric:tabular-nums}
@@ -152,26 +158,33 @@ form{display:flex;gap:8px}
 #entries .empty{padding:4px 2px}
 .footnote{font-size:13px;color:var(--ink-3);margin:12px 16px 0}
 
-/* Settings: grouped list */
+/* Settings: grouped lists with plain-language captions, as in iOS Settings. */
+.caption{margin:26px 18px 8px;font-size:13px;font-weight:550;color:var(--ink-3);letter-spacing:.01em}
+#settings>.caption:first-child{margin-top:4px}
 .group{padding:0 18px}
-.group+.group{margin-top:16px}
-.group>label,#accountRow{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:15px 0;cursor:pointer}
-.group>label+label,.group>#accountRow+label{border-top:1px solid var(--line)}
-.group b{font-weight:550;font-size:15px}
-.group small{display:block;margin-top:3px;color:var(--ink-3);font-size:13px;line-height:1.5}
-#aiGroup:not(:has(> :not([hidden]))){display:none}
-#accountRow{cursor:default}
-#accountRow>div{flex:1}
+.row{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:14px 0;min-height:56px}
+label.row{cursor:pointer}
+.row+.row{border-top:1px solid var(--line)}
+.row>span{flex:1;min-width:0}
+.group b{display:block;font-weight:550;font-size:15px}
+.group small{display:block;margin-top:2px;color:var(--ink-3);font-size:13px;line-height:1.45}
+#accountRow .mark+span{margin-left:-10px}
 #manage{box-shadow:inset 0 0 0 1px var(--line-2);color:var(--ink)}
+#manage.primary{box-shadow:none;color:var(--primary-ink)}
 input[role=switch]{appearance:none;flex:none;width:42px;height:26px;margin:0;padding:2px;border-radius:999px;cursor:pointer;
   background:var(--line-2);transition:background .2s var(--ease)}
 input[role=switch]:before{content:'';display:block;width:22px;height:22px;border-radius:50%;background:#fff;
   box-shadow:0 1px 3px rgba(0,0,0,.2),0 0 0 .5px rgba(0,0,0,.04);transition:transform .22s var(--ease)}
 input[role=switch]:checked{background:var(--accent)}
 input[role=switch]:checked:before{transform:translateX(16px)}
-.info{display:flex;gap:10px;align-items:flex-start;margin:18px 18px 0}
-.info svg{color:var(--good);margin-top:2px}
-.info p{font-size:13px;color:var(--ink-3)}
+.segmented{display:flex;flex:none;gap:2px;padding:2px;border-radius:9px;background:var(--sunken);box-shadow:inset 0 0 0 1px var(--line)}
+.segmented button{padding:5px 11px;font-size:13px;border-radius:7px;color:var(--ink-2)}
+.segmented [aria-checked=true]{background:var(--raised);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08),0 0 0 .5px var(--line-2)}
+select{appearance:none;font:inherit;font-size:14px;color:var(--ink);padding:6px 30px 6px 12px;border:0;border-radius:9px;background:var(--sunken) no-repeat right 10px center/12px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238c8c93' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
+.info{display:flex;gap:10px;align-items:flex-start;margin:20px 18px 0;font-size:13px;color:var(--ink-3);line-height:1.5}
+.info svg{color:var(--good);margin-top:1px;width:16px;height:16px}
 
 /* Overlays */
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:6;max-width:min(560px,92vw);padding:10px 16px;border-radius:12px;
@@ -194,8 +207,8 @@ dialog p{font-size:14px;margin-top:8px}
   main{width:calc(100% - 24px);padding-top:16px}
   .writing{margin:12px 16px 4px}
   textarea,#mirror{font-size:18px}
-  .advice{flex-wrap:wrap;margin:4px 8px 0}
-  .accept{width:100%;justify-content:flex-end}
+  .row{flex-wrap:wrap;gap:10px}
+  .choice{padding:6px 8px}
   .bottom{flex-wrap:wrap;padding:8px}
   .actions{margin-left:auto}
   #count{padding-left:8px}
