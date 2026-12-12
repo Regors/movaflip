@@ -3,6 +3,7 @@ import './style.css'
 import {createIcons,SquarePen,BookOpen,Settings2,ShieldCheck,Languages,ChevronDown,Undo2,Redo2,Trash2,Clipboard,Copy,Sparkles,ArrowRight,X,ExternalLink} from 'lucide'
 import {installAssistant,type Assistant} from './assistant.ts'
 import {analyze,type Target,type Suggestion} from './engine.ts'
+import {boundary,choose,follow,pending} from './editing.ts'
 
 declare global {
   interface Window {
@@ -22,12 +23,17 @@ const menu = $('#menu')
 const settings = localStorage
 const ignored = new Set<string>(JSON.parse(settings.getItem('ignored') || '[]'))
 const initial = 'Привет! Я уже на месте.\nRfr ltkf?'
+const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl+'
 let target:Target='auto'
 let tip:Suggestion|undefined
 const skipped = new Map<number,string>()
 let toastTimer:number
 let showingDemo = true
 let clearAI: (()=>void)|undefined
+// True while letters are arriving at the caret; cleared when the caret moves.
+let typing=false
+// The last automatic correction, so that undoing it is understood as "keep my word".
+let corrected:{value:string,start:number,original:string}|undefined
 function toast(message:string) {
   const el=$('#toast')
   el.textContent=message
@@ -62,8 +68,10 @@ about.onclick=e=>{if(e.target===about)about.close()}
 function draw() {
   clearAI?.()
   const value=input.value
-  const tips=analyze(value,target,ignored).filter(t=>!skipped.has(t.start))
-  tip=tips[0]
+  const caret=input.selectionEnd
+  const tips=analyze(value,target,ignored).filter(t=>!skipped.has(t.start) &&
+    !(t.end===caret && pending(value,caret,typing)))
+  tip=choose(tips,caret)
   mirror.replaceChildren()
   let pos=0
   if(check('highlight').checked) for(const item of tips) {
@@ -105,10 +113,11 @@ function remember(state:Frame) {
   future.length=0
 }
 function restore(frame:Frame) {
+  follow(skipped,input.value,frame.value)
   input.value=frame.value
   input.focus({preventScroll:true})
   input.setSelectionRange(frame.start,frame.end)
-  skipped.clear()
+  typing=false
   showingDemo=false
   current=snapshot()
   draw()
@@ -121,8 +130,14 @@ function change(value:string, pos=value.length) {
 function travel(back:boolean) {
   const state=(back?past:future).pop()
   if (!state) return
+  const undone=back && corrected?.value===input.value ? corrected : undefined
   ;(back?future:past).push(snapshot())
   restore(state)
+  corrected=undefined
+  if(undone && state.value.startsWith(undone.original,undone.start)) {
+    skipped.set(undone.start,undone.original)
+    draw()
+  }
 }
 function apply(replacement=tip?.replacement) {
   if(!tip || !replacement)return
@@ -134,6 +149,7 @@ function apply(replacement=tip?.replacement) {
 let composing=false
 input.addEventListener('compositionstart',()=>composing=true)
 input.addEventListener('compositionend',()=>{composing=false;draw()})
+const last={kind:'',at:0}
 input.onbeforeinput=e=>{
   if(e.inputType==='historyUndo'||e.inputType==='historyRedo'){
     e.preventDefault()
@@ -142,12 +158,14 @@ input.onbeforeinput=e=>{
 }
 input.oninput=e=>{
   const event=e as InputEvent
-  if(input.value!==current.value) remember(current)
-  showingDemo=false
-  current=snapshot()
-  for (const [start,text] of skipped) {
-    if(!input.value.startsWith(text,start) || /\p{L}/u.test(input.value[start+text.length]??'')) skipped.delete(start)
+  if(input.value!==current.value) {
+    if(boundary(event.inputType,event.data,last,performance.now()) || !past.length) remember(current)
+    else future.length=0
+    follow(skipped,current.value,input.value)
   }
+  showingDemo=false
+  typing=event.inputType==='insertText' || event.inputType==='insertCompositionText'
+  current=snapshot()
   if(composing||event.isComposing)return
   if(check('automatic').checked && event.inputType==='insertText' && event.data===' ' &&
     input.selectionStart===input.value.length) {
@@ -157,13 +175,19 @@ input.oninput=e=>{
     if(word) {
       tip=word
       apply()
-      toast('Исправлено. Отменить можно кнопкой ↶')
+      corrected={value:input.value,start:word.start,original:word.original}
+      toast('Исправлено: '+word.original+' → '+word.replacement+' · '+mod+'Z — вернуть')
       return
     }
   }
   draw()
 }
 input.onscroll=()=>mirror.scrollTop=input.scrollTop
+// Moving the caret means the word is finished: judge it now.
+const settle=()=>{if(typing){typing=false;last.kind='';draw()}}
+input.addEventListener('pointerup',settle)
+input.addEventListener('blur',settle)
+input.addEventListener('keyup',e=>{if(/^(Arrow|Home|End|Page)/.test(e.key))settle()})
 input.onkeydown=e=>{
   if(composing||e.isComposing)return
   if((e.metaKey||e.ctrlKey)&&!e.altKey&&(e.code==='KeyZ'||e.code==='KeyY')) {

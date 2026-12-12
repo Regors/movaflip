@@ -73,7 +73,8 @@ test('reject an invented layout, respect abstention, handle revoked credentials'
   await assert.rejects(verify(account,undefined,async()=>new Response(null,{status:401})),/auth/)
 })
 test('block private automatic fragments before any network request',async()=>{
-  for(const before of ['e@company.net','https://example.org','Пароль для сайта','OTP 123456','token=secret']){
+  for(const before of ['e@company.net','https://example.org','Пароль для сайта','OTP 123456','token=secret',
+    'карта 4111 1111 1111 1111','звони +380 67 123 45 67','код 482913']){
     await assert.rejects(suggest({id:'openai',via:'direct',key},{...job,auto:true,before},undefined,
       async()=>assert.fail('unexpected request')),/private/)
   }

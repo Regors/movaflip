@@ -23,7 +23,7 @@ function validateJob(job) {
   }
   const fragment = [data.before,data.text,data.after].join(' ')
   if (job.auto && (job.text.length>160 || !['layout','check'].includes(job.task) ||
-    /@|https?:|www\.|[\d -]{8,}|[A-Za-z\d_-]{24,}|(?:парол|ключ|секрет|password|token|secret|api[_ -]?key|bearer|код подтверждения|otp|токен)|[<>{}=]|:\/\/|[A-Za-z0-9_-]+\.[a-z]{2,}/iu.test(fragment))) {
+    /@|https?:|www\.|\d(?:[\s-]?\d){5,}|[A-Za-z\d_-]{24,}|(?:парол|ключ|секрет|password|token|secret|api[_ -]?key|bearer|код подтверждения|otp|токен)|[<>{}=]|:\/\/|[A-Za-z0-9_-]+\.[a-z]{2,}/iu.test(fragment))) {
     throw new Error('private')
   }
   return data

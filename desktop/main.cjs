@@ -1,4 +1,4 @@
-const {app, BrowserWindow, clipboard, globalShortcut, ipcMain, session} = require('electron')
+const {app, BrowserWindow, clipboard, globalShortcut, ipcMain, nativeTheme, session} = require('electron')
 const path = require('node:path')
 const key = 'CommandOrControl+Shift+Space'
 let win, stopAI
@@ -6,7 +6,7 @@ let win, stopAI
 function open() {
   win = new BrowserWindow({
     width: 1160, height: 880, minWidth: 760, minHeight: 610,
-    title: 'Luma', backgroundColor: '#f6f7fc', autoHideMenuBar: true,
+    title: 'Luma', backgroundColor: nativeTheme.shouldUseDarkColors ? '#161615' : '#f7f6f3', autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       sandbox: true, contextIsolation: true, nodeIntegration: false,
@@ -22,6 +22,16 @@ function open() {
   })
   win.loadFile(path.join(__dirname,'../dist/index.html'))
 }
+
+// One Luma at a time: a second launch brings the existing window forward
+// instead of competing for the global shortcut.
+if(!app.requestSingleInstanceLock()) app.quit()
+app.on('second-instance',()=>{
+  if(!win)return open()
+  if(win.isMinimized())win.restore()
+  win.show()
+  win.focus()
+})
 
 app.whenReady().then(()=>{
   stopAI = require('./assistant.cjs').assistant(require('electron'),()=>win)
