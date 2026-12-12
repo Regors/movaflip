@@ -39,19 +39,23 @@ jobs:
         run: codesign --force --deep --sign - release/MovaKey-darwin-arm64/MovaKey.app
       - name: Самотест на Windows (Блокнот)
         if: matrix.platform == 'win32'
+        timeout-minutes: 4
         shell: pwsh
         run: |
           $env:MOVAKEY_SELFTEST = "$PWD\selftest.json"
           $env:MOVAKEY_SELFTEST_SHOT = "$PWD\card.png"
-          Start-Process -FilePath "release\MovaKey-win32-x64\MovaKey.exe" -Wait
+          $app = Start-Process -FilePath "release\MovaKey-win32-x64\MovaKey.exe" -PassThru
+          if (-not $app.WaitForExit(120000)) { Stop-Process -Id $app.Id -Force }
           Get-Content selftest.json
       - name: Самотест на macOS
         if: matrix.platform == 'darwin'
+        timeout-minutes: 4
         run: |
           MOVAKEY_SELFTEST="$PWD/selftest.json" MOVAKEY_SELFTEST_SHOT="$PWD/card.png" \
             release/MovaKey-darwin-arm64/MovaKey.app/Contents/MacOS/MovaKey
           cat selftest.json
       - name: Перевірка самотесту
+        if: always()
         run: node tools/selftest-check.mjs selftest.json
       - name: Установник
         shell: bash

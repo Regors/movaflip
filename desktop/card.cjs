@@ -56,13 +56,19 @@ function card({BrowserWindow, globalShortcut, ipcMain, screen}) {
     win.setBounds({x, y, width, height})
   }
 
+  // The page answers in a few milliseconds; if it never does, give up
+  // rather than leave MovaKey waiting with the shortcut dead.
+  const within = (promise, ms, fallback) => Promise.race([promise, new Promise(r => setTimeout(() => r(fallback), ms))])
+
   async function present(job, caret) {
-    const w = await loaded()
-    const size = await new Promise(resolve => {
+    const w = await within(loaded(), 5000, null)
+    if (!w) return {count: 0, width: 0, height: 0, failed: true}
+    const size = await within(new Promise(resolve => {
       ready = resolve
       w.webContents.send('card:show', job)
-    })
+    }), 2000, {count: 0, width: 0, height: 0, failed: true})
     ready = null
+    if (size.failed) return size
     place(size, caret)
     w.showInactive()
     return size
@@ -93,6 +99,7 @@ function card({BrowserWindow, globalShortcut, ipcMain, screen}) {
     async ask(text, caret, {moved} = {}) {
       hide()
       const size = await present({mode: 'ask', text}, caret)
+      if (size.failed) return null
       if (!size.count) {
         timer = setTimeout(hide, 1400)
         return null
