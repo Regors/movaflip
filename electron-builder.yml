@@ -1,0 +1,32 @@
+# Installers from the app that tools/package.mjs already built:
+#   npx electron-builder --prepackaged release/MovaKey-win32-x64 --win nsis
+#   npx electron-builder --prepackaged release/MovaKey-darwin-arm64/MovaKey.app --mac dmg
+appId: app.movakey.layout
+productName: MovaKey
+copyright: MovaKey
+directories:
+  output: release/installers
+artifactName: MovaKey-${version}-${os}-${arch}-setup.${ext}
+publish: null
+win:
+  icon: assets/icon.ico
+nsis:
+  # One click, for the current user, no administrator rights.
+  oneClick: true
+  perMachine: false
+  runAfterFinish: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: MovaKey
+  deleteAppDataOnUninstall: false
+mac:
+  icon: assets/icon.icns
+  category: public.app-category.productivity
+  identity: null
+dmg:
+  artifactName: MovaKey-${version}-mac-${arch}.${ext}
+  title: MovaKey
+  contents:
+    - {x: 150, y: 190}
+    - {x: 390, y: 190, type: link, path: /Applications}
+  window: {width: 540, height: 380}

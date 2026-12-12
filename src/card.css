@@ -1,0 +1,24 @@
+/* The card MovaKey shows over other applications: the editor's suggestion,
+   as a short list. The window is transparent; only the card is drawn. */
+@import './style.css';
+html,body{background:transparent;margin:0;overflow:hidden}
+body{padding:14px 18px 22px;width:max-content}
+.card{display:flex;flex-direction:column;gap:1px;padding:4px;min-width:200px;max-width:380px;border-radius:14px;
+  background:var(--raised);box-shadow:var(--shadow-pop),0 0 0 .5px var(--line-2);animation:card .16s var(--ease)}
+@keyframes card{from{opacity:0;scale:.96;translate:0 -4px}}
+.option{display:flex;align-items:center;gap:8px;width:100%;padding:7px 10px;border:0;border-radius:10px;background:none;
+  font:inherit;font-size:15px;font-weight:500;color:var(--ink);text-align:left;cursor:default}
+.option span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.option small{font-size:10px;font-weight:650;letter-spacing:.05em;color:var(--ink-3);text-transform:uppercase}
+.option:hover{background:var(--hover)}
+.option.on{background:var(--primary);color:var(--primary-ink);font-weight:600}
+.option.on small{color:inherit;opacity:.6}
+.option kbd{visibility:hidden}
+.option.on kbd{visibility:visible;background:rgba(255,255,255,.14);color:inherit;box-shadow:none;opacity:.75}
+@media (prefers-color-scheme:dark){.option.on kbd{background:rgba(0,0,0,.1)}}
+.foot{display:flex;justify-content:space-between;gap:16px;padding:5px 10px 3px;font-size:11.5px;color:var(--ink-3)}
+.foot kbd{font-size:10px;padding:2px 4px;margin-right:3px}
+.notice{display:flex;align-items:center;gap:9px;padding:8px 12px;font-size:13.5px;color:var(--ink-2);max-width:340px}
+.notice::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.notice.calm::before{background:var(--good)}
+@media (prefers-reduced-motion:reduce){.card{animation:none}}

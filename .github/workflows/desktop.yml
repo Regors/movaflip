@@ -1,0 +1,112 @@
+name: Windows і macOS
+
+# On real Windows and macOS: build the app, run its self-test (Windows types
+# into Notepad and fixes the text through the real card), make installers.
+# A release published on GitHub (or a pushed v* tag) gets the files attached.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-latest, platform: win32, arch: x64}
+          - {os: macos-latest, platform: darwin, arch: arm64}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Збирання
+        run: npm run build && node tools/package.mjs ${{ matrix.platform }} ${{ matrix.arch }}
+      - name: Підпис ad-hoc (Apple Silicon не запускає непідписаний код)
+        if: matrix.platform == 'darwin'
+        run: codesign --force --deep --sign - release/MovaKey-darwin-arm64/MovaKey.app
+      - name: Самотест на Windows (Блокнот)
+        if: matrix.platform == 'win32'
+        shell: pwsh
+        run: |
+          $env:MOVAKEY_SELFTEST = "$PWD\selftest.json"
+          $env:MOVAKEY_SELFTEST_SHOT = "$PWD\card.png"
+          Start-Process -FilePath "release\MovaKey-win32-x64\MovaKey.exe" -Wait
+          Get-Content selftest.json
+      - name: Самотест на macOS
+        if: matrix.platform == 'darwin'
+        run: |
+          MOVAKEY_SELFTEST="$PWD/selftest.json" MOVAKEY_SELFTEST_SHOT="$PWD/card.png" \
+            release/MovaKey-darwin-arm64/MovaKey.app/Contents/MacOS/MovaKey
+          cat selftest.json
+      - name: Перевірка самотесту
+        run: node tools/selftest-check.mjs selftest.json
+      - name: Установник
+        shell: bash
+        run: |
+          if [ "${{ matrix.platform }}" = win32 ]; then
+            npx electron-builder --prepackaged release/MovaKey-win32-x64 --win nsis --x64
+          else
+            npx electron-builder --prepackaged release/MovaKey-darwin-arm64/MovaKey.app --mac dmg --arm64
+          fi
+          ls release/installers
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: movakey-${{ matrix.platform }}-${{ matrix.arch }}
+          path: |
+            release/installers/*.exe
+            release/installers/*.dmg
+            selftest.json
+            card.png
+          if-no-files-found: warn
+
+  release:
+    if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')
+    needs: desktop
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      - name: Демо-HTML
+        run: npm run build && node tools/portable.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Публікація
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=${GITHUB_REF_NAME#v}
+          mkdir upload
+          cp release/MovaKey.html upload/MovaKey-$V-demo.html
+          find artifacts -name '*.exe' -o -name '*.dmg' | xargs -I{} cp {} upload/
+          (cd upload && sha256sum * > SHA256SUMS.txt)
+          ls -la upload
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" upload/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" --prerelease \
+              --title "MovaKey $V$(sed -n 's/^title: //p' docs/releases/$GITHUB_REF_NAME.md | head -1)" \
+              --notes-file <(sed '/^title: /d' docs/releases/$GITHUB_REF_NAME.md) upload/*
+          fi

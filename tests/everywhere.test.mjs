@@ -1,0 +1,177 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {createRequire} from 'node:module'
+import {proposals} from '../src/everywhere.ts'
+const {everywhere} = createRequire(import.meta.url)('../desktop/everywhere.cjs')
+
+const texts = list => list.map(p => p.text)
+
+test('fixes the whole selection and keeps everything around the words',()=>{
+  const [first,...rest] = proposals('Ghbdsn, zr cghfdb?\r\n','uk')
+  assert.equal(first.kind,'fix')
+  assert.equal(first.text,'Привіт, як справи?\r\n')
+  assert.equal(first.label,'Привіт · як справи')
+  assert.deepEqual(rest,[],'no layout flip next to real fixes')
+  assert.deepEqual(texts(proposals('Ghbdsn ','uk')),['Привіт '])
+})
+
+test('an ambiguous word offers its readings, context first',()=>{
+  assert.deepEqual(texts(proposals('irjks','uk')),['школі','школы'])
+  assert.deepEqual(texts(proposals('irjks','ru')),['школы','школі'])
+  assert.equal(proposals('вчера я был около irjks','uk')[0].text,'вчера я был около школы')
+  assert.equal(proposals('Учні цієї irjks','ru')[0].text,'Учні цієї школі')
+})
+
+test('Cyrillic typed for English comes back as English',()=>{
+  assert.deepEqual(texts(proposals('Руддщ цщкдв','uk')),['Hello world'])
+})
+
+test('with nothing recognised the whole selection can still be flipped',()=>{
+  assert.deepEqual(proposals('Привіт','uk').map(p=>[p.kind,p.text]),[['flip','Ghbdsn']])
+  assert.deepEqual(texts(proposals('vs code','uk')),['мі сщву'],'only because the person asked, and never automatic')
+  assert.deepEqual(proposals('2024-01-01','uk'),[])
+})
+
+test('the personal dictionary is respected',()=>{
+  assert.deepEqual(proposals('irjks','uk',new Set(['irjks'])).map(p=>p.kind),['flip'])
+})
+
+test('labels stay short for a small card',()=>{
+  const long='Ghbdsn '.repeat(40)
+  for (const p of proposals(long,'uk')) assert.ok(p.label.length<=48,p.label)
+  assert.ok(proposals(long,'uk').length<=4)
+})
+
+// A pretend application: one text field with a selection, a clipboard with
+// formats, a foreground window, and keys that can still be held down.
+function desk({value, start = value.length, end = start, clip = {text:'keep me', html:'<b>keep me</b>'}}) {
+  const app = {value, start, end, clip, window: 'word', held: false, secure: false, copyBroken: false, log: []}
+  const sys = {
+    settle: 0,
+    released: async () => !app.held,
+    secure: () => app.secure,
+    foreground: () => app.window,
+    caret: () => ({x: 10, y: 20}),
+    save: () => ({...app.clip}),
+    restore: saved => { app.log.push('restore'); app.clip = saved },
+    clear: () => { app.clip = {} },
+    read: () => app.clip.text ?? '',
+    write: text => { app.clip = {text} },
+    copy: () => { app.log.push('copy'); if (!app.copyBroken && app.end > app.start) app.clip = {text: app.value.slice(app.start, app.end)} },
+    paste: () => {
+      app.log.push('paste')
+      const text = app.clip.text
+      app.value = app.value.slice(0, app.start) + text + app.value.slice(app.end)
+      app.start = app.end = app.start + text.length
+    },
+    selectWord: () => {
+      app.log.push('selectWord')
+      const before = app.value.slice(0, app.start)
+      const m = before.match(/\S+\s*$/)
+      if (m) app.start -= m[0].length
+    },
+    collapse: () => { app.log.push('collapse'); app.start = app.end }
+  }
+  return {app, sys}
+}
+
+const answer = (pick, before) => ({
+  asked: [],
+  notices: [],
+  async ask(text, caret, watch) {
+    this.asked.push(text)
+    await before?.(watch)
+    const list = proposals(text, 'uk')
+    return list.length ? pick(list) : null
+  },
+  notice(code) { this.notices.push(code); return code }
+})
+const wait = () => Promise.resolve()
+
+test('selection in another app is replaced in place, clipboard restored',async()=>{
+  const {app, sys} = desk({value: 'Ghbdsn, zr cghfdb?', start: 0, end: 18})
+  const ui = answer(list => list[0].text)
+  assert.equal(await everywhere({sys, ui, wait}).run(), 'replaced')
+  assert.equal(app.value, 'Привіт, як справи?')
+  assert.deepEqual(app.clip, {text: 'keep me', html: '<b>keep me</b>'}, 'all formats come back')
+})
+
+test('no selection: the word before the caret is taken, as Punto does',async()=>{
+  const {app, sys} = desk({value: 'Ну і де ти, Ghbdsn '})
+  const ui = answer(list => list[0].text)
+  assert.equal(await everywhere({sys, ui, wait}).run(), 'replaced')
+  assert.equal(app.value, 'Ну і де ти, Привіт ')
+  assert.deepEqual(ui.asked, ['Ghbdsn '])
+})
+
+test('Escape leaves the text alone and removes the selection MovaKey made',async()=>{
+  const {app, sys} = desk({value: 'Ghbdsn'})
+  const ui = answer(() => null)
+  assert.equal(await everywhere({sys, ui, wait}).run(), 'cancel')
+  assert.equal(app.value, 'Ghbdsn')
+  assert.equal(app.start, app.end, 'no leftover selection')
+  assert.equal(app.clip.text, 'keep me')
+})
+
+test('a selection the person made stays selected after Escape',async()=>{
+  const {app, sys} = desk({value: 'Ghbdsn', start: 0, end: 6})
+  await everywhere({sys, ui: answer(() => null), wait}).run()
+  assert.deepEqual([app.start, app.end], [0, 6])
+  assert.ok(!app.log.includes('collapse'))
+})
+
+test('typing while the card is open cancels the replacement',async()=>{
+  const {app, sys} = desk({value: 'Ghbdsn', start: 0, end: 6})
+  const ui = answer(list => list[0].text, () => {
+    app.value = 'Ghbdsn!'; app.start = app.end = 7       // kept typing
+  })
+  assert.equal(await everywhere({sys, ui, wait}).run(), 'changed')
+  assert.equal(app.value, 'Ghbdsn!')
+  assert.ok(!app.log.includes('paste'))
+  assert.equal(app.clip.text, 'keep me')
+})
+
+test('switching to another window cancels the replacement',async()=>{
+  const {app, sys} = desk({value: 'Ghbdsn', start: 0, end: 6})
+  const ui = answer(list => list[0].text, watch => { app.window = 'excel'; assert.ok(watch.moved()) })
+  assert.equal(await everywhere({sys, ui, wait}).run(), 'moved')
+  assert.equal(app.value, 'Ghbdsn')
+})
+
+test('password fields and held keys are left alone',async()=>{
+  const secure = desk({value: 'secret', start: 0, end: 6})
+  secure.app.secure = true
+  assert.equal(await everywhere({sys: secure.sys, ui: answer(l => l[0].text), wait}).run(), 'secure')
+  assert.deepEqual(secure.app.log, ['restore'], 'nothing copied')
+  const held = desk({value: 'Ghbdsn', start: 0, end: 6})
+  held.app.held = true
+  assert.equal(await everywhere({sys: held.sys, ui: answer(l => l[0].text), wait}).run(), 'keys')
+  assert.ok(!held.app.log.includes('copy'))
+})
+
+test('nothing to copy: a notice, no leftover selection, clipboard intact',async()=>{
+  const {app, sys} = desk({value: 'abc   '})
+  app.copyBroken = true
+  const ui = answer(l => l[0].text)
+  assert.equal(await everywhere({sys, ui, wait}).run(), 'empty')
+  assert.equal(app.start, app.end)
+  assert.equal(app.clip.text, 'keep me')
+})
+
+test('a second press while the card is open is ignored',async()=>{
+  const {sys} = desk({value: 'Ghbdsn', start: 0, end: 6})
+  let release
+  const ui = {notice: c => c, ask: () => new Promise(r => { release = r })}
+  const flow = everywhere({sys, ui, wait})
+  const first = flow.run()
+  await new Promise(r => setTimeout(r, 5))
+  assert.equal(await flow.run(), 'busy')
+  release(null)
+  assert.equal(await first, 'cancel')
+  assert.equal(flow.busy, false)
+})
+
+test('very long selections are declined politely',async()=>{
+  const {sys} = desk({value: 'a'.repeat(13000), start: 0, end: 13000})
+  assert.equal(await everywhere({sys, ui: answer(l => l[0].text), wait}).run(), 'long')
+})

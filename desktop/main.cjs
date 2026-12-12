@@ -1,13 +1,18 @@
-const {app, BrowserWindow, clipboard, globalShortcut, ipcMain, nativeTheme, session} = require('electron')
+const electron = require('electron')
+const {app, BrowserWindow, Menu, Tray, clipboard, globalShortcut, ipcMain, nativeImage, nativeTheme, session, shell, systemPreferences} = electron
 const path = require('node:path')
 // Luma was renamed to MovaKey: carry settings and the dictionary over once.
 require('./migrate.cjs').migrate(path.join(app.getPath('appData'),'Luma'), app.getPath('userData'))
 const key = 'CommandOrControl+Shift+Space'
-let win, stopAI
+const mac = process.platform === 'darwin'
+let win = null, tray = null, stopAI, flow = null, ui = null, quitting = false, shortcut = false
 
-function open() {
+// Started at login: stay in the tray / menu bar until called.
+const hidden = process.argv.includes('--hidden') || (mac && app.getLoginItemSettings().wasOpenedAtLogin)
+
+function open(show = true) {
   win = new BrowserWindow({
-    width: 1160, height: 880, minWidth: 760, minHeight: 610,
+    width: 1160, height: 880, minWidth: 760, minHeight: 610, show,
     title: 'MovaKey', backgroundColor: nativeTheme.shouldUseDarkColors ? '#16171c' : '#f8f5f0', autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
@@ -17,44 +22,123 @@ function open() {
   })
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
   win.webContents.on('will-navigate',e=>e.preventDefault())
-  win.on('closed',()=>{
-    stopAI()
-    globalShortcut.unregister(key)
-    win = null
+  // Closing the window keeps MovaKey working in other applications.
+  win.on('close',e=>{
+    if(quitting || !tray)return
+    e.preventDefault()
+    win.hide()
+    if(mac)app.dock?.hide()
   })
+  win.on('closed',()=>{win = null})
   win.loadFile(path.join(__dirname,'../dist/index.html'))
+}
+
+function reveal() {
+  if(!win)open()
+  if(mac)app.dock?.show()
+  if(win.isMinimized())win.restore()
+  win.show()
+  win.focus()
+}
+
+// Synthetic copy and paste on macOS need Accessibility access.
+const trusted = (prompt = false) => !mac || systemPreferences.isTrustedAccessibilityClient(prompt)
+
+function press() {
+  if(flow){
+    if(!trusted()){
+      ui.notice('permission')
+      trusted(true)
+      return
+    }
+    void flow.run()
+    return
+  }
+  // No system adapter (Linux, or the native module failed): the copied text
+  // opens in the editor, as before.
+  const text = clipboard.readText()
+  reveal()
+  win.webContents.send('check',text.slice(0,12001))
+}
+
+function setShortcut(enabled) {
+  globalShortcut.unregister(key)
+  shortcut = false
+  if(enabled) shortcut = globalShortcut.register(key, press)
+  paintTray()
+  return enabled ? shortcut : true
+}
+
+function paintTray() {
+  if(!tray)return
+  const accelerator = mac ? '⌘⇧Space' : 'Ctrl+Shift+Space'
+  tray.setContextMenu(Menu.buildFromTemplate([
+    {label: 'Відкрити MovaKey', click: reveal},
+    {label: flow ? `Виправити виділене · ${accelerator}` : `Перевірити скопійоване · ${accelerator}`, enabled: shortcut, click: press},
+    {type: 'separator'},
+    {label: 'Запускати разом із системою', type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin, click: item => login(item.checked)},
+    {type: 'separator'},
+    {label: 'Вийти з MovaKey', role: 'quit'}
+  ]))
+}
+
+function login(on) {
+  app.setLoginItemSettings({openAtLogin: on, args: mac ? [] : ['--hidden']})
+  paintTray()
+  return app.getLoginItemSettings().openAtLogin
+}
+
+function makeTray() {
+  const icon = nativeImage.createFromPath(path.join(__dirname, '../assets', mac ? 'trayTemplate.png' : 'tray.png'))
+  if(mac)icon.setTemplateImage(true)
+  tray = new Tray(icon)
+  tray.setToolTip('MovaKey')
+  if(!mac)tray.on('click', reveal)
+  paintTray()
 }
 
 // One MovaKey at a time: a second launch brings the existing window forward
 // instead of competing for the global shortcut.
 if(!app.requestSingleInstanceLock()) app.quit()
-app.on('second-instance',()=>{
-  if(!win)return open()
-  if(win.isMinimized())win.restore()
-  win.show()
-  win.focus()
-})
+app.on('second-instance',reveal)
 
 app.whenReady().then(()=>{
-  stopAI = require('./assistant.cjs').assistant(require('electron'),()=>win)
+  if(process.env.MOVAKEY_SELFTEST)return require('./selftest.cjs').selftest(electron, process.env.MOVAKEY_SELFTEST)
+  stopAI = require('./assistant.cjs').assistant(electron,()=>win)
   session.defaultSession.setPermissionRequestHandler((contents,permission,reply)=>{
     reply(contents===win?.webContents && permission==='clipboard-read')
   })
+  const sys = require('./system.cjs').system(electron)
+  if(sys){
+    ui = require('./card.cjs').card(electron)
+    flow = require('./everywhere.cjs').everywhere({sys, ui})
+    ui.warm()
+  }
+  const fromWindow = event => event.senderFrame===win?.webContents.mainFrame
   ipcMain.handle('shortcut',(event, enabled)=>{
-    if(event.senderFrame!==win?.webContents.mainFrame || typeof enabled!=='boolean') return false
-    globalShortcut.unregister(key)
-    if(!enabled)return true
-    return globalShortcut.register(key,()=>{
-      if(!win)return
-      const text = clipboard.readText()
-      if(win.isMinimized())win.restore()
-      win.show()
-      win.focus()
-      win.webContents.send('check',text.slice(0,12001))
-    })
+    if(!fromWindow(event) || typeof enabled!=='boolean') return false
+    return setShortcut(enabled)
   })
-  open()
-  app.on('activate',()=>{if(!win)open()})
+  ipcMain.handle('system',event=>fromWindow(event) ? {
+    everywhere: !!flow, trusted: trusted(), login: app.getLoginItemSettings().openAtLogin, mac
+  } : null)
+  ipcMain.handle('login',(event,on)=>fromWindow(event) && typeof on==='boolean' ? login(on) : false)
+  ipcMain.handle('access',event=>{
+    if(!fromWindow(event))return false
+    if(trusted(true))return true
+    void shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility')
+    return false
+  })
+  makeTray()
+  open(!hidden)
+  if(hidden && mac)app.dock?.hide()
+  app.on('activate',reveal)
 })
-app.on('window-all-closed',()=>{if(process.platform!=='darwin')app.quit()})
-app.on('will-quit',()=>globalShortcut.unregisterAll())
+// The tray keeps MovaKey alive; without one, closing the last window quits.
+app.on('window-all-closed',()=>{if(!tray && !mac)app.quit()})
+app.on('before-quit',()=>{quitting = true})
+app.on('will-quit',()=>{
+  globalShortcut.unregisterAll()
+  stopAI?.()
+  ui?.destroy()
+})

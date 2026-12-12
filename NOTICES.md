@@ -7,3 +7,5 @@ The MovaKey wordmark is set in Playfair Display by Claus Eggers Sørensen and th
 Inter is by the Inter Project Authors (SIL Open Font License 1.1). Icons by Lucide and Feather contributors (ISC and MIT). See licenses/. Electron notices accompany the desktop binaries.
 
 The OpenAI, Claude and Google Gemini icons are from Simple Icons 13.21.0 (CC0 1.0, https://simpleicons.org/). Product names and marks belong to their respective owners.
+
+The desktop app calls the operating system (synthetic copy and paste, caret position) through [Koffi](https://koffi.dev/) by Niels Martignène, under the MIT License (included with the module in the app). Installers are built with electron-builder (MIT).

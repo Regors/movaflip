@@ -1,0 +1,72 @@
+// "Select and press" in any application: take the selection (or the word
+// before the caret), ask the person, and replace only if nothing moved.
+// sys is the operating system (desktop/system.cjs), ui the card near the caret.
+// Both are injected so the rules can be tested without a desktop.
+
+const limit = 12000
+
+function everywhere({sys, ui, wait = ms => new Promise(r => setTimeout(r, ms))}) {
+  let busy = false
+
+  // Clear, copy, and wait for the application to fill the clipboard. Office
+  // and browsers answer within a few dozen milliseconds; give up after ~600.
+  async function grab() {
+    sys.clear()
+    sys.copy()
+    for (let i = 0; i < 15; i++) {
+      await wait(40)
+      const text = sys.read()
+      if (text) return text
+    }
+    return ''
+  }
+
+  async function run() {
+    if (busy) return 'busy'
+    busy = true
+    const saved = sys.save()
+    let auto = false, outcome = 'cancel'
+    try {
+      // The shortcut's own keys are still down. Copying now would send
+      // Ctrl+Shift+C, which opens developer tools in browsers.
+      if (!await sys.released()) return outcome = ui.notice('keys')
+      if (sys.secure()) return outcome = ui.notice('secure')
+      const target = sys.foreground()
+      const caret = sys.caret()
+      let text = await grab()
+      if (!text) {
+        // Nothing selected: take the word before the caret, as Punto does.
+        auto = true
+        sys.selectWord()
+        text = await grab()
+      }
+      if (!text.trim()) return outcome = ui.notice('empty')
+      if (text.length > limit) return outcome = ui.notice('long')
+      const choice = await ui.ask(text, caret, {
+        moved: () => sys.foreground() !== target
+      })
+      if (choice == null) return outcome = 'cancel'
+      if (sys.foreground() !== target) return outcome = ui.notice('moved')
+      // Typed or clicked meanwhile? Then the selection is not what we fixed.
+      const again = await grab()
+      if (again !== text) {
+        auto = false
+        return outcome = ui.notice('changed')
+      }
+      sys.write(choice)
+      sys.paste()
+      auto = false
+      await wait(sys.settle)
+      return outcome = 'replaced'
+    } finally {
+      // Leave no selection we made ourselves, and give the clipboard back.
+      if (auto) sys.collapse()
+      sys.restore(saved)
+      busy = false
+    }
+  }
+
+  return {run, get busy() { return busy }}
+}
+
+module.exports = {everywhere, limit}

@@ -10,5 +10,8 @@ contextBridge.exposeInMainWorld('movakey',{
   },
   key: process.platform==='darwin'?'⌘ ⇧ Space':'Ctrl + Shift + Space',
   enable: on=>ipcRenderer.invoke('shortcut',on),
-  receive: callback=>ipcRenderer.on('check',(_event,text)=>callback(text))
+  receive: callback=>ipcRenderer.on('check',(_event,text)=>callback(text)),
+  system: ()=>ipcRenderer.invoke('system'),
+  login: on=>ipcRenderer.invoke('login',on),
+  access: ()=>ipcRenderer.invoke('access')
 })

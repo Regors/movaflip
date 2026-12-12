@@ -1,13 +1,27 @@
 import {packager} from '@electron/packager'
 import {readFile} from 'node:fs/promises'
+import {existsSync} from 'node:fs'
 const {devDependencies} = JSON.parse(await readFile('package.json','utf8'))
 const [platform=process.platform,arch=process.arch] = process.argv.slice(2)
+// "Select and press" needs koffi's native build for the target. npm installs
+// only the host's, so build each platform on that platform (see the CI) or
+// add the package by hand: npm install --no-save @koromix/koffi-<platform>-<arch>
+const native = `node_modules/@koromix/koffi-${platform}-${arch}`
+if (!existsSync(native)) {
+  console.error(`Missing ${native}: MovaKey for ${platform}-${arch} would fall back to manual copying.`)
+  if (!process.env.MOVAKEY_ALLOW_FALLBACK) process.exit(1)
+}
 const bundles = await packager({
   name: 'MovaKey', dir: '.', out: 'release', platform, arch, overwrite:true,
   appBundleId:'app.movakey.layout', appCategoryType:'public.app-category.productivity',
-  icon:'assets/icon', asar:true, prune:false,
+  icon:'assets/icon', asar:{unpack:'**/*.node'}, prune:false,
   electronVersion:devDependencies.electron,
   electronZipDir:process.env.MOVAKEY_ELECTRON_ZIPS ?? process.env.LUMA_ELECTRON_ZIPS,
-  ignore: [/^\/(?!desktop(?:\/|$)|dist(?:\/|$)|package\.json$|NOTICES\.md$|licenses(?:\/|$))/],
+  // Only what runs: the app, its pages, tray icons, licences, and koffi with
+  // the native build for this platform (npm installs only the matching one).
+  ignore: [/^\/(?!desktop(?:\/|$)|dist(?:\/|$)|assets(?:\/|$)|package\.json$|NOTICES\.md$|licenses(?:\/|$)|node_modules(?:\/|$))/,
+    /^\/node_modules\/(?!koffi(?:\/|$)|@koromix(?:\/|$))/, /^\/assets\/(?!tray)/,
+    /^\/node_modules\/koffi\/(?:vendor|doc)(?:\/|$)/,
+    new RegExp(`^/node_modules/@koromix/(?!koffi-${platform}-${arch}(?:/|$))`)],
 })
 console.log(bundles)

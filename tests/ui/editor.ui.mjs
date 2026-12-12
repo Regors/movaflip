@@ -214,3 +214,30 @@ test('the interface speaks Ukrainian everywhere',async()=>{
   }
   assert.deepEqual(page.errors,[])
 })
+
+test('installed MovaKey works in other apps from the start, with plain settings',async()=>{
+  const page=await open({desktop:true})
+  await page.addInitScript(()=>{
+    const m=window.movakey
+    window.__calls=[]
+    m.enable=async on=>{window.__calls.push(['enable',on]);return true}
+    m.system=async()=>({everywhere:true,trusted:window.__trusted??false,login:false,mac:true})
+    m.login=async on=>{window.__calls.push(['login',on]);return on}
+    m.access=async()=>{window.__calls.push(['access']);window.__trusted=true;return true}
+  })
+  await page.reload()
+  await page.click('[data-page=settings]')
+  assert.equal(await page.textContent('#shortcutTitle'),'Працювати в інших програмах')
+  assert.match(await page.textContent('#shortcutInfo'),/Word, Excel/)
+  assert.equal(await page.isChecked('#shortcut'),true,'on by default')
+  assert.equal(await page.isVisible('#accessRow'),true,'macOS asks for Accessibility')
+  await page.click('#access')
+  await page.waitForFunction(()=>document.querySelector('#accessRow').hidden)
+  assert.match(await page.textContent('#loginInfo'),/рядку меню/)
+  await page.click('#loginRow')
+  assert.equal(await page.isChecked('#login'),true)
+  await page.click('#shortcutRow')
+  assert.equal(await page.evaluate(()=>localStorage.getItem('shortcut')),'false','switching off is remembered')
+  assert.deepEqual(await page.evaluate(()=>window.__calls),[['enable',true],['access'],['login',true],['enable',false]])
+  assert.deepEqual(page.errors,[])
+})

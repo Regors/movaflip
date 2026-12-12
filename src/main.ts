@@ -12,7 +12,10 @@ declare global {
     movakey?: {
       ai:Assistant
       key: string, enable: (on:boolean)=>Promise<boolean>,
-      receive:(callback:(text:string)=>void)=>void
+      receive:(callback:(text:string)=>void)=>void,
+      system?: ()=>Promise<{everywhere:boolean,trusted:boolean,login:boolean,mac:boolean}|null>,
+      login?: (on:boolean)=>Promise<boolean>,
+      access?: ()=>Promise<boolean>
     }
   }
 }
@@ -407,7 +410,25 @@ if(native) {
     settings.setItem('shortcut',String(shortcut.checked))
   }
   shortcut.onchange=()=>void setShortcut(shortcut.checked)
-  if(settings.getItem('shortcut')==='true')void setShortcut(true)
+  // Installed MovaKey works in other applications from the start; switching
+  // it off is remembered.
+  if(settings.getItem('shortcut')!=='false')void setShortcut(true)
+  void native.system?.().then(system=>{
+    if(!system)return
+    if(system.everywhere){
+      $('#shortcutTitle').textContent=t('set.everywhere')
+      $('#shortcutInfo').textContent=t('set.everywhere.note',{key:native.key})
+    }
+    const access=$('#accessRow')
+    access.hidden=!system.everywhere||system.trusted
+    button('access').onclick=async()=>{access.hidden=await native.access!()}
+    window.addEventListener('focus',()=>void native.system!().then(s=>{if(s)access.hidden=!s.everywhere||s.trusted}))
+    const login=check('login')
+    $('#loginRow').hidden=false
+    $('#loginInfo').textContent=t(system.mac?'set.login.mac':'set.login.win')
+    login.checked=system.login
+    login.onchange=async()=>{login.checked=await native.login!(login.checked)}
+  })
   native.receive(text=>{
     navigate('editor')
     if(!text)return toast(t('toast.emptyClipboard'))
