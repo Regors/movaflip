@@ -2,7 +2,7 @@
   "name": "luma-layout",
   "productName": "Luma",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Local keyboard layout assistant for English, Ukrainian and Russian",
   "main": "desktop/main.cjs",
   "type": "module",
