@@ -11,11 +11,11 @@ function everywhere({sys, ui, wait = ms => new Promise(r => setTimeout(r, ms))})
   // Clear, copy, and wait for the application to fill the clipboard. Office
   // and browsers answer within a few dozen milliseconds; give up after ~600.
   async function grab() {
-    sys.clear()
+    await sys.clear()
     sys.copy()
     for (let i = 0; i < 15; i++) {
       await wait(40)
-      const text = sys.read()
+      const text = await sys.read()
       if (text) return text
     }
     return ''
@@ -24,13 +24,14 @@ function everywhere({sys, ui, wait = ms => new Promise(r => setTimeout(r, ms))})
   async function run() {
     if (busy) return 'busy'
     busy = true
-    const saved = sys.save()
+    let saved = null
     let auto = false, outcome = 'cancel'
     try {
       // The shortcut's own keys are still down. Copying now would send
       // Ctrl+Shift+C, which opens developer tools in browsers.
       if (!await sys.released()) return outcome = ui.notice('keys')
       if (sys.secure()) return outcome = ui.notice('secure')
+      saved = await sys.save()
       const target = sys.foreground()
       const caret = sys.caret()
       let text = await grab()
@@ -53,7 +54,7 @@ function everywhere({sys, ui, wait = ms => new Promise(r => setTimeout(r, ms))})
         auto = false
         return outcome = ui.notice('changed')
       }
-      sys.write(choice)
+      await sys.write(choice)
       sys.paste()
       auto = false
       await wait(sys.settle)
@@ -61,8 +62,7 @@ function everywhere({sys, ui, wait = ms => new Promise(r => setTimeout(r, ms))})
     } finally {
       // Leave no selection we made ourselves, and give the clipboard back.
       if (auto) sys.collapse()
-      sys.restore(saved)
-      busy = false
+      try { if (saved) await sys.restore(saved) } finally { busy = false }
     }
   }
 

@@ -4,23 +4,25 @@
 // Windows uses user32, macOS CoreGraphics and Carbon, both through koffi.
 // Elsewhere there is no adapter and MovaKey falls back to manual copying.
 
-function clipboardOf(clipboard, nativeImage) {
+// Electron 45's clipboard is asynchronous, like the web one. Saving every
+// item with every type it carries (raw OS formats included) and writing them
+// back restores what the person had copied, not just its text.
+function clipboardOf(clipboard, ClipboardItem) {
   return {
-    save() {
-      const formats = clipboard.availableFormats()
-      const saved = {}
-      if (formats.some(f => f.startsWith('text/plain'))) saved.text = clipboard.readText()
-      if (formats.includes('text/html')) saved.html = clipboard.readHTML()
-      if (formats.includes('text/rtf')) saved.rtf = clipboard.readRTF()
-      if (formats.some(f => f.startsWith('image/'))) {
-        const image = clipboard.readImage()
-        if (!image.isEmpty()) saved.image = image
+    async save() {
+      const saved = []
+      for (const item of await clipboard.read()) {
+        const record = {}
+        for (const type of item.types) {
+          try { record[type] = await item.getType(type) } catch {}
+        }
+        if (Object.keys(record).length) saved.push(record)
       }
       return saved
     },
-    restore(saved) {
-      if (!Object.keys(saved).length) return clipboard.clear()
-      clipboard.write(saved)
+    async restore(saved) {
+      if (!saved.length) return clipboard.clear()
+      await clipboard.write(saved.map(record => new ClipboardItem(record)))
     },
     clear: () => clipboard.clear(),
     read: () => clipboard.readText(),
@@ -44,6 +46,19 @@ function windows(koffi) {
   const POINT = koffi.struct('MovaKeyPoint', {x: 'int32_t', y: 'int32_t'})
   const info = user32.func('bool __stdcall GetGUIThreadInfo(uint32_t thread, _Inout_ MovaKeyGuiThreadInfo *info)')
   const toScreen = user32.func('bool __stdcall ClientToScreen(void* hwnd, _Inout_ MovaKeyPoint *point)')
+
+  const keyboard = user32.func('void* __stdcall GetKeyboardLayout(uint32_t thread)')
+  const layouts = user32.func('int __stdcall GetKeyboardLayoutList(int count, _Out_ uint64_t *list)')
+  const post = user32.func('bool __stdcall PostMessageW(void* hwnd, uint32_t message, uintptr_t w, intptr_t l)')
+  const toggled = user32.func('int16_t __stdcall GetKeyState(int vk)')
+  const KEYBDINPUT = koffi.struct('MovaKeyKeyboardInput', {wVk: 'uint16_t', wScan: 'uint16_t', dwFlags: 'uint32_t', time: 'uint32_t', dwExtraInfo: 'uintptr_t'})
+  // INPUT is a type and a union whose largest member is 32 bytes: 40 in all.
+  const INPUT = koffi.struct('MovaKeyInput', {type: 'uint32_t', ki: KEYBDINPUT, pad: koffi.array('uint8_t', 8)})
+  const send = user32.func('uint32_t __stdcall SendInput(uint32_t count, const MovaKeyInput *inputs, int size)')
+  const languages = {0x09: 'en', 0x19: 'ru', 0x22: 'uk'}
+  const language = hkl => languages[Number(BigInt(hkl) & 0x3ffn)] ?? null
+  const BACK = 0x08, UNICODE = 0x0004, INPUT_CHANGE = 0x0050
+  const input = (vk, scan, flags) => ({type: 1, ki: {wVk: vk, wScan: scan, dwFlags: flags, time: 0, dwExtraInfo: 0}, pad: [0, 0, 0, 0, 0, 0, 0, 0]})
 
   const CONTROL = 0x11, SHIFT = 0x10, ALT = 0x12, LWIN = 0x5b, RWIN = 0x5c, SPACE = 0x20
   const UP = 2, EXTENDED = 1
@@ -85,7 +100,32 @@ function windows(koffi) {
     selectWord: () => press([CONTROL, SHIFT], 0x25),
     selectAll: () => press([CONTROL], 0x41),
     collapse: () => press([], 0x27),
-    settle: 450
+    settle: 450,
+    // For correction while typing.
+    layout: () => {
+      const hwnd = foreground()
+      if (!hwnd) return null
+      return language(koffi.address(keyboard(thread(hwnd, null))))
+    },
+    switchTo: lang => {
+      const hwnd = foreground()
+      const list = new BigUint64Array(16)
+      const count = layouts(16, list)
+      const hkl = [...list.slice(0, count)].find(h => language(h) === lang)
+      if (hwnd && hkl) post(hwnd, INPUT_CHANGE, 0, hkl)
+      return !!hkl
+    },
+    // Erase with Backspace, then type any text as Unicode, whatever the layout.
+    type: (erase, text) => {
+      const inputs = []
+      for (let i = 0; i < erase; i++) inputs.push(input(BACK, 0, 0), input(BACK, 0, UP))
+      for (let i = 0; i < text.length; i++) {
+        const unit = text.charCodeAt(i)
+        inputs.push(input(0, unit, UNICODE), input(0, unit, UNICODE | UP))
+      }
+      return send(inputs.length, inputs, koffi.sizeof(INPUT)) === inputs.length
+    },
+    capsLock: () => (toggled(0x14) & 1) === 1
   }
 }
 
@@ -100,6 +140,32 @@ function mac(koffi) {
   const keyDown = cg.func('bool CGEventSourceKeyState(int32_t state, uint16_t key)')
   const release = cf.func('void CFRelease(void* object)')
   const secure = carbon.func('bool IsSecureEventInputEnabled()')
+  const unicode = cg.func('void CGEventKeyboardSetUnicodeString(void* event, long length, const uint16_t *text)')
+  const current = carbon.func('void* TISCopyCurrentKeyboardInputSource()')
+  const property = carbon.func('void* TISGetInputSourceProperty(void* source, void* key)')
+  const sources = carbon.func('void* TISCreateInputSourceList(void* properties, bool all)')
+  const select = carbon.func('int32_t TISSelectInputSource(void* source)')
+  const count = cf.func('long CFArrayGetCount(void* array)')
+  const item = cf.func('void* CFArrayGetValueAtIndex(void* array, long index)')
+  const cstring = cf.func('bool CFStringGetCString(void* text, _Out_ uint8_t *buffer, long size, uint32_t encoding)')
+  const equal = cf.func('bool CFEqual(void* a, void* b)')
+  const constant = (lib, name) => koffi.decode(lib.symbol(name, 'void *'), 'void *')
+  const LANGUAGES = constant(carbon, 'kTISPropertyInputSourceLanguages')
+  const CATEGORY = constant(carbon, 'kTISPropertyInputSourceCategory')
+  const KEYBOARD = constant(carbon, 'kTISCategoryKeyboardInputSource')
+  const SELECTABLE = constant(carbon, 'kTISPropertyInputSourceIsSelectCapable')
+  const TRUE = constant(cf, 'kCFBooleanTrue')
+  const UTF8 = 0x08000100
+  function string(ref) {
+    const buffer = Buffer.alloc(64)
+    return ref && cstring(ref, buffer, buffer.length, UTF8) ? buffer.toString('utf8', 0, buffer.indexOf(0)) : ''
+  }
+  function languageOf(source) {
+    const list = property(source, LANGUAGES)
+    if (!list || !count(list)) return null
+    const code = string(item(list, 0)).slice(0, 2)
+    return ['en', 'uk', 'ru'].includes(code) ? code : null
+  }
 
   const COMMAND = 0x100000n, SHIFT = 0x20000n, OPTION = 0x80000n, CONTROL = 0x40000n
   const HID = 1, SPACE = 49
@@ -130,13 +196,47 @@ function mac(koffi) {
     selectWord: () => press(OPTION | SHIFT, 123),
     selectAll: () => press(COMMAND, 0),
     collapse: () => press(0n, 124),
-    settle: 450
+    settle: 450,
+    layout: () => {
+      const source = current()
+      if (!source) return null
+      const lang = languageOf(source)
+      release(source)
+      return lang
+    },
+    switchTo: lang => {
+      const list = sources(null, false)
+      if (!list) return false
+      let done = false
+      for (let i = 0; i < count(list) && !done; i++) {
+        const source = item(list, i)
+        if (!equal(property(source, CATEGORY), KEYBOARD) || !equal(property(source, SELECTABLE), TRUE)) continue
+        if (languageOf(source) === lang) done = select(source) === 0
+      }
+      release(list)
+      return done
+    },
+    type: (erase, text) => {
+      for (let i = 0; i < erase; i++) press(0n, 51)
+      // Up to 20 UTF-16 units per event; one event per character is safest.
+      for (const char of text) {
+        const units = Uint16Array.from(char, c => c.charCodeAt(0))
+        for (const down of [true, false]) {
+          const event = create(null, 0, down)
+          unicode(event, units.length, units)
+          post(0, event)
+          release(event)
+        }
+      }
+      return true
+    },
+    capsLock: () => (BigInt(held(HID)) & 0x10000n) !== 0n
   }
 }
 
 // Returns null where "select and press" cannot work, so the caller keeps the
 // manual copy-and-shortcut route.
-function system({clipboard, nativeImage}, platform = process.platform) {
+function system({clipboard, ClipboardItem}, platform = process.platform) {
   let keys = null
   try {
     const koffi = require('koffi')
@@ -146,7 +246,7 @@ function system({clipboard, nativeImage}, platform = process.platform) {
     console.error('MovaKey: system keys unavailable', error)
   }
   if (!keys) return null
-  return {...clipboardOf(clipboard, nativeImage), ...keys}
+  return {...clipboardOf(clipboard, ClipboardItem), ...keys}
 }
 
 module.exports = {system}

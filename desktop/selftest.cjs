@@ -45,8 +45,8 @@ async function selftest(electron, out) {
       step('flow', await flow.run())
       await sleep(600)
       sys.selectAll()
-      sys.clear(); sys.copy(); await sleep(300)
-      step('notepad', sys.read())
+      await sys.clear(); sys.copy(); await sleep(300)
+      step('notepad', await sys.read())
       try { process.kill(notepad.pid) } catch {}
       spawn('taskkill', ['/IM', 'notepad.exe', '/F'], {stdio: 'ignore'})
     }

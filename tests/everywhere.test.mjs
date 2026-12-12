@@ -142,7 +142,7 @@ test('password fields and held keys are left alone',async()=>{
   const secure = desk({value: 'secret', start: 0, end: 6})
   secure.app.secure = true
   assert.equal(await everywhere({sys: secure.sys, ui: answer(l => l[0].text), wait}).run(), 'secure')
-  assert.deepEqual(secure.app.log, ['restore'], 'nothing copied')
+  assert.deepEqual(secure.app.log, [], 'the clipboard is not even touched')
   const held = desk({value: 'Ghbdsn', start: 0, end: 6})
   held.app.held = true
   assert.equal(await everywhere({sys: held.sys, ui: answer(l => l[0].text), wait}).run(), 'keys')

@@ -44,7 +44,7 @@ function reveal() {
 // Synthetic copy and paste on macOS need Accessibility access.
 const trusted = (prompt = false) => !mac || systemPreferences.isTrustedAccessibilityClient(prompt)
 
-function press() {
+async function press() {
   if(flow){
     if(!trusted()){
       ui.notice('permission')
@@ -56,7 +56,7 @@ function press() {
   }
   // No system adapter (Linux, or the native module failed): the copied text
   // opens in the editor, as before.
-  const text = clipboard.readText()
+  const text = await clipboard.readText()
   reveal()
   win.webContents.send('check',text.slice(0,12001))
 }
@@ -64,7 +64,7 @@ function press() {
 function setShortcut(enabled) {
   globalShortcut.unregister(key)
   shortcut = false
-  if(enabled) shortcut = globalShortcut.register(key, press)
+  if(enabled) shortcut = globalShortcut.register(key, ()=>void press())
   paintTray()
   return enabled ? shortcut : true
 }
@@ -74,7 +74,7 @@ function paintTray() {
   const accelerator = mac ? '⌘⇧Space' : 'Ctrl+Shift+Space'
   tray.setContextMenu(Menu.buildFromTemplate([
     {label: 'Відкрити MovaKey', click: reveal},
-    {label: flow ? `Виправити виділене · ${accelerator}` : `Перевірити скопійоване · ${accelerator}`, enabled: shortcut, click: press},
+    {label: flow ? `Виправити виділене · ${accelerator}` : `Перевірити скопійоване · ${accelerator}`, enabled: shortcut, click: ()=>void press()},
     {type: 'separator'},
     {label: 'Запускати разом із системою', type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin, click: item => login(item.checked)},
     {type: 'separator'},
