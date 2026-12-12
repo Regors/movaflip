@@ -3,7 +3,7 @@ import './assistant.css'
 import openai from '../assets/openai.svg'
 import claude from '../assets/claude.svg'
 import gemini from '../assets/googlegemini.svg'
-import luma from '../assets/logo.svg'
+import mark from '../assets/logo.svg'
 
 type Provider = 'openai'|'claude'|'gemini'
 type Via = 'router'|'direct'
@@ -61,8 +61,8 @@ export function installAssistant(ai:Assistant,input:HTMLTextAreaElement,getTip:(
     $('accountRow').hidden=false
     $('autoRow').hidden=!account
     $('accountTitle').textContent=name
-    $<HTMLImageElement>('accountLogo').src=account?logos[account.id]:luma
-    $<HTMLImageElement>('replyLogo').src=account?logos[account.id]:luma
+    $<HTMLImageElement>('accountLogo').src=account?logos[account.id]:mark
+    $<HTMLImageElement>('replyLogo').src=account?logos[account.id]:mark
     $('accountLogo').classList.toggle('glyph',!!account)
     $('accountInfo').textContent=account?(account.via==='router'?'Через OpenRouter':'Через API')+' · '+(live.checked?'После паузы':'По запросу'):'Облачные подсказки отключены'
     $('manage').textContent=account?'Изменить':'Подключить'

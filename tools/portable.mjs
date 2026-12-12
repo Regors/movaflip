@@ -16,7 +16,7 @@ html=html.replace("default-src 'self';","default-src 'none'; script-src 'sha256-
     return '<style>'+css+'</style>'
   })
   .replace(/href="(\.\/assets\/[^"]+\.svg)"/,(_,path)=>'href="'+dataUrl('dist/'+path,'image/svg+xml')+'"')
-const notices = ['NOTICES.md','licenses/wordfreq.md','licenses/Inter.txt','licenses/Lucide.txt'].map(read).join('\n\n')
+const notices = ['NOTICES.md','licenses/wordfreq.md','licenses/Inter.txt','licenses/PlayfairDisplay.txt','licenses/Lucide.txt'].map(read).join('\n\n')
 html+='\n<!--\n'+notices.replaceAll('--','—')+'\n-->\n'
 mkdirSync('release',{recursive:true})
-writeFileSync('release/Luma.html',html)
+writeFileSync('release/MovaKey.html',html)

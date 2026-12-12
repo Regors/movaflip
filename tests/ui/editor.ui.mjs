@@ -27,7 +27,7 @@ after(async()=>{await browser?.close();server?.close()})
 // that tests can edit the text while a request is in flight.
 const bridge=`
 window.__asked=[]
-window.luma={key:'Ctrl + Shift + Space',enable:async()=>true,receive(){},ai:{
+window.movakey={key:'Ctrl + Shift + Space',enable:async()=>true,receive(){},ai:{
   status:async()=>({account:{id:'claude',via:'router'}}),connect:async()=>({}),portal:async()=>({}),
   disconnect:async()=>({account:null}),cancel:async()=>{},
   ask:async job=>{window.__asked.push(job);await new Promise(r=>setTimeout(r,250));

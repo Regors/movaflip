@@ -1,6 +1,8 @@
-# Luma data and third-party notices
+# MovaKey data and third-party notices
 
-The language data and derived statistical tables in src/model.json (included in the compiled renderer) are adapted from [wordfreq 3.1.1](https://github.com/rspeer/wordfreq), by Robyn Speer and contributors. These data, including Luma's changes, are distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Luma filters the English, Russian and Ukrainian lists by script, frequency and length, rounds frequencies and estimates character trigram log probabilities. See tools/train.py and licenses/wordfreq.md for attribution, sources and citations.
+The language data and derived statistical tables in src/model.json (included in the compiled renderer) are adapted from [wordfreq 3.1.1](https://github.com/rspeer/wordfreq), by Robyn Speer and contributors. These data, including MovaKey's changes, are distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). MovaKey filters the English, Russian and Ukrainian lists by script, frequency and length, rounds frequencies and estimates character trigram log probabilities. See tools/train.py and licenses/wordfreq.md for attribution, sources and citations.
+
+The MovaKey wordmark is set in Playfair Display by Claus Eggers Sørensen and the Playfair Display Project Authors, under the SIL Open Font License 1.1 (licenses/PlayfairDisplay.txt). The interface uses Inter (licenses/Inter.txt) and Lucide icons (licenses/Lucide.txt).
 
 Inter is by the Inter Project Authors (SIL Open Font License 1.1). Icons by Lucide and Feather contributors (ISC and MIT). See licenses/. Electron notices accompany the desktop binaries.
 

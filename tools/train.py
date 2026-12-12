@@ -1,4 +1,4 @@
-"""Run from luma/ with wordfreq==3.1.1. No user input is used for training."""
+"""Run from the project root with wordfreq==3.1.1. No user input is used for training."""
 import json
 import math
 import re

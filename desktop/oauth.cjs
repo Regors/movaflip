@@ -5,7 +5,7 @@ const { createServer } = require('node:http')
 async function authorize(openExternal, signal, request = fetch) {
   signal.throwIfAborted()
   const verifier = randomBytes(48).toString('base64url')
-  const path = '/luma/' + randomBytes(24).toString('hex')
+  const path = '/movakey/' + randomBytes(24).toString('hex')
   const {promise, resolve, reject} = Promise.withResolvers()
   const server = createServer({ requestTimeout: 5000, headersTimeout: 5000 }, (req,res)=>{
     res.setHeader('Cache-Control','no-store')
@@ -19,11 +19,11 @@ async function authorize(openExternal, signal, request = fetch) {
     const query = new URL(req.url,'http://127.0.0.1').searchParams
     const code = query.get('code')
     if(!code || code.length>2048 || query.has('error')){
-      res.writeHead(400).end('Вход отменён. Вернитесь в Luma.')
+      res.writeHead(400).end('Вход отменён. Вернитесь в MovaKey.')
       reject(new Error('cancelled'))
       return
     }
-    res.end('Код получен. Вернитесь в Luma, чтобы проверить подключение. Эту вкладку можно закрыть.')
+    res.end('Код получен. Вернитесь в MovaKey, чтобы проверить подключение. Эту вкладку можно закрыть.')
     resolve(code)
   })
   const cancel = ()=>reject(new Error('cancelled'))

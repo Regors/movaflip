@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'">
-<title>Luma · Редактор</title>
+<title>MovaKey · Редактор</title>
 <link rel="icon" href="./assets/logo.svg">
 <script type="module" src="/src/main.ts"></script>
 </head>
 <body>
 <header><div class="bar">
-<div class="brand"><img src="./assets/logo.svg" alt="">Luma</div>
+<div class="brand"><img src="./assets/logo.svg" alt=""><span class="wordmark">MovaKey</span></div>
 <nav aria-label="Разделы">
 <button data-page="editor" class="selected" aria-current="page">Редактор</button>
 <button data-page="dictionary">Словарь</button>
@@ -81,7 +81,7 @@
 <form><input id="exception" autocomplete="off" required maxlength="50" placeholder="Добавить слово" aria-label="Слово-исключение"><button class="primary">Добавить</button></form>
 <div id="entries"></div>
 </div>
-<p class="footnote">Имена, термины и сленг, которые Luma не должна исправлять. Регистр не учитывается.</p>
+<p class="footnote">Имена, термины и сленг, которые MovaKey не должна исправлять. Регистр не учитывается.</p>
 </section>
 <section id="settings" hidden>
 <div class="group card" id="aiGroup">
@@ -90,19 +90,19 @@
 </div>
 <div class="group card">
 <label><span><b>Подсветка ошибок</b><small>Отмечать в тексте слова, набранные не в той раскладке.</small></span><input type="checkbox" id="highlight" role="switch"></label>
-<label><span><b>Автоисправление</b><small>Исправлять после пробела только однозначные слова от пяти букв. Отмена — <span class="mod"></span>Z, и Luma запомнит ваш выбор.</small></span><input type="checkbox" id="automatic" role="switch"></label>
+<label><span><b>Автоисправление</b><small>Исправлять после пробела только однозначные слова от пяти букв. Отмена — <span class="mod"></span>Z, и MovaKey запомнит ваш выбор.</small></span><input type="checkbox" id="automatic" role="switch"></label>
 <label id="shortcutRow"><span><b>Проверка из других приложений</b><small id="shortcutInfo"></small></span><input type="checkbox" role="switch" id="shortcut"></label>
 </div>
 <div class="info"><i data-lucide="shield-check"></i><p>Проверка раскладки работает на устройстве, без сети. Облачный помощник получает только фрагменты — по вашей команде или при включённых советах. Буфер обмена читается по вашему действию.</p></div>
 </section>
 </main>
 <div id="toast" role="status" hidden></div>
-<dialog id="local"><h2>Всё локально</h2><p>Luma сравнивает частоту слов и сочетаний букв в русском, украинском и английском. Текст не покидает устройство.</p><p>Luma не следит за нажатиями в других программах. Настройки и словарь хранятся только здесь.</p><button class="primary">Понятно</button></dialog>
+<dialog id="local"><h2>Всё локально</h2><p>MovaKey сравнивает частоту слов и сочетаний букв в русском, украинском и английском. Текст не покидает устройство.</p><p>MovaKey не следит за нажатиями в других программах. Настройки и словарь хранятся только здесь.</p><button class="primary">Понятно</button></dialog>
 <dialog id="welcome" aria-labelledby="welcomeTitle">
 <button id="closeWelcome" aria-label="Закрыть"><i data-lucide="x"></i></button>
 <div class="halo"><img src="./assets/logo.svg" alt=""></div>
 <h2 id="welcomeTitle">Помощник для текста</h2>
-<p id="intro">Проверка смысла и тона фразы. Luma предлагает — вы решаете.</p>
+<p id="intro">Проверка смысла и тона фразы. MovaKey предлагает — вы решаете.</p>
 <div class="models">
 <button data-model="openai"><img src="./assets/openai.svg" alt=""><b>OpenAI</b><small>GPT-5.4 mini</small></button>
 <button data-model="claude"><img src="./assets/claude.svg" alt=""><b>Claude</b><small>Haiku 4.5</small></button>

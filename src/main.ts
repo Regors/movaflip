@@ -1,4 +1,5 @@
 import '@fontsource-variable/inter/index.css'
+import '@fontsource/playfair-display/latin-700.css'
 import './style.css'
 import {createIcons,createElement,ShieldCheck,Languages,ChevronDown,Undo2,Redo2,Trash2,Clipboard,Copy,Sparkles,ArrowRight,X,ExternalLink} from 'lucide'
 import {installAssistant,type Assistant} from './assistant.ts'
@@ -7,7 +8,7 @@ import {boundary,choose,follow,pending} from './editing.ts'
 
 declare global {
   interface Window {
-    luma?: {
+    movakey?: {
       ai:Assistant
       key: string, enable: (on:boolean)=>Promise<boolean>,
       receive:(callback:(text:string)=>void)=>void
@@ -46,8 +47,8 @@ function toast(message:string) {
 
 const pages = {
   editor:['Редактор',''],
-  dictionary:['Словарь','Слова, которые Luma оставляет как есть.'],
-  settings:['Настройки','Как Luma помогает при наборе.']
+  dictionary:['Словарь','Слова, которые MovaKey оставляет как есть.'],
+  settings:['Настройки','Как MovaKey помогает при наборе.']
 }
 function navigate(page:keyof typeof pages) {
   clearAI?.()
@@ -60,7 +61,7 @@ function navigate(page:keyof typeof pages) {
   $('h1').textContent=pages[page][0]
   $('#subtitle').textContent=pages[page][1]
   $('.heading').classList.toggle('quiet',page==='editor')
-  document.title='Luma · '+pages[page][0]
+  document.title='MovaKey · '+pages[page][0]
 }
 document.querySelectorAll<HTMLButtonElement>('[data-page]').forEach(el=>el.onclick=()=>navigate(el.dataset.page as keyof typeof pages))
 const about=$<HTMLDialogElement>('dialog')
@@ -295,12 +296,12 @@ for(const key of ['automatic','highlight']){
   control.checked=(settings.getItem(key)??String(key==='highlight'))==='true'
   control.onchange=()=>{settings.setItem(key,String(control.checked));draw()}
 }
-const native=window.luma
+const native=window.movakey
 $('#shortcutRow').hidden=!native
 if(native) {
   clearAI=installAssistant(native.ai,input,()=>tip,change,toast)
   const shortcut=check('shortcut')
-  $('#shortcutInfo').textContent='Скопируйте текст и нажмите '+native.key+', чтобы открыть его в Luma. Предыдущий текст можно вернуть кнопкой отмены.'
+  $('#shortcutInfo').textContent='Скопируйте текст и нажмите '+native.key+', чтобы открыть его в MovaKey. Предыдущий текст можно вернуть кнопкой отмены.'
   const setShortcut=async(on:boolean)=>{
     const ok=await native.enable(on)
     shortcut.checked=ok&&on

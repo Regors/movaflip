@@ -1,16 +1,18 @@
-/* Luma — quiet surfaces, one warm accent, type does the work. */
+/* MovaKey — quiet surfaces, two small brand accents, type does the work. */
 :root{
   color-scheme:light dark;
-  --paper:#f7f6f3; --surface:#fff; --sunken:#f1efea; --raised:#fff;
-  --ink:#1a1a19; --ink-2:#5f5d58; --ink-3:#8f8c85; --ink-4:#b8b5ad;
-  --line:rgba(26,26,25,.08); --line-2:rgba(26,26,25,.14);
-  --accent:#c96442; --accent-ink:#ad4f2f; --accent-soft:rgba(201,100,66,.12); --accent-line:rgba(201,100,66,.55);
+  --paper:#f8f5f0; --surface:#fff; --sunken:#f2efe9; --raised:#fff;
+  --ink:#0d0e16; --ink-2:#5c5d66; --ink-3:#8c8c93; --ink-4:#b7b6b8;
+  --line:rgba(13,14,22,.08); --line-2:rgba(13,14,22,.14);
+  /* Brand: the two dots of the mark. Blue acts, yellow marks. */
+  --accent:#3b8fdc; --accent-soft:rgba(59,143,220,.14); --accent-line:rgba(59,143,220,.6);
+  --mark:rgba(247,216,88,.42); --mark-line:#d9b21f;
   --good:#3f8a5f;
-  --primary:#1a1a19; --primary-ink:#fff; --primary-hover:#33322f;
-  --hover:rgba(26,26,25,.05); --press:rgba(26,26,25,.09);
-  --shadow:0 1px 2px rgba(26,26,25,.04),0 8px 28px -12px rgba(26,26,25,.12);
-  --shadow-pop:0 1px 2px rgba(26,26,25,.06),0 18px 50px -14px rgba(26,26,25,.28);
-  --focus:0 0 0 3px rgba(201,100,66,.35);
+  --primary:#0d0e16; --primary-ink:#fff; --primary-hover:#262833;
+  --hover:rgba(13,14,22,.05); --press:rgba(13,14,22,.09);
+  --shadow:0 1px 2px rgba(13,14,22,.04),0 8px 28px -12px rgba(13,14,22,.12);
+  --shadow-pop:0 1px 2px rgba(13,14,22,.06),0 18px 50px -14px rgba(13,14,22,.28);
+  --focus:0 0 0 3px rgba(59,143,220,.35);
   --radius:18px;
   --ease:cubic-bezier(.2,.7,.2,1);
   font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter Variable","Segoe UI Variable Text","Segoe UI",sans-serif;
@@ -20,12 +22,13 @@
   background:var(--paper);
 }
 @media (prefers-color-scheme:dark){:root{
-  --paper:#171716; --surface:#21201e; --sunken:#1c1b1a; --raised:#2a2927;
-  --ink:#ecebe6; --ink-2:#a9a69e; --ink-3:#85827b; --ink-4:#5e5c57;
+  --paper:#16171c; --surface:#1f2026; --sunken:#1a1b20; --raised:#282a31;
+  --ink:#eeece8; --ink-2:#a8a7ad; --ink-3:#83838b; --ink-4:#5b5c63;
   --line:rgba(255,255,255,.07); --line-2:rgba(255,255,255,.13);
-  --accent:#e0866a; --accent-ink:#eb9a80; --accent-soft:rgba(224,134,106,.16); --accent-line:rgba(224,134,106,.6);
+  --accent:#6ab7f3; --accent-soft:rgba(106,183,243,.16); --accent-line:rgba(106,183,243,.6);
+  --mark:rgba(247,216,88,.2); --mark-line:#f7d858;
   --good:#6fbf8e;
-  --primary:#ecebe6; --primary-ink:#171716; --primary-hover:#fff;
+  --primary:#eeece8; --primary-ink:#16171c; --primary-hover:#fff;
   --hover:rgba(255,255,255,.06); --press:rgba(255,255,255,.1);
   --shadow:0 0 0 1px rgba(255,255,255,.04),0 10px 30px -14px rgba(0,0,0,.6);
   --shadow-pop:0 0 0 1px rgba(255,255,255,.06),0 20px 60px -12px rgba(0,0,0,.7);
@@ -38,6 +41,7 @@ button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 h1,h2,p{margin:0}
 p{color:var(--ink-2)}
 ::selection{background:var(--accent-soft)}
+textarea::selection{background:rgba(106,183,243,.28)}
 
 /* Controls */
 button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;background:none;cursor:pointer;
@@ -59,8 +63,9 @@ kbd{font-family:inherit;font-size:11px;font-weight:500;line-height:1;padding:3px
 header{position:sticky;top:0;z-index:3;background:color-mix(in srgb,var(--paper) 82%,transparent);
   backdrop-filter:saturate(1.4) blur(20px);-webkit-backdrop-filter:saturate(1.4) blur(20px);border-bottom:1px solid var(--line)}
 .bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:56px;max-width:1120px;margin:auto;padding:0 24px}
-.brand{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:650;letter-spacing:-.01em}
-.brand img{width:24px;height:24px}
+.brand{display:flex;align-items:center;gap:9px}
+.brand img{width:26px;height:26px}
+.wordmark{font:700 21px/1 "Playfair Display",Georgia,serif;letter-spacing:-.01em;color:var(--ink);transform:translateY(-1px)}
 nav{display:flex;gap:2px;padding:3px;border-radius:11px;background:var(--sunken);box-shadow:inset 0 0 0 1px var(--line)}
 nav button{padding:5px 14px;font-size:13px;border-radius:8px;color:var(--ink-2)}
 nav button.selected{background:var(--raised);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08),0 0 0 .5px var(--line-2)}
@@ -69,6 +74,7 @@ nav button.selected:hover{background:var(--raised)}
 #privacy{font-size:13px;color:var(--ink-2);gap:8px;padding:6px 10px}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px color-mix(in srgb,var(--good) 18%,transparent)}
 #privacy.connected .dot{background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.brand img{border-radius:6px}
 
 main{width:min(760px,100% - 40px);margin:0 auto;padding:40px 0 64px}
 .heading{margin:4px 4px 22px}
@@ -101,7 +107,7 @@ textarea{caret-color:var(--accent)}
 textarea:focus-visible{box-shadow:none}
 textarea::placeholder{color:var(--ink-4)}
 #mirror{color:transparent;pointer-events:none}
-mark{color:transparent;background:var(--accent-soft);border-radius:3px;box-shadow:inset 0 -1.5px 0 var(--accent-line);transition:background .2s}
+mark{color:transparent;background:var(--mark);border-radius:3px;box-shadow:inset 0 -1.5px 0 var(--mark-line);transition:background .2s}
 
 /* Inline suggestion: appears under the text only when there is something to say. */
 .advice{display:flex;align-items:center;gap:16px;margin:4px 16px 0;padding:12px 12px 12px 14px;border-radius:13px;
@@ -194,3 +200,4 @@ dialog p{font-size:14px;margin-top:8px}
   .actions{margin-left:auto}
   #count{padding-left:8px}
 }
+@media (prefers-color-scheme:dark){.brand img,.halo img{box-shadow:0 0 0 1px rgba(255,255,255,.12);border-radius:22%}}
