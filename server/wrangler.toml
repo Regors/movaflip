@@ -1,0 +1,20 @@
+# Cloudflare Worker for MovaKey licences. See server/README.md.
+name = "movakey-license"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "movakey"
+database_id = "REPLACE_WITH_ID_FROM_wrangler_d1_create"
+
+[vars]
+DEVICES = "3"
+TRANSLATE_MODEL = "claude-haiku-4-5"
+DAILY_CHARS = "200000"
+
+# Secrets (wrangler secret put NAME), never in this file:
+#   LICENSE_PRIVATE_KEY   from: node tools/admin.mjs keygen
+#   ADMIN_TOKEN           a long random string for tools/admin.mjs
+#   PADDLE_WEBHOOK_SECRET from the Paddle dashboard (when payments start)
+#   ANTHROPIC_API_KEY     for cloud translation for licence holders

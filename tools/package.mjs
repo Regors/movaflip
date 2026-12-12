@@ -1,4 +1,6 @@
 import {packager} from '@electron/packager'
+import {flipFuses, FuseVersion, FuseV1Options} from '@electron/fuses'
+import path from 'node:path'
 import {readFile} from 'node:fs/promises'
 import {existsSync} from 'node:fs'
 const {devDependencies} = JSON.parse(await readFile('package.json','utf8'))
@@ -25,4 +27,20 @@ const bundles = await packager({
     /^\/node_modules\/koffi\/(?:vendor|doc)(?:\/|$)/,
     new RegExp(`^/node_modules/@koromix/(?!koffi-${platform}-${arch}(?:/|$))`)],
 })
+// Harden the binary: no running as plain Node, no NODE_OPTIONS or inspector
+// flags, and only the bundled app.asar, checked against its hash. Signing
+// (later) seals this; until then it stops casual patching of the app files.
+for (const bundle of bundles) {
+  const binary = platform === 'darwin' ? path.join(bundle, 'MovaKey.app') : path.join(bundle, platform === 'win32' ? 'MovaKey.exe' : 'MovaKey')
+  await flipFuses(binary, {
+    version: FuseVersion.V1,
+    resetAdHocDarwinSignature: platform === 'darwin',
+    [FuseV1Options.RunAsNode]: false,
+    [FuseV1Options.EnableNodeOptionsEnvironmentVariable]: false,
+    [FuseV1Options.EnableNodeCliInspectArguments]: false,
+    [FuseV1Options.EnableEmbeddedAsarIntegrityValidation]: platform !== 'linux',
+    [FuseV1Options.OnlyLoadAppFromAsar]: true,
+    [FuseV1Options.EnableCookieEncryption]: true
+  })
+}
 console.log(bundles)

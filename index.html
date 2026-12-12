@@ -106,6 +106,14 @@
 <label id="appsRow" class="row" hidden><span><b data-t="set.apps.translate"></b><small id="appsInfo"></small></span><input type="checkbox" id="appsTranslate" role="switch"></label>
 </div>
 </div>
+<div id="licenseGroup" hidden>
+<h3 class="caption" data-t="lic.title"></h3>
+<div class="group card">
+<div class="row"><span><b id="licState"></b><small id="licNote"></small></span><button id="licBuy" class="primary" data-t="lic.buy" hidden></button></div>
+<form class="row" id="licForm" hidden><input id="licKey" autocomplete="off" spellcheck="false" data-t-placeholder="lic.placeholder" data-t-label="lic.placeholder"><button id="licActivate" data-t="lic.activate"></button></form>
+<div class="row" id="licRemoveRow" hidden><span></span><button id="licRemove" data-t="lic.remove"></button></div>
+</div>
+</div>
 <h3 class="caption" data-t="set.language"></h3>
 <div class="group card">
 <label class="row"><span><b data-t="set.language.ui"></b></span><select id="uiLanguage"></select></label>

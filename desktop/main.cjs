@@ -5,7 +5,7 @@ const path = require('node:path')
 require('./migrate.cjs').migrate(path.join(app.getPath('appData'),'Luma'), app.getPath('userData'))
 const key = 'CommandOrControl+Shift+Space'
 const mac = process.platform === 'darwin'
-let win = null, tray = null, cloud = null, flow = null, ui = null, sys = null, typing = null, quitting = false, shortcut = false
+let win = null, tray = null, cloud = null, lic = null, flow = null, ui = null, sys = null, typing = null, quitting = false, shortcut = false
 
 // Started at login: stay in the tray / menu bar until called.
 const hidden = process.argv.includes('--hidden') || (mac && app.getLoginItemSettings().wasOpenedAtLogin)
@@ -73,6 +73,7 @@ function setShortcut(enabled) {
 function setTyping(on) {
   if(!flow || !sys?.type)return false
   if(!on){ typing?.stop(); paintTray(); return false }
+  if(lic && !lic.allowed('typing')){ ui?.notice('pro'); return false }
   if(!trusted()){ trusted(true); return false }
   try {
     typing ??= require('./live.cjs').live({hook: require('uiohook-napi').uIOhook, sys, decide: (key, layout) => ui.typing(key, layout)})
@@ -129,7 +130,11 @@ app.on('second-instance',reveal)
 
 app.whenReady().then(()=>{
   if(process.env.MOVAKEY_SELFTEST)return require('./selftest.cjs').selftest(electron, process.env.MOVAKEY_SELFTEST)
-  cloud = require('./assistant.cjs').assistant(electron,()=>win)
+  const {licensing, machine} = require('./license.cjs')
+  lic = licensing({file: path.join(app.getPath('userData'), 'license.json'), config: require('./license-config.json'), device: machine()})
+  void lic.refresh()
+  setInterval(() => void lic.refresh(), 12 * 3600000).unref?.()
+  cloud = require('./assistant.cjs').assistant(electron,()=>win,lic)
   session.defaultSession.setPermissionRequestHandler((contents,permission,reply)=>{
     reply(contents===win?.webContents && permission==='clipboard-read')
   })
@@ -148,6 +153,15 @@ app.whenReady().then(()=>{
     everywhere: !!flow, typing: !!(flow && sys?.type), trusted: trusted(), login: app.getLoginItemSettings().openAtLogin, mac
   } : null)
   ipcMain.handle('typing',(event,on)=>fromWindow(event) && typeof on==='boolean' ? setTyping(on) : false)
+  ipcMain.handle('license',async(event,action,value)=>{
+    if(!fromWindow(event))return null
+    try{
+      if(action==='activate')return await lic.activate(value)
+      if(action==='remove')return lic.remove()
+      if(action==='buy'){ const url=require('./license-config.json').buy; if(/^https:\/\//.test(url))void shell.openExternal(url); return lic.status() }
+      return lic.status()
+    }catch(error){ return {...lic.status(), error: error.message} }
+  })
   ipcMain.handle('login',(event,on)=>fromWindow(event) && typeof on==='boolean' ? login(on) : false)
   ipcMain.handle('locale',(event,code)=>{
     if(!fromWindow(event)||typeof code!=='string'||!/^[a-z]{2}$/.test(code)||locale===code)return

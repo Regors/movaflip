@@ -54,7 +54,7 @@ function everywhere({sys, ui, translate = null, wait = ms => new Promise(r => se
         if (text.length > 4000) return outcome = ui.notice('longTranslate', caret)
         await ui.working('translating', caret)
         try { choice = await translate(text, choice.translate) }
-        catch { return outcome = ui.notice('cloud', caret) }
+        catch (error) { return outcome = ui.notice(error?.message === 'pro' ? 'pro' : 'cloud', caret) }
         ui.hide()
         if (!choice) return outcome = ui.notice('same', caret)
       }

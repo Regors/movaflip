@@ -262,3 +262,43 @@ test('interface language follows the system and can be changed',async()=>{
   assert.deepEqual(page.errors,[])
   await page.context().close()
 })
+
+test('licence: trial, a wrong key, an owner key; translation through MovaKey Cloud',async()=>{
+  const page=await open({desktop:true})
+  await page.addInitScript(()=>{
+    const m=window.movakey
+    let state={state:'trial',pro:true,days:9,buy:'https://example.com/buy'}
+    m.license=async(action,value)=>{
+      if(action==='activate')return value.startsWith('MK1.')?(state={state:'owner',pro:true,name:'Автор',expires:null}):{...state,error:'format'}
+      if(action==='remove')state={state:'free',pro:false}
+      return state
+    }
+    m.ai.status=async()=>({account:null,cloud:true})
+  })
+  await page.reload()
+  await page.click('[data-page=settings]')
+  assert.equal(await page.textContent('#licState'),'Пробний період')
+  assert.equal(await page.textContent('#licNote'),'Ще 9 днів з усіма можливостями.')
+  assert.equal(await page.isVisible('#licBuy'),true)
+  await page.fill('#licKey','hello')
+  await page.click('#licActivate')
+  await page.waitForSelector('text=Це не схоже на ключ MovaKey')
+  await page.fill('#licKey','MK1.abc.def')
+  await page.click('#licActivate')
+  await page.waitForFunction(()=>document.querySelector('#licState').textContent==='MovaKey Pro · власник')
+  assert.equal(await page.textContent('#licNote'),'Автор · назавжди')
+  assert.equal(await page.isVisible('#licForm'),false)
+  await page.click('#licRemove')
+  await page.waitForFunction(()=>document.querySelector('#licState').textContent==='Безкоштовна версія')
+  // No own AI account, but a licence: only Translate is offered, through MovaKey.
+  await page.click('[data-page=editor]')
+  assert.equal(await page.isVisible('#translate'),true)
+  assert.equal(await page.isVisible('#ask'),false)
+  await page.fill('textarea','Добрий день')
+  await page.click('#translate')
+  await page.waitForSelector('#response:not([hidden])')
+  assert.equal(await page.evaluate(()=>window.__asked.at(-1).task),'translate')
+  assert.equal(await page.evaluate(()=>window.__asked.at(-1).target),'en')
+  assert.deepEqual(page.errors,[])
+  await page.context().close()
+})

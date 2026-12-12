@@ -18,10 +18,12 @@ declare global {
       onTyping?: (callback:(on:boolean)=>void)=>void,
       login?: (on:boolean)=>Promise<boolean>,
       access?: ()=>Promise<boolean>,
-      locale?: (code:string)=>Promise<void>
+      locale?: (code:string)=>Promise<void>,
+      license?: (action:'status'|'activate'|'remove'|'buy',value?:string)=>Promise<License|null>
     }
   }
 }
+type License = {state:string,pro:boolean,name?:string,expires?:number|null,days?:number,buy?:string,error?:string}
 translate()
 const $ = <T extends HTMLElement=HTMLElement>(selector:string) => document.querySelector<T>(selector)!
 const button = (id:string)=>$<HTMLButtonElement>('#'+id)
@@ -444,6 +446,37 @@ if(native) {
     login.checked=system.login
     login.onchange=async()=>{login.checked=await native.login!(login.checked)}
   })
+  // Licence: open beta until the owner publishes a signing key.
+  if(native.license){
+    const form=$<HTMLFormElement>('#licForm'),field=$<HTMLInputElement>('#licKey')
+    const show=(l:License|null)=>{
+      if(!l)return
+      $('#licenseGroup').hidden=false
+      const paid=['pro','gift','owner'].includes(l.state)
+      const name=l.name?l.name+' · ':''
+      $('#licState').textContent=t(({beta:'lic.beta',trial:'lic.trial',free:'lic.free',expired:'lic.expired',pro:'lic.pro',gift:'lic.gift',owner:'lic.owner'} as const)[l.state as 'beta']??'lic.free')
+      $('#licNote').textContent=l.state==='beta'?t('lic.beta.note'):l.state==='trial'?t('lic.trial.note',{n:l.days??0}):
+        l.state==='expired'?t('lic.expired.note'):paid?(l.expires?t('lic.until',{name,date:new Date(l.expires).toLocaleDateString(locale)}):t('lic.forever',{name})):t('lic.free.note')
+      form.hidden=l.state==='beta'||paid
+      $('#licRemoveRow').hidden=!paid
+      $('#licBuy').hidden=!l.buy||paid
+      window.dispatchEvent(new Event('movakey:license'))
+    }
+    form.onsubmit=async e=>{
+      e.preventDefault()
+      if(!field.value.trim())return
+      button('licActivate').disabled=true
+      const l=await native.license!('activate',field.value)
+      button('licActivate').disabled=false
+      if(l?.error)return toast(t(('lic.err.'+(['format','signature','device','expired','devices','unknown','revoked','network'].includes(l.error)?l.error:'server')) as 'lic.err.server'))
+      field.value=''
+      show(l)
+      toast(t('lic.done'))
+    }
+    button('licRemove').onclick=async()=>show(await native.license!('remove'))
+    button('licBuy').onclick=async()=>show(await native.license!('buy'))
+    void native.license('status').then(show)
+  }
   native.receive(text=>{
     navigate('editor')
     if(!text)return toast(t('toast.emptyClipboard'))

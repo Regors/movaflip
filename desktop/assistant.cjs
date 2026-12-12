@@ -3,7 +3,7 @@ const {providers,verify,suggest}=require('./providers.cjs')
 const fs=require('node:fs')
 const path=require('node:path')
 
-function assistant({app,safeStorage,shell,ipcMain},window) {
+function assistant({app,safeStorage,shell,ipcMain},window,lic=null) {
   const file=path.join(app.getPath('userData'),'assistant.bin')
   let account,login,active,unreadable=false,lastAuto=0
   function encrypted(){
@@ -19,7 +19,7 @@ function assistant({app,safeStorage,shell,ipcMain},window) {
     }catch{unreadable=true}
   }
   function status(){
-    return {account:account?{id:account.id,via:account.via}:null,unreadable}
+    return {account:account?{id:account.id,via:account.via}:null,unreadable,cloud:!!lic?.cloud()}
   }
   function stop(){
     login?.abort()
@@ -30,7 +30,7 @@ function assistant({app,safeStorage,shell,ipcMain},window) {
       if(!window() || event.senderFrame!==window().webContents.mainFrame)return {error:'access'}
       try{return await action(...args)}
       catch(e){
-        const codes=['private','auth','cancelled','storage','model','limit','credit','service','format','input','slow']
+        const codes=['pro','private','auth','cancelled','storage','model','limit','credit','service','format','input','slow']
         return {error:codes.includes(e.message)?e.message:'network'}
       }
     })
@@ -74,6 +74,10 @@ function assistant({app,safeStorage,shell,ipcMain},window) {
     }finally{if(login===attempt)login=undefined}
   })
   handle('ask',async job=>{
+    if(job?.task==='translate'){
+      if(lic&&!lic.allowed('translate'))throw new Error('pro')
+      if(!account&&lic?.cloud())return {result:await cloudTranslate(job.text,job.target)}
+    }
     if(!account)throw new Error('auth')
     if(job?.auto && Date.now()-lastAuto<5000)throw new Error('slow')
     if(job?.auto)lastAuto=Date.now()
@@ -87,7 +91,13 @@ function assistant({app,safeStorage,shell,ipcMain},window) {
   })
   // Translation for the card in other applications. Same account, same
   // limits; the card asks only after the person chose "Translate".
+  async function cloudTranslate(text,target){
+    const result=await lic.translate(text,target)
+    return result&&result.trim()!==text.trim()?{text:result.trim(),reason:''}:null
+  }
   async function translate(text,target){
+    if(lic&&!lic.allowed('translate'))throw new Error('pro')
+    if(!account&&lic?.cloud())return (await cloudTranslate(text,target))?.text??null
     if(!account)throw new Error('auth')
     active?.abort()
     const task=active=new AbortController()

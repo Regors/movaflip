@@ -10,7 +10,7 @@ import mark from '../assets/logo.svg'
 type Provider = 'openai'|'claude'|'gemini'
 type Via = 'router'|'direct'
 type Account = {id:Provider,via:Via}
-type Status = {account:Account|null,unreadable?:boolean,error?:string}
+type Status = {account:Account|null,unreadable?:boolean,error?:string,cloud?:boolean}
 type Task = 'layout'|'check'|'shorten'|'soften'|'translate'
 type Job = {task:Task,text:string,auto:boolean,language:string,options?:string[],before?:string,after?:string,target?:string}
 export type Assistant = {
@@ -23,7 +23,7 @@ export type Assistant = {
 }
 const names={openai:'OpenAI',claude:'Claude',gemini:'Gemini'}
 const logos={openai,claude,gemini}
-const errors=['storage','network','model','auth','cancelled','service','credit','limit','format','input'] as const
+const errors=['pro','storage','network','model','auth','cancelled','service','credit','limit','format','input'] as const
 type Code=typeof errors[number]
 const $ = <T extends HTMLElement=HTMLButtonElement>(id:string)=>document.getElementById(id) as T
 
@@ -36,8 +36,11 @@ export function installAssistant(ai:Assistant,input:HTMLTextAreaElement,getTip:(
   apps.checked=localStorage.getItem('translateApps')==='true'
   apps.onchange=()=>paint()
   window.addEventListener('movakey:system',()=>paint())
+  window.addEventListener('movakey:license',()=>void ai.status().then(status=>{cloud=!!status.cloud;paint()}))
   const choices=document.querySelectorAll<HTMLButtonElement>('[data-model]')
   let account:Account|null=null
+  // MovaKey Cloud: translation through the licence server, no own account.
+  let cloud=false
   let id:Provider='openai',via:Via='router'
   let authenticating=false,loginId=0,revision=0,timer=0,busy=false
   const error=(code:string)=>t(('err.'+((errors as readonly string[]).includes(code)?code:'network')) as `err.${Code}`)
@@ -57,10 +60,10 @@ export function installAssistant(ai:Assistant,input:HTMLTextAreaElement,getTip:(
     $('autoRow').hidden=!account
     // Translation in other applications: only with a service and the desktop
     // integration, and only once the person switches it on.
-    $('appsRow').hidden=!account||document.documentElement.dataset.everywhere!=='true'
-    if(!account)apps.checked=false
+    $('appsRow').hidden=!(account||cloud)||document.documentElement.dataset.everywhere!=='true'
+    if(!account&&!cloud)apps.checked=false
     localStorage.setItem('translateApps',String(apps.checked))
-    $('appsInfo').textContent=t('set.apps.translate.note',{name,language:targets[to.value as keyof typeof targets]??''})
+    $('appsInfo').textContent=t('set.apps.translate.note',{name:name||'MovaKey',language:targets[to.value as keyof typeof targets]??''})
     $('accountTitle').textContent=account?name:t('set.ai.none')
     $<HTMLImageElement>('accountLogo').src=account?logos[account.id]:mark
     $<HTMLImageElement>('replyLogo').src=account?logos[account.id]:mark
@@ -68,7 +71,8 @@ export function installAssistant(ai:Assistant,input:HTMLTextAreaElement,getTip:(
     $('accountInfo').textContent=account?t(account.via==='router'?'set.ai.router':'set.ai.direct'):t('set.ai.noneNote')
     $('manage').textContent=t(account?'set.ai.change':'set.ai.connect')
     $('manage').classList.toggle('primary',!account)
-    $('aiActions').hidden=!account
+    $('aiActions').hidden=!account&&!cloud
+    for(const id of ['ask','shorten','soften'])$(id).hidden=!account
     $('count').hidden=!!account
     $('privacy').lastElementChild!.textContent=account?t(live.checked?'status.live':'status.request',{name}):t('status.local')
     $('privacy').classList.toggle('connected',!!account)
@@ -142,6 +146,7 @@ export function installAssistant(ai:Assistant,input:HTMLTextAreaElement,getTip:(
       return
     }
     account=status.account
+    cloud=status.cloud??cloud
     live.checked=false
     live.onchange?.(new Event('change'))
     close()
@@ -164,6 +169,7 @@ export function installAssistant(ai:Assistant,input:HTMLTextAreaElement,getTip:(
   }
   void ai.status().then(status=>{
     account=status.account
+    cloud=!!status.cloud
     live.checked=!!account && localStorage.getItem('live')==='true'
     paint()
     if(status.unreadable || (!account&&!localStorage.getItem('welcomeDone'))) open()
@@ -202,7 +208,7 @@ export function installAssistant(ai:Assistant,input:HTMLTextAreaElement,getTip:(
   }
   async function ask(task:Task,auto=false){
     reset()
-    if(!account||dialog.open||$('editor').hidden)return
+    if((!account&&!(task==='translate'&&cloud))||dialog.open||$('editor').hidden)return
     const {job,start,end}=fragment(task,auto)
     if(!job.text || job.text.length>(task==='translate'?4000:320)){
       if(!auto)toast(t('err.input'))
@@ -211,7 +217,7 @@ export function installAssistant(ai:Assistant,input:HTMLTextAreaElement,getTip:(
     if(auto && job.task!=='layout' && (job.text.length>160||job.text.split(/\s+/).length<3))return
     const snapshot=input.value
     const seq=revision
-    const name=names[account.id]
+    const name=account?names[account.id]:'MovaKey'
     const view=$('response')
     $('use').hidden=true
     $('replyTitle').textContent=t('reply.thinking',{name})
