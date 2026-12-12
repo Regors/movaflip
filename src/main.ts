@@ -6,6 +6,7 @@ import {installAssistant,type Assistant} from './assistant.ts'
 import {analyzeText,type Language,type Target,type Suggestion} from './engine.ts'
 import {boundary,choose,follow,pending} from './editing.ts'
 import {t,translate,locale,languages} from './i18n/index.ts'
+import {installTour} from './tour.ts'
 
 declare global {
   interface Window {
@@ -408,7 +409,13 @@ const native=window.movakey
 $('#appsGroup').hidden=!native
 if(native) {
   $('#aiGroup').hidden=false
+  // First run: the introduction comes first, the AI dialog only on request.
+  const tour=installTour({key:native.key,connect:()=>button('manage').click()})
+  if(tour.first)localStorage.setItem('welcomeDone','true')
+  $('#tourRow').hidden=false
+  button('showTour').onclick=()=>tour.open()
   clearAI=installAssistant(native.ai,input,()=>tip,change,toast)
+  if(tour.first)tour.open()
   const shortcut=check('shortcut')
   $('#shortcutInfo').textContent=t('set.shortcut.note',{key:native.key})
   const setShortcut=async(on:boolean)=>{

@@ -223,3 +223,20 @@ dialog p{font-size:14px;margin-top:8px}
 #licForm input{flex:1;width:0;padding:9px 12px;border:0;border-radius:10px;background:var(--sunken);box-shadow:inset 0 0 0 1px var(--line);outline:0;font-size:14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 #licForm input:focus-visible{box-shadow:inset 0 0 0 1px var(--accent-line),var(--focus)}
 #licRemove{font-size:13px;color:var(--ink-3)}
+
+/* Introduction */
+#tour{width:min(520px,94vw);padding:0;overflow:hidden}
+.tourPhoto{position:relative;aspect-ratio:16/10;background:var(--sunken)}
+.tourPhoto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s var(--ease)}
+.tourPhoto img.on{opacity:1}
+.tourText{padding:22px 28px 6px;min-height:118px}
+#tour h2{font-size:22px;letter-spacing:-.02em}
+#tour p{font-size:15px;line-height:1.5;color:var(--ink-2)}
+.tourFoot{display:flex;align-items:center;gap:6px;padding:14px 20px 20px 28px}
+.tourFoot .grow{flex:1}
+.tourFoot button{font-size:14px}
+.tourFoot .quiet{color:var(--ink-3)}
+.dots{display:flex;gap:7px}
+.dots button{width:7px;height:7px;padding:0;border-radius:50%;background:var(--line-2);transition:width .3s var(--ease),background .3s}
+.dots button[aria-selected=true]{width:20px;border-radius:4px;background:var(--ink)}
+@media (prefers-reduced-motion:reduce){.tourPhoto img,.dots button{transition:none}}
