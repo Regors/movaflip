@@ -150,6 +150,7 @@ function card({BrowserWindow, globalShortcut, ipcMain, screen}) {
     shot: () => win.webContents.capturePage(),
     press: key => key === 'escape' ? settle?.(null) : win?.webContents.send('card:key', key),
     hide,
+    reload() { hide(); if (win && !win.isDestroyed()) win.webContents.reload() },
     destroy() { hide(); win?.destroy(); win = null }
   }
 }

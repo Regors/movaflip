@@ -88,19 +88,24 @@ function setTyping(on) {
 function paintTray() {
   if(!tray)return
   const accelerator = mac ? '⌘⇧Space' : 'Ctrl+Shift+Space'
+  const w = words()
   tray.setContextMenu(Menu.buildFromTemplate([
-    {label: 'Відкрити MovaKey', click: reveal},
-    {label: flow ? `Виправити виділене · ${accelerator}` : `Перевірити скопійоване · ${accelerator}`, enabled: shortcut, click: ()=>void press()},
-    ...(flow && sys?.type ? [{label: 'Виправляти під час набору', type: 'checkbox', checked: !!typing?.on, click: item => {
+    {label: w.open, click: reveal},
+    {label: `${flow ? w.fix : w.check} · ${accelerator}`, enabled: shortcut, click: ()=>void press()},
+    ...(flow && sys?.type ? [{label: w.typing, type: 'checkbox', checked: !!typing?.on, click: item => {
       const on = setTyping(item.checked)
       win?.webContents.send('typing', on)
     }}] : []),
     {type: 'separator'},
-    {label: 'Запускати разом із системою', type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin, click: item => login(item.checked)},
+    {label: w.login, type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin, click: item => login(item.checked)},
     {type: 'separator'},
-    {label: 'Вийти з MovaKey', role: 'quit'}
+    {label: w.quit, role: 'quit'}
   ]))
 }
+
+// The interface language: chosen in the window, else the system's.
+let locale = null
+const words = () => require('./strings.cjs').pick(locale ?? app.getLocale())
 
 function login(on) {
   app.setLoginItemSettings({openAtLogin: on, args: mac ? [] : ['--hidden']})
@@ -144,6 +149,14 @@ app.whenReady().then(()=>{
   } : null)
   ipcMain.handle('typing',(event,on)=>fromWindow(event) && typeof on==='boolean' ? setTyping(on) : false)
   ipcMain.handle('login',(event,on)=>fromWindow(event) && typeof on==='boolean' ? login(on) : false)
+  ipcMain.handle('locale',(event,code)=>{
+    if(!fromWindow(event)||typeof code!=='string'||!/^[a-z]{2}$/.test(code)||locale===code)return
+    const first=locale===null
+    locale=code
+    paintTray()
+    // The card keeps its page loaded; reload it in the new language.
+    if(!first)ui?.reload?.()
+  })
   ipcMain.handle('access',event=>{
     if(!fromWindow(event))return false
     if(trusted(true))return true

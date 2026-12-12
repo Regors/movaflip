@@ -5,7 +5,7 @@ import {createIcons,createElement,ShieldCheck,Languages,ChevronDown,Undo2,Redo2,
 import {installAssistant,type Assistant} from './assistant.ts'
 import {analyzeText,type Language,type Target,type Suggestion} from './engine.ts'
 import {boundary,choose,follow,pending} from './editing.ts'
-import {t,translate} from './i18n/index.ts'
+import {t,translate,locale,languages} from './i18n/index.ts'
 
 declare global {
   interface Window {
@@ -17,7 +17,8 @@ declare global {
       typing?: (on:boolean)=>Promise<boolean>,
       onTyping?: (callback:(on:boolean)=>void)=>void,
       login?: (on:boolean)=>Promise<boolean>,
-      access?: ()=>Promise<boolean>
+      access?: ()=>Promise<boolean>,
+      locale?: (code:string)=>Promise<void>
     }
   }
 }
@@ -449,6 +450,16 @@ if(native) {
     change(text)
   })
 }
+// Interface language: applies on reload, the tray follows through the bridge.
+const uiLanguage=document.querySelector<HTMLSelectElement>('#uiLanguage')!
+for(const [code,name] of Object.entries(languages))uiLanguage.add(new Option(name,code))
+uiLanguage.value=locale
+uiLanguage.onchange=()=>{
+  localStorage.setItem('locale',uiLanguage.value)
+  void native?.locale?.(uiLanguage.value)
+  location.reload()
+}
+void native?.locale?.(locale)
 entries()
 draw()
 createIcons({icons:{ShieldCheck,Languages,ChevronDown,Undo2,Redo2,Trash2,Clipboard,Copy,Sparkles,ArrowRight,X,ExternalLink}})

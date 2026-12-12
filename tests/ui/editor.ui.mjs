@@ -35,7 +35,7 @@ window.movakey={key:'Ctrl + Shift + Space',enable:async()=>true,receive(){},ai:{
 localStorage.setItem('welcomeDone','true')`
 
 async function open(options={}) {
-  const context=await browser.newContext()
+  const context=await browser.newContext({locale:options.locale??'uk-UA'})
   const page=await context.newPage()
   const errors=[]
   page.on('pageerror',e=>errors.push(String(e)))
@@ -246,4 +246,19 @@ test('installed MovaKey works in other apps from the start, with plain settings'
   assert.equal(await page.evaluate(()=>localStorage.getItem('shortcut')),'false','switching off is remembered')
   assert.deepEqual(await page.evaluate(()=>window.__calls),[['enable',true],['access'],['typing',true],['login',true],['enable',false]])
   assert.deepEqual(page.errors,[])
+})
+
+test('interface language follows the system and can be changed',async()=>{
+  const page=await open({locale:'en-US'})
+  assert.equal(await page.getAttribute('html','lang'),'en')
+  assert.equal(await page.locator('textarea').getAttribute('placeholder'),'Start typing or paste text…')
+  await page.evaluate(()=>{localStorage.setItem('locale','kk')})
+  await page.reload()
+  assert.equal(await page.getAttribute('html','lang'),'kk')
+  assert.equal(await page.locator('textarea').getAttribute('placeholder'),'Теруді бастаңыз немесе мәтінді қойыңыз…')
+  await page.evaluate(()=>{localStorage.setItem('locale','uk')})
+  await page.reload()
+  assert.equal(await page.getAttribute('html','lang'),'uk')
+  assert.deepEqual(page.errors,[])
+  await page.context().close()
 })

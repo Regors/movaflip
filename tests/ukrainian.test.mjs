@@ -1,7 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {analyze,analyzeText} from '../src/engine.ts'
-import {t} from '../src/i18n/index.ts'
+import {say,pick,catalogs} from '../src/i18n/index.ts'
+const t=(key,values)=>say('uk',key,values)
 import {uk} from '../src/i18n/uk.ts'
 import {suggest} from '../desktop/providers.cjs'
 
@@ -11,6 +12,27 @@ test('Ukrainian plural forms',()=>{
   assert.equal(t('count',{n:5}),'5 символів')
   assert.equal(t('count',{n:21}),'21 символ')
   assert.equal(t('count',{n:12}),'12 символів')
+})
+
+test('every interface language has every key and the same placeholders',()=>{
+  const slots=text=>[...text.matchAll(/\{(\w+)/g)].map(m=>m[1]).sort().join()
+  for (const [code,catalog] of Object.entries(catalogs)) {
+    assert.deepEqual(Object.keys(catalog).sort(),Object.keys(uk).sort(),code)
+    for (const [key,text] of Object.entries(uk)) assert.equal(slots(catalog[key]),slots(text),code+' '+key)
+  }
+  assert.equal(say('en','count',{n:1}),'1 character')
+  assert.equal(say('en','count',{n:5}),'5 characters')
+  assert.equal(say('ru','count',{n:3}),'3 символа')
+  assert.equal(say('kk','count',{n:7}),'7 таңба')
+})
+
+test('interface language: saved choice, else the system one, else English',()=>{
+  assert.equal(pick(null,['uk-UA','en']),'uk')
+  assert.equal(pick(null,['de-DE','ru-RU']),'ru')
+  assert.equal(pick(null,['kk-KZ']),'kk')
+  assert.equal(pick(null,['de-DE']),'en')
+  assert.equal(pick('kk',['uk-UA']),'kk')
+  assert.equal(pick('xx',['uk-UA']),'uk')
 })
 
 test('the catalog is Ukrainian, with no Russian-only letters',()=>{

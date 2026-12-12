@@ -4,7 +4,7 @@ const providers = {
   gemini: {model:'gemini-3.5-flash',route:'google/gemini-3.5-flash',portal:'https://aistudio.google.com/apikey'}
 }
 // The explanation follows the interface language.
-const languages = {uk:'Ukrainian', ru:'Russian', en:'English'}
+const languages = {uk:'Ukrainian', ru:'Russian', en:'English', kk:'Kazakh'}
 // Translation targets. Names are in English for the model; the interface shows
 // its own names. Keep in sync with src/translate.ts.
 const targets = {
