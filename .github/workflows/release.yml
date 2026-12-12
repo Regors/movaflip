@@ -1,0 +1,47 @@
+name: Реліз
+
+# Push a tag like v0.2.1: tests run, then the HTML and desktop builds are
+# attached to a pre-release whose notes come from docs/releases/<tag>.md.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      - run: npm test
+      - name: Автономний HTML
+        run: npm run build && node tools/portable.mjs
+      - name: Windows і macOS
+        run: |
+          node tools/package.mjs win32 x64
+          node tools/package.mjs darwin arm64
+      - name: Архіви
+        run: |
+          V=${GITHUB_REF_NAME#v}
+          cd release
+          cp MovaKey.html MovaKey-$V.html
+          zip -qry MovaKey-$V-windows-x64.zip MovaKey-win32-x64
+          zip -qry MovaKey-$V-macos-arm64.zip MovaKey-darwin-arm64
+          sha256sum MovaKey-$V.html MovaKey-$V-*.zip > SHA256SUMS.txt
+      - name: Публікація
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=${GITHUB_REF_NAME#v}
+          gh release create "$GITHUB_REF_NAME" --prerelease \
+            --title "MovaKey $V$(sed -n 's/^title: //p' docs/releases/$GITHUB_REF_NAME.md | head -1)" \
+            --notes-file <(sed '/^title: /d' docs/releases/$GITHUB_REF_NAME.md) \
+            release/MovaKey-$V.html release/MovaKey-$V-*.zip release/SHA256SUMS.txt
