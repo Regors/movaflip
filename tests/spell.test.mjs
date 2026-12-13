@@ -56,3 +56,15 @@ test('skeletons and distances behave as designed', () => {
   assert.ok(distance('дагавар', 'договір') < distance('дагавар', 'догляд'))
   assert.equal(distance('слово', 'слово'), 0)
 })
+
+test('the word lists read the same with Windows line ends', () => {
+  const text = fs.readFileSync(new URL('../src/known/uk.txt', import.meta.url), 'utf8').slice(0, 20000)
+  const unix = lexicon(text), windows = lexicon(text.replace(/\n/g, '\r\n'))
+  const words = text.split('\n').slice(0, 300)
+  let prev = ''
+  for (const line of words.slice(0, -1)) {
+    const word = prev.slice(0, line.charCodeAt(0) - 48) + line.slice(1)
+    assert.ok(unix(word) && windows(word), word)
+    prev = word
+  }
+})

@@ -2,6 +2,9 @@
 // for a binary search, then at most 64 short lines decoded. A few
 // milliseconds to index, no big arrays of strings.
 export function lexicon(text: string) {
+  // A Windows checkout may turn the line ends into CRLF.
+  if (text.includes('\r')) text = text.replace(/\r/g, '')
+  if (!text.endsWith('\n')) text += '\n'
   const heads = [0]
   for (let line = 1, at = text.indexOf('\n'); at >= 0 && at + 1 < text.length; line++, at = text.indexOf('\n', at + 1)) {
     if (line % 64 === 0) heads.push(at + 1)
