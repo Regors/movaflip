@@ -90,14 +90,15 @@ function setTyping(on) {
   return true
 }
 
-// Double Ctrl through the person's AI service: 'ask' until they answer the
+// Double Ctrl through the person's AI service, or MovaKey's cloud AI when
+// there is none (desktop/license-config.json → server): 'ask' until they answer the
 // card once, then 'on' or 'off' (also a switch in settings). null means
 // "fix on the device" (no service, declined, offline, an odd answer).
 let aiFix = 'ask'
 async function proofread(text, caret, moved) {
   if (!cloud?.connected || aiFix === 'off' || text.length > 4000) return null
   if (aiFix === 'ask') {
-    const answer = await ui.consent(caret, {moved})
+    const answer = await ui.consent(caret, {moved, via: cloud.via()})
     if (!answer) return null
     aiFix = answer === 'ai' ? 'on' : 'off'
     win?.webContents.send('doubleAI', aiFix)

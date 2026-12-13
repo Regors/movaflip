@@ -85,17 +85,17 @@ function licensing({file, config, device, now = Date.now, request = globalThis.f
 
   const allowed = feature => !features.includes(feature) || status().pro
 
-  async function call(path, body) {
+  async function call(path, body, wait = 15000) {
     if (!config.server) throw new Error('server')
     let response
     try {
       response = await request(config.server.replace(/\/$/, '') + path, {
-        method: 'POST', redirect: 'error', signal: AbortSignal.timeout(15000),
+        method: 'POST', redirect: 'error', signal: AbortSignal.timeout(wait),
         headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
       })
     } catch { throw new Error('network') }
     const result = await response.json().catch(() => ({}))
-    if (!response.ok) throw new Error(['unknown', 'devices', 'revoked', 'expired', 'limit'].includes(result.error) ? result.error : 'server')
+    if (!response.ok) throw new Error(['unknown', 'devices', 'revoked', 'expired', 'limit', 'pro'].includes(result.error) ? result.error : 'server')
     return result
   }
 
@@ -137,15 +137,22 @@ function licensing({file, config, device, now = Date.now, request = globalThis.f
     return status()
   }
 
-  // Cloud translation through the licence server: a licence on this
-  // computer, no own AI account needed.
-  const cloud = () => !!(key && config.server && saved.token && status().pro)
+  // MovaKey's own cloud AI through the server, no AI account of one's own
+  // needed: the owner's key stays in the server's secrets. A licence on this
+  // computer brings its allowance; without one the server's small free daily
+  // allowance applies (it answers "limit" or "pro" when there is none).
+  const cloud = () => !!config.server
+  const valid = () => key && saved.token && !check(saved.token, key, device, now()).error ? saved.token : undefined
   async function translate(text, target) {
     if (!cloud()) throw new Error('pro')
-    return (await call('/v1/translate', {token: saved.token, device, text, target})).text ?? null
+    return (await call('/v1/translate', {token: valid(), device, text, target}, 45000)).text ?? null
+  }
+  async function proofread(text) {
+    if (!cloud()) throw new Error('server')
+    return (await call('/v1/proofread', {token: valid(), device, text}, 20000)).text ?? null
   }
 
-  return {status, allowed, activate, refresh, remove, cloud, translate, token: () => saved.token ?? null}
+  return {status, allowed, activate, refresh, remove, cloud, translate, proofread, token: () => saved.token ?? null}
 }
 
 module.exports = {licensing, check, machine, publicKeyFrom, features, day}

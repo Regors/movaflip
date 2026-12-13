@@ -2,6 +2,20 @@
 
 Free-form, but honest. Only measured numbers.
 
+## Unreleased · “MovaKey AI”
+
+### ✨ New
+- 🤖 **MovaKey AI, built in.** Double Ctrl and translation can use AI without an account of your own: the MovaKey server passes the text to OpenAI with the project’s key. The key lives only in the server’s secrets, never in the app, so it can’t be pulled out of the installer. Turns on once the owner deploys the server (`server/README.md`) and sets its address in `desktop/license-config.json`.
+- 🧾 **Fair limits.** Without a licence: a free daily allowance per device and per network address; with a licence, its own allowance; and a daily ceiling for everyone together that keeps the bill bounded.
+
+### 🔒 Caution
+- Consent is still asked once, and the card names where the text goes: “your AI” or “MovaKey AI (OpenAI)”.
+- The server keeps no text, only daily counters (device hash, salted address hash, characters, requests).
+- The consent card no longer offers “Translate”.
+
+### 🧪 Tested
+- 101 Node tests: proofreading through OpenAI with the key sent only by the server, per-device, per-address and global limits, refusals before any model call, addresses stored only as hashes.
+
 ## 0.5.0 · 13 December 2026 · “Double Ctrl”
 
 Typing fast without looking at the words? Tap Ctrl twice, and MovaKey tidies up. The story is on the [blog](docs/blog/2026-12-13-double-ctrl.md).

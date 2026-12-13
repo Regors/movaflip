@@ -110,7 +110,7 @@ function assistant({app,safeStorage,shell,ipcMain},window,lic=null) {
   // Double Ctrl with the person's consent: the whole field, proofread.
   // Undefined when no service is connected, so the caller fixes locally.
   async function proofread(text){
-    if(!account)return undefined
+    if(!account)return lic?.cloud()?lic.proofread(text):undefined
     active?.abort()
     const task=active=new AbortController()
     try{
@@ -119,6 +119,9 @@ function assistant({app,safeStorage,shell,ipcMain},window,lic=null) {
       return result?.text??null
     }finally{if(active===task)active=undefined}
   }
-  return {stop,translate,proofread,get connected(){return !!account}}
+  // Where Double Ctrl's AI runs: the person's own service, MovaKey's cloud,
+  // or nowhere (fix on the device).
+  const via=()=>account?'own':lic?.cloud()?'movakey':null
+  return {stop,translate,proofread,via,get connected(){return !!via()}}
 }
 module.exports={assistant}

@@ -10,7 +10,7 @@ Layout fixes, highlighting, spelling, the dictionary and undo all run entirely o
 
 **Select and press.** Only when you press Ctrl+Shift+Space (⌘+Shift+Space): MovaKey saves the clipboard, copies the selection (or the word before the caret), shows the card, and after your choice pastes the result and restores the clipboard exactly as it was, every format included. The text doesn’t leave your computer. If you changed something or switched windows while the card was open, nothing is pasted.
 
-**Double Ctrl.** Only when you tap Ctrl twice: MovaKey selects the field’s text, copies it, fixes it and pastes it back in one undo step, restoring the clipboard. Without an AI service the fix happens on your computer. If you’ve connected an AI service, MovaKey asks once, in the card, whether it may send the field’s text there (up to 4,000 characters); you can say “locally only” and change your mind in settings. If the field or the window changed while it was working, nothing is pasted.
+**Double Ctrl.** Only when you tap Ctrl twice: MovaKey selects the field’s text, copies it, fixes it and pastes it back in one undo step, restoring the clipboard. Without AI the fix happens on your computer. With AI, MovaKey asks once, in the card, whether it may send the field’s text (up to 4,000 characters): to your own AI service if you connected one, otherwise to **MovaKey AI**. You can say “On this computer only” and change your mind in settings. If the field or the window changed while it was working, nothing is pasted.
 
 **While typing** (off until you turn it on). To fix words in any app, MovaKey listens to the keyboard system-wide, just like Punto Switcher. What happens with that:
 
@@ -21,6 +21,14 @@ Layout fixes, highlighting, spelling, the dictionary and undo all run entirely o
 - you can turn it off in settings or in the tray icon’s menu.
 
 On macOS these modes need Accessibility permission (and typing mode also needs Input Monitoring). macOS asks for it the first time.
+
+## MovaKey AI
+
+For people without an AI account of their own, MovaKey has its own: the MovaKey server (a Cloudflare Worker) passes the text to OpenAI with the project’s key and returns the answer. It is used only after your “yes” for Double Ctrl, or when you choose “Translate”.
+
+- The server doesn’t store the text or the answer. It keeps only daily counters for the free allowance: a hash of the device, a salted hash of the network address, the number of characters and requests.
+- OpenAI processes the text under its API terms (API data isn’t used for training by default).
+- The key lives only in the server’s secrets. It isn’t in the app or in this repository.
 
 ## Connecting a service
 
@@ -36,7 +44,7 @@ The configuration is kept in one file, `assistant.bin`, in the app’s data fold
 
 - **“Check”, “Shorter”, “Softer”**: the selected fragment up to 320 characters, or the phrase at the caret. For layout checks, also the candidate fixes and up to 80 characters of context on each side within the line. The model may decline to choose, and that’s fine.
 - **“Tips after a pause”** (off by default): after a 1.5 s pause, up to 160 characters of text; for layout, also up to 160 characters of context and the candidates. At most one request every five seconds.
-- **Double Ctrl**, only after your one-time “yes”: the field’s text, up to 4,000 characters.
+- **Double Ctrl**, only after your one-time “yes”: the field’s text, up to 4,000 characters, to your service or to MovaKey AI.
 - **Text from other apps** never goes to the cloud on its own.
 
 In the editor, any cloud edit is applied **only after your click**. If you edit the text while the model is thinking, the late answer is discarded. But text already sent may have been processed and billed by the service.
@@ -49,7 +57,7 @@ For automatic “Tips after a pause”, MovaKey won’t send a fragment that con
 
 - In the editor, translation runs on your click, through the service you connected. The limit is 4,000 characters at a time.
 - In other apps, “Translate” appears in the card only after a separate switch in settings. Text goes to the cloud only when you choose it.
-- For licence owners without their own key, translation goes through the MovaKey server (Cloudflare) to an Anthropic model. The server counts only characters per day for the limit. It doesn’t store the text or the translation.
+- Without your own key, translation goes through MovaKey AI (the MovaKey server on Cloudflare, then OpenAI). The server counts only characters per day for the limit. It doesn’t store the text or the translation.
 
 ## Updates and licence
 

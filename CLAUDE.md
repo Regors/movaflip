@@ -47,7 +47,7 @@ For the desktop app run `npm start` on a machine with a graphical session. For i
 | src/translate.ts | 24 translation languages (endonyms), default language choice |
 | src/tour.ts, src/tour/*.webp | First-launch tour: six photos from the owner’s marketing cards (docs/marketing/ru) |
 | desktop/license.cjs, desktop/license-config.json | Licences: MK1 tokens with Ed25519 signatures, offline check, machine binding, 14-day trial, free/pro. Empty publicKey means open beta, everything unlocked |
-| server/ | Cloudflare Worker + D1: activation with a device limit, token refresh, revocation, gift keys, Paddle webhook, cloud translation for licence holders. Guide: server/README.md |
+| server/ | Cloudflare Worker + D1: MovaKey AI (/v1/proofread for Double Ctrl, /v1/translate) with the owner’s OPENAI_API_KEY in Worker secrets (Anthropic fallback), free daily allowance per device and per hashed IP, per licence, and a GLOBAL_CHARS ceiling; activation with a device limit, token refresh, revocation, gift keys, Paddle webhook. Guide: server/README.md |
 | tools/admin.mjs, tools/sign-sums.mjs | Owner tools: keygen, issue (owner/gift offline), gift/list/revoke/reset through the server, Paddle discount codes; signing SHA256SUMS in CI |
 | desktop/updater.cjs | Auto-update from GitHub Releases: SHA256SUMS (+ the owner’s signature if there’s a key); Windows installs silently with /S --force-run on restart or quit; Mac offers the DMG |
 | src/main.ts | Input, hint markup, history, exceptions, local auto-fix, Tab, Escape and “Fix all” |
@@ -76,6 +76,7 @@ For the desktop app run `npm start` on a machine with a graphical session. For i
 - macOS needs Accessibility (and Input Monitoring for typing mode). Without it, a notice and the system prompt appear.
 - The desktop app has “Check”, “Shorter”, “Softer” and optional “Tips after a pause”. The local engine works offline. For the layout choice the cloud model gets the options and may decline to choose. For phrase editing it may propose new text. The person confirms every cloud edit.
 - The owner originally wanted browser sign-in through ChatGPT, Claude and Gemini. In 0.2, browser sign-in goes through a separate OpenRouter account. The second way is your own OpenAI, Anthropic or Google API key. Direct sign-in with consumer subscriptions isn’t implemented. Check current official auth methods and model availability before promising anything to users.
+- MovaKey AI: the owner gave an OpenAI key for all users. It must live ONLY in the Worker’s secrets (`npx wrangler secret put OPENAI_API_KEY`), never in the app, the repo, CI or chat logs; the app reaches it through the server, whose address is `server` in desktop/license-config.json (empty until the owner deploys). desktop/license.cjs: cloud() = server configured; proofread()/translate() send the licence token if valid, else rely on the free tier. assistant.cjs via(): 'own' | 'movakey' | null; the consent card names MovaKey AI (OpenAI) when it is 'movakey'.
 - Keep explicit consent for sending text to the cloud. Never put keys in source, localStorage, logs or test reports. Sensitive-data filters are heuristic. Don’t turn on cloud tips for text from other apps by default.
 
 ## Typing speed
@@ -88,7 +89,7 @@ In CI (`.github/workflows/desktop.yml`) on windows-latest the self-test opens No
 
 ## What’s tested
 
-On Linux with Node 22: 99 Node tests (`npm test`), 15 browser tests (`npm run build && npm run test:ui`, once `npx playwright install chromium`) and the TypeScript/Vite build. Browser tests type with real key presses in Chromium, with mocked Electron and model answers: the unfinished word, card position, the “I mostly write in” setting, no Russian strings in the Ukrainian UI, Tab, Escape, undo by words, auto-fix and its undo, ambiguous words, “Fix all”, a late AI answer, the dictionary. The standalone MovaKey.html opens from a file without errors. Electron hasn’t been run on the target OSes by hand. Real sign-in, saving the key in the OS and paid generation aren’t tested.
+On Linux with Node 22: 101 Node tests (`npm test`), 15 browser tests (`npm run build && npm run test:ui`, once `npx playwright install chromium`) and the TypeScript/Vite build. Browser tests type with real key presses in Chromium, with mocked Electron and model answers: the unfinished word, card position, the “I mostly write in” setting, no Russian strings in the Ukrainian UI, Tab, Escape, undo by words, auto-fix and its undo, ambiguous words, “Fix all”, a late AI answer, the dictionary. The standalone MovaKey.html opens from a file without errors. Electron hasn’t been run on the target OSes by hand. Real sign-in, saving the key in the OS and paid generation aren’t tested.
 
 Double Ctrl (`node tools/spelling.mjs`, one vowel or voiced/voiceless mistake in ~940 frequent words per language): right UK 92.4%, RU 92.6%, EN 95.5%; another word 2.8% / 3.1% / 1.5%; 0 false fixes on the same words without mistakes; median 0.4–1.4 ms, the first call builds the index in ~350 ms (card.ts calls warm in advance). On clean phrases in tests/phrases.test.mjs: 0 changes. The edit-cost thresholds by length (allowed in spell.ts) are tuned to this; run both sets after changing them.
 
@@ -117,6 +118,7 @@ The owner wants to make MovaKey paid. There’s no registered business (ФОП) 
 5. Auto-update on Mac after signing (Windows only for now). Verify the first real update on 0.4.0 → 0.4.1.
 6. Double Ctrl: check in Word (Ctrl+A there is the whole document; the AI takes up to 4,000 characters), Telegram, browsers, Excel; measure the quality and latency of the AI check on live texts (not measured yet).
 7. New languages in the model: Kazakh layout, Hebrew, Bulgarian/Serbian, Georgian, Greek (per the research).
-8. Once there’s a business: deploy the server, Paddle, turn on licences, make the code private.
+8. MovaKey AI: the owner deploys server/ with OPENAI_API_KEY, sets `server` in license-config.json, releases; then measure real usage and tune FREE_CHARS / GLOBAL_CHARS and the OpenAI budget limit.
+9. Once there’s a business: deploy the server, Paddle, turn on licences, make the code private.
 
 If the owner sets a different task, follow it.

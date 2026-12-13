@@ -10,11 +10,20 @@ database_id = "REPLACE_WITH_ID_FROM_wrangler_d1_create"
 
 [vars]
 DEVICES = "3"
-TRANSLATE_MODEL = "claude-haiku-4-5"
-DAILY_CHARS = "200000"
+TRANSLATE_MODEL = "claude-haiku-4-5"   # used only when there is no OPENAI_API_KEY
+OPENAI_MODEL = "gpt-5.4-mini"
+DAILY_CHARS = "200000"     # per licence, per day
+# Free AI for everyone who downloaded MovaKey (no licence): per device and
+# per network address, per day. "0" turns the free tier off.
+FREE_CHARS = "20000"
+FREE_REQUESTS = "300"
+# The ceiling for the whole day, all people together. Keeps the bill bounded
+# whatever happens; raise it as you see real usage.
+GLOBAL_CHARS = "2000000"
 
 # Secrets (wrangler secret put NAME), never in this file:
 #   LICENSE_PRIVATE_KEY   from: node tools/admin.mjs keygen
 #   ADMIN_TOKEN           a long random string for tools/admin.mjs
 #   PADDLE_WEBHOOK_SECRET from the Paddle dashboard (when payments start)
-#   ANTHROPIC_API_KEY     for cloud translation for licence holders
+#   OPENAI_API_KEY        the AI behind Double Ctrl and translation (preferred)
+#   ANTHROPIC_API_KEY     optional, used only when there is no OPENAI_API_KEY

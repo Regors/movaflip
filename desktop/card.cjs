@@ -130,8 +130,8 @@ function card({BrowserWindow, globalShortcut, ipcMain, screen}) {
     },
     // Double Ctrl, once: may the whole field go to the AI service?
     // Resolves with 'ai', 'local', or null (Escape: ask again next time).
-    async consent(caret, {moved} = {}) {
-      const answer = await this.ask('', caret, {moved}, {mode: 'consent'})
+    async consent(caret, {moved, via = 'own'} = {}) {
+      const answer = await this.ask('', caret, {moved}, {mode: 'consent', via})
       return answer === 'ai' || answer === 'local' ? answer : null
     },
     // A notice that stays until the work is done (translation).

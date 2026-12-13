@@ -53,7 +53,7 @@ No selecting, no copying, no window to switch to. MovaKey reads the whole field 
 | `Олег прислал дагавар` | Олег прислал договор *(Russian around it, so the Russian word)* |
 | `Дякую, пропаную підписати дагав` | Дякую, пропоную підписати договір *(the last word finished)* |
 
-It works **offline, on your computer**, in about 1.4 ms per word. If you’ve connected your own AI service, MovaKey asks you **once** whether it may send the field’s text there; from then on the AI proofreads up to 4,000 characters, and the local engine steps in if the AI is slow or unreachable. Held Ctrl, Ctrl+C or Ctrl+click never trigger it.
+It works **offline, on your computer**, in about 1.4 ms per word. Want more? MovaKey asks you **once** whether it may use AI: your own service if you’ve connected one, or **MovaKey AI**, built in, no account needed. From then on the AI proofreads up to 4,000 characters, and the local engine steps in if the AI is slow or unreachable. Held Ctrl, Ctrl+C or Ctrl+click never trigger it.
 
 ## 🧠 Why nothing else does this
 
@@ -74,7 +74,7 @@ MovaKey isn’t a layout switcher with a dictionary bolted on, or a grammar chec
 | Fixes misspellings in Ukrainian and Russian | ✅ | ➖ | ➖ | ➖ | ✅ |
 | Layout + spelling + **unfinished words** in one gesture, no selection | ✅ | ➖ | ➖ | ➖ | ➖ |
 | Core engine runs fully offline | ✅ | ✅ | ✅ | ➖ | ◐ |
-| AI proofreading with **your own** account, only after you agree | ✅ | ➖ | ➖ | ➖ | ➖ |
+| AI proofreading built in or with **your own** account, only after you agree | ✅ | ➖ | ➖ | ◐ | ◐ |
 | Source code open to read | ✅ | ➖ | ➖ | ➖ | ✅ |
 
 <sub>✅ yes · ◐ partly · ➖ no. Based on each product’s public description as of December 2026. If we got something wrong about another product, <a href="https://github.com/Regors/movakey/issues/new/choose">tell us</a> and we’ll fix the table.</sub>
@@ -131,13 +131,13 @@ Every number here comes from a test you can run yourself.
 | Double Ctrl spelling | right word: **UK 92.4%**, **RU 92.6%**, **EN 95.5%**; **0** false fixes on the same words spelled right | `node tools/spelling.mjs`, 2,820 misspellings |
 | Double Ctrl speed | median **0.4–1.4 ms** per word, on your computer | same |
 | Real operating systems | Windows CI opens Notepad, presses real keys for all three modes and checks the text; macOS CI launches the app and the card | `.github/workflows/desktop.yml` |
-| Test suite | **99** Node tests, **15** browser tests | `npm test`, `npm run test:ui` |
+| Test suite | **101** Node tests, **15** browser tests | `npm test`, `npm run test:ui` |
 
 ## 🔒 Private by design
 
 - The engine works **without a network**. Your text goes nowhere.
 - *While typing* keeps only the current word and a few before it in memory, forgets them on every Enter, click or shortcut, and writes nothing to disk or logs. On a Mac, password fields are protected by the system.
-- Nothing goes to an AI until **you** connect a service and agree. Double Ctrl asks once; the editor’s assistant waits for your click; “Tips after a pause” is a separate switch, off by default.
+- Nothing goes to an AI until **you** agree. Double Ctrl asks once; the editor’s assistant waits for your click; “Tips after a pause” is a separate switch, off by default.
 - Your API key is encrypted by the OS (Keychain or Windows DPAPI). It never appears in local storage, logs or test reports.
 - Update checks talk only to GitHub.
 

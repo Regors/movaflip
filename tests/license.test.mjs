@@ -96,7 +96,7 @@ test('server: activation, device limit, refresh, revoke', async () => {
 })
 
 test('server: admin needs the token; cloud translation needs a licence and has a daily limit', async () => {
-  const e = {...env(), DAILY_CHARS: '10'}
+  const e = {...env(), DAILY_CHARS: '10', ANTHROPIC_API_KEY: 'test'}
   const denied = await handle(new Request('https://x/v1/admin/licenses', {method: 'POST', headers: {Authorization: 'Bearer wrong'}, body: '{}'}), e)
   assert.equal(denied.status, 401)
   const now = 1e12, clock = () => now
@@ -107,6 +107,50 @@ test('server: admin needs the token; cloud translation needs a licence and has a
   assert.deepEqual(await (await ask(l.token(), 'Привіт')).json(), {text: 'Hello'})
   assert.equal((await ask(l.token(), 'Привіт ще раз')).status, 429)
   assert.equal((await ask('MK1.x.y', 'Привіт')).status, 403)
+})
+
+test('server: Double Ctrl proofreading for everyone, within free daily limits, through OpenAI', async () => {
+  const e = {...env(), OPENAI_API_KEY: 'sk-test', FREE_CHARS: '30', FREE_REQUESTS: '5', GLOBAL_CHARS: '50'}
+  const now = 1e12, clock = () => now
+  const seen = []
+  const fetcher = async (url, options) => {
+    seen.push({url, auth: options.headers.Authorization, body: JSON.parse(options.body)})
+    return Response.json({choices: [{message: {content: 'Пропоную вам договір'}}]})
+  }
+  const ask = (body, ip = '1.1.1.1') => handle(new Request('https://x/v1/proofread', {method: 'POST', headers: {'CF-Connecting-IP': ip}, body: JSON.stringify(body)}), e, {now, fetcher})
+  const one = 'a'.repeat(20) + '-device-one', two = 'b'.repeat(20) + '-device-two'
+  // The app, without a licence or an AI account of its own.
+  const l = licensing({file: temp(), config: {publicKey: '', server: 'https://x'}, device: one, now: clock,
+    request: async (url, options) => handle(new Request(url, {...options, headers: {...options.headers, 'CF-Connecting-IP': '1.1.1.1'}}), e, {now, fetcher})})
+  assert.equal(l.cloud(), true)
+  assert.equal(await l.proofread('Пропаную вам дагавар'), 'Пропоную вам договір')
+  assert.equal(seen[0].url, 'https://api.openai.com/v1/chat/completions')
+  assert.equal(seen[0].auth, 'Bearer sk-test')
+  assert.equal(seen[0].body.messages[1].content, 'Пропаную вам дагавар')
+  assert.match(seen[0].body.messages[0].content, /never russify Ukrainian/)
+  // 20 of 30 characters used on this device: the next 20 don't fit.
+  assert.equal((await ask({device: one, text: 'x'.repeat(20)})).status, 429)
+  await assert.rejects(l.proofread('x'.repeat(20)), /limit/)
+  // Another device on another network still can, until the day's ceiling.
+  assert.equal((await ask({device: two, text: 'x'.repeat(25)}, '2.2.2.2')).status, 200)
+  assert.equal((await ask({device: two, text: 'x'.repeat(6)}, '2.2.2.2')).status, 429, 'over the global ceiling of 50')
+  // No device, bad input, no free tier: refused before any model call.
+  const calls = seen.length
+  assert.equal((await ask({text: 'hi'})).status, 403)
+  assert.equal((await ask({device: two, text: 'x'.repeat(4001)})).status, 400)
+  assert.equal((await handle(new Request('https://x/v1/proofread', {method: 'POST', body: JSON.stringify({device: two, text: 'hi'})}), {...e, FREE_CHARS: '0'}, {now, fetcher})).status, 403)
+  assert.equal(seen.length, calls)
+  // Network addresses are kept only as a hash.
+  const keys = (await e.DB.prepare('SELECT key FROM usage').all()).results.map(r => r.key)
+  assert.ok(keys.some(k => k.startsWith('ip:')) && !keys.some(k => k.includes('1.1.1.1')))
+})
+
+test('server: one person per network address, however many devices they claim', async () => {
+  const e = {...env(), OPENAI_API_KEY: 'sk-test', FREE_CHARS: '10', FREE_IP_CHARS: '25'}
+  const fetcher = async () => Response.json({choices: [{message: {content: 'ok'}}]})
+  const ask = n => handle(new Request('https://x/v1/translate', {method: 'POST', headers: {'CF-Connecting-IP': '3.3.3.3'},
+    body: JSON.stringify({device: String(n).repeat(16), text: 'x'.repeat(10), target: 'en'})}), e, {now: 1e12, fetcher})
+  assert.deepEqual([(await ask(1)).status, (await ask(2)).status, (await ask(3)).status], [200, 200, 429])
 })
 
 test('Paddle webhook: signed payment makes a licence; bad signature is refused', async () => {
