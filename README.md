@@ -1,132 +1,170 @@
 <p align="center">
-  <img src="assets/logo.svg" width="88" alt="MovaKey">
+  <img src="docs/assets/hero.svg" width="880" alt="MovaKey: tap Ctrl twice and the text is fixed in place. «Пропаную вам дагавар» becomes «Пропоную вам договір», «Ghbdtn, rfr ltkf?» becomes «Привет, как дела?», «Вчера я был в шко» becomes «Вчера я был в школе».">
 </p>
 
-<h1 align="center">MovaKey</h1>
+<h3 align="center">The keyboard assistant that understands what you meant, knows when to doubt, and never gets in the way of your typing.</h3>
 
 <p align="center">
-  <b>Помічник, який розуміє, що ви хотіли написати, вміє сумніватися і не заважає друкувати.</b><br>
-  Українська · English · Русский — навіть в одному реченні.
-</p>
-
-<p align="center">
-  <a href="https://github.com/Regors/movakey/actions/workflows/ci.yml"><img src="https://github.com/Regors/movakey/actions/workflows/ci.yml/badge.svg" alt="Тести"></a>
-  <a href="https://github.com/Regors/movakey/releases"><img src="https://img.shields.io/github/v/release/Regors/movakey?include_prereleases&label=%D0%B2%D0%B5%D1%80%D1%81%D1%96%D1%8F&color=6AB7F3" alt="Версія"></a>
+  Ukrainian · English · Russian, even in the same sentence · Windows &amp; macOS · works in any app
 </p>
 
 <p align="center">
-  <a href="https://github.com/Regors/movakey/releases">⬇️ Завантажити</a> ·
-  <a href="docs/blog/">📝 Блог</a> ·
-  <a href="CHANGELOG.md">🗒️ Що нового</a> ·
-  <a href="https://github.com/Regors/movakey/issues/new/choose">🐞 Повідомити про помилку</a>
+  <a href="https://github.com/Regors/movakey/actions/workflows/ci.yml"><img src="https://github.com/Regors/movakey/actions/workflows/ci.yml/badge.svg" alt="Tests"></a>
+  <a href="https://github.com/Regors/movakey/actions/workflows/desktop.yml"><img src="https://github.com/Regors/movakey/actions/workflows/desktop.yml/badge.svg" alt="Windows and macOS"></a>
+  <a href="https://github.com/Regors/movakey/releases"><img src="https://img.shields.io/github/v/release/Regors/movakey?include_prereleases&label=release&color=6AB7F3" alt="Release"></a>
+  <img src="https://img.shields.io/badge/engine-offline-0D0E16" alt="Offline engine">
+  <img src="https://img.shields.io/badge/wrong%20auto--fixes-0-F7D858?labelColor=0D0E16" alt="0 wrong auto-fixes in our benchmarks">
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/editor.png" width="760" alt="Редактор MovaKey: слово, набране не в тій розкладці, підсвічене, під ним картка з підказкою">
+  <a href="https://github.com/Regors/movakey/releases"><b>Download</b></a> ·
+  <a href="#-how-it-works">How it works</a> ·
+  <a href="#-why-nothing-else-does-this">Why it’s different</a> ·
+  <a href="docs/blog/">Blog</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="https://github.com/Regors/movakey/issues/new/choose">Report a word</a>
 </p>
 
 ---
 
-## 🤔 Навіщо
+## The problem
 
-Ви пишете «Як справи?», дивитеся на екран, а там `Zr cghfdb?`. Знайомо? Нам теж.
+You type «Як справи?», look up, and the screen says `Zr cghfdb?`. You type «договір» in a hurry and get «дагавар». You stop mid-word because the meeting started. Every day, for everyone who writes in more than one alphabet.
 
-Є програми, які виправляють такі речі автоматично. Іноді вони вгадують. Іноді перетворюють `vs code` на «мі сщву» і дуже собою пишаються. MovaKey побудований навколо простого правила:
+Layout switchers have tried to fix the first one for twenty years. They guess, and sometimes they guess `vs code` into «мі сщву», proudly. Spell checkers fix the second one, but in one language at a time, and only in the apps that ship one. Nobody fixes all three at once.
 
-> **Помилкова автозаміна гірша за пропущену підказку.**
+MovaKey does, with one rule at its heart:
 
-Тому MovaKey:
+> **A wrong automatic fix costs more than a missed hint.**
 
-- 🫣 **не чіпає слово, поки ви його набираєте**. Підказка з'являється після пробілу, а не посеред думки;
-- 🤷 **сумнівається вголос**. `irjks` — це «школі» чи «школы»? Залежить від сусідніх слів, і якщо їх замало, MovaKey просто покаже обидва варіанти;
-- 🙅 **запам'ятовує «ні»**. Натиснули Esc або скасували виправлення — слово більше не підсвічується. Ви так і хотіли, ми зрозуміли;
-- ⚡ **не гальмує**. Одне натискання в короткому тексті — близько 1,4 мс, у тексті на 12 000 знаків — 5 мс. Порожнє поле браузера без MovaKey витрачає на той самий текст 3 мс, тож основний час уже не наш.
+So MovaKey is built to **understand intent**, **doubt out loud** and **stay out of your way**.
 
-## ✨ Що вміє
+## ⌃⌃ The gesture
+
+Tap <kbd>Ctrl</kbd> twice. That’s it.
+
+No selecting, no copying, no window to switch to. MovaKey reads the whole field you’re typing in, fixes the wrong layout, the misspellings and the word you didn’t finish, and puts the text back in one undo step. Don’t like it? <kbd>Ctrl</kbd>+<kbd>Z</kbd> in the app itself.
+
+| You typed | Tap Ctrl twice |
+| --- | --- |
+| `Пропаную вам дагавар` | Пропоную вам договір |
+| `Правед, как дила?` | Привет, как дела? |
+| `Ghbdtn, rfr ltkf?` | Привет, как дела? |
+| `Олег прислал дагавар` | Олег прислал договор *(Russian around it, so the Russian word)* |
+| `Дякую, пропаную підписати дагав` | Дякую, пропоную підписати договір *(the last word finished)* |
+
+It works **offline, on your computer**, in about 1.4 ms per word. If you’ve connected your own AI service, MovaKey asks you **once** whether it may send the field’s text there; from then on the AI proofreads up to 4,000 characters, and the local engine steps in if the AI is slow or unreachable. Held Ctrl, Ctrl+C or Ctrl+click never trigger it.
+
+## 🧠 Why nothing else does this
+
+MovaKey isn’t a layout switcher with a dictionary bolted on, or a grammar checker that learned a second alphabet. It’s one engine that reads Ukrainian, Russian and English **together** and asks: *what did this person mean?*
+
+- **It tells Ukrainian from Russian by context.** `irjks` is «школі» in «Учні цієї irjks» and «школы» in «вчера я был около irjks». Same keys, same layout, different language, decided by the neighbours.
+- **It doubts.** When a word reads two ways and the sentence can’t settle it, MovaKey shows both and changes nothing. Short ambiguous words like `vs` are fixed only next to an obvious mistake (`vs dct ghbikb` → «мы все пришли»), and never automatically.
+- **It waits for you.** The word under the caret is never judged while you’re typing it. Hints appear after the space, not in the middle of a thought.
+- **It remembers “no”.** Press Esc or undo a fix, and that word is yours. MovaKey won’t touch it again.
+- **It spells by sound.** The spelling engine matches the *skeleton* of a word (vowels blurred, voiced and voiceless consonants merged, soft signs and doubles dropped), so «дагавар», «плащадка» and «правед» land on the right word. Candidates are weighed by edit cost, frequency and the language of the sentence, and 662,039 real word forms keep it from “fixing” words that are already right.
+
+### Side by side
+
+| | **MovaKey** | Punto Switcher | Caramba Switcher | Grammarly | LanguageTool |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| Fixes text typed in the wrong layout | ✅ | ✅ | ✅ | ➖ | ➖ |
+| Tells Ukrainian from Russian **by the sentence**, offers both when unsure | ✅ | ➖ | ➖ | ➖ | ➖ |
+| Fixes misspellings in Ukrainian and Russian | ✅ | ➖ | ➖ | ➖ | ✅ |
+| Layout + spelling + **unfinished words** in one gesture, no selection | ✅ | ➖ | ➖ | ➖ | ➖ |
+| Core engine runs fully offline | ✅ | ✅ | ✅ | ➖ | ◐ |
+| AI proofreading with **your own** account, only after you agree | ✅ | ➖ | ➖ | ➖ | ➖ |
+| Source code open to read | ✅ | ➖ | ➖ | ➖ | ✅ |
+
+<sub>✅ yes · ◐ partly · ➖ no. Based on each product’s public description as of December 2026. If we got something wrong about another product, <a href="https://github.com/Regors/movakey/issues/new/choose">tell us</a> and we’ll fix the table.</sub>
+
+## 🧭 How it works
+
+MovaKey lives in the tray (the menu bar on a Mac) and helps in every app: Word, Excel, browsers, messengers, Notepad. Three ways, you choose:
+
+<p align="center">
+  <img src="docs/screenshots/card.png" width="49%" alt="The MovaKey card over a document, offering «школі» or «школы»">
+  <img src="docs/screenshots/card-dark.png" width="49%" alt="The same card in dark mode">
+</p>
+
+1. **Double Ctrl** *(on by default)*. The whole field: layout, spelling, unfinished words. Described above.
+2. **Select and press** *(on by default)*. Select text, or just put the caret after a word, and press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd> (<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd> on Mac). A small card appears at the caret: <kbd>Tab</kbd> to replace, <kbd>↑</kbd><kbd>↓</kbd> for another reading, <kbd>Esc</kbd> to keep. Your clipboard comes back exactly as it was, every format included.
+3. **While typing** *(off until you turn it on)*. Type `ghbdsn` and a space, get «привіт», and the layout switches itself. Only confident words, only after the space. <kbd>Backspace</kbd> right after puts it back, and MovaKey leaves that word alone from then on.
+
+MovaKey never pastes if you changed the text or moved to another window while it was thinking.
+
+### And a quiet editor of its own
+
+<p align="center">
+  <img src="docs/screenshots/editor.png" width="760" alt="The MovaKey editor: a word typed in the wrong layout is highlighted, with a hint card underneath">
+</p>
 
 | | |
 | --- | --- |
-| ⌨️ **Розкладка** | Підсвічує слова, набрані не в тій розкладці (EN QWERTY ↔ UK/RU ЙЦУКЕН), і показує картку з варіантом просто під словом |
-| ⇥ **Tab / Esc** | Tab приймає підказку біля курсора, Esc залишає слово як є |
-| 🧠 **Контекст** | Короткі слова на кшталт `vs` виправляються лише поруч із явною помилкою: `vs dct ghbikb` → «мы все пришли». Такі правки ніколи не застосовуються самі |
-| 🧹 **Виправити все** | Застосовує лише однозначні підказки, одним кроком скасування |
-| ↩️ **Скасування по словах** | Ctrl+Z / ⌘Z повертає слово, а не одну літеру |
-| 📖 **Словник** | Ваші імена, бренди й жаргон, які не треба «виправляти» |
-| 🇺🇦 **«Я переважно пишу»** | Підказує, яку мову обрати, коли слово читається двома мовами. Контекст фрази однаково важливіший |
-| 🪄 **Будь-яка програма** | Word, Excel, браузер, месенджер: виділіть і натисніть Ctrl+Shift+Space — картка з варіантами з'явиться біля курсора |
-| ⌃⌃ **Подвійний Ctrl** | Двічі натисніть Ctrl — і весь текст поля виправлено: `Пропаную вам дагавар` → «Пропоную вам договір». Через ваш ШІ (за згодою) або на комп’ютері без інтернету |
-| ⌨️ **Під час набору** | За бажанням — як Punto, але обережніше: лише впевнені слова, Backspace одразу після — повернути |
-| 🌍 **Перекладач** *(за бажанням)* | 24 мови, у редакторі й у картці в будь-якій програмі. Природно, тим самим тоном |
-| 🙅 **Винятки** | Термінали, менеджери паролів, віддалений стіл і ваші програми — без виправлень під час набору |
-| 🗣️ **Інтерфейс** | Українська, English, русский, қазақша — за мовою системи |
-| 🔄 **Оновлення** | Сам завантажує нову версію, звіряє контрольну суму, ставить під час перезапуску |
-| ✍️ **ШІ-помічник** *(за бажанням)* | «Перевірити», «Коротше», «М'якше» через OpenAI, Claude або Gemini. Жодна хмарна правка не застосовується без вашого кліку |
+| ⌨️ **Layout** | Highlights words typed in the wrong layout (EN QWERTY ↔ UK/RU ЙЦУКЕН) and offers the fix right under the word |
+| ⇥ **Tab / Esc** | Tab takes the hint at the caret, Esc keeps the word as it is |
+| 🧹 **Fix all** | Applies only the unambiguous hints, in one undo step |
+| ↩️ **Undo by words** | <kbd>Ctrl</kbd>+<kbd>Z</kbd> brings back a word, not a letter |
+| 📖 **Dictionary** | Your names, brands and jargon, never “corrected” |
+| 🌍 **Translate** *(optional)* | 24 languages, in the editor and in the card in any app, in the same tone |
+| ✍️ **AI assistant** *(optional)* | “Check”, “Shorter”, “Softer” through OpenAI, Claude or Gemini. No cloud edit is applied without your click |
+| 🙅 **Exceptions** | Terminals, password managers, remote desktops and apps you choose get no fixes while typing |
+| 🗣️ **Interface** | Ukrainian, English, Russian and Kazakh, following your system |
+| 🔄 **Updates** | Downloads the new version, checks its checksum, installs on restart |
 
 <p align="center">
-  <img src="docs/screenshots/ambig-dark.png" width="49%" alt="Неоднозначне слово в темній темі">
-  <img src="docs/screenshots/settings.png" width="49%" alt="Налаштування">
+  <img src="docs/screenshots/ambig-dark.png" width="49%" alt="An ambiguous word in dark mode, with both readings offered">
+  <img src="docs/screenshots/settings.png" width="49%" alt="Settings">
 </p>
 
-## 🚀 Встановити
+## ⚡ Measured, not promised
 
-MovaKey — настільна програма для Windows і macOS. Встановіть її, і вона тихо чекатиме в треї (або в рядку меню на Mac) та допомагатиме в усіх програмах.
+Every number here comes from a test you can run yourself.
 
-- 🪟 **Windows 10/11 x64** — `MovaKey-0.5.0-win-x64-setup.exe` у [релізах](https://github.com/Regors/movakey/releases). Один клік, без прав адміністратора.
-- 🍎 **macOS, Apple Silicon** — `MovaKey-0.5.0-mac-arm64.dmg`: перетягніть MovaKey у «Програми». Під час першого запуску macOS попросить дозвіл в «Універсальному доступі» — без нього програма не зможе замінювати текст в інших вікнах.
+| What | Result | How |
+| --- | --- | --- |
+| Keystroke cost in the editor | **1.4 ms** in short text, **5.0 ms** at 12,000 characters (an empty browser textarea alone takes 3.0 ms) | Chromium, real key presses |
+| Single words in the wrong layout | **4,482 of 4,500** right on the first guess, **0** wrong auto-fixes | `node tools/evaluate.mjs` |
+| Whole phrases in the wrong layout | fixed entirely: **EN 92%**, **RU 85.6%**, **UK 83.9%**; **0** wrong auto-fixes | `node tools/phrases.mjs`, 1,000 phrases per language |
+| False hints on real-life text | **0** on ~90 live phrases with slang, names, brands and commands | `tests/phrases.test.mjs` |
+| Double Ctrl spelling | right word: **UK 92.4%**, **RU 92.6%**, **EN 95.5%**; **0** false fixes on the same words spelled right | `node tools/spelling.mjs`, 2,820 misspellings |
+| Double Ctrl speed | median **0.4–1.4 ms** per word, on your computer | same |
+| Real operating systems | Windows CI opens Notepad, presses real keys for all three modes and checks the text; macOS CI launches the app and the card | `.github/workflows/desktop.yml` |
+| Test suite | **99** Node tests, **15** browser tests | `npm test`, `npm run test:ui` |
 
-### 🤝 Три способи допомоги в інших програмах
+## 🔒 Private by design
 
-<p align="center">
-  <img src="docs/screenshots/card.png" width="49%" alt="Картка MovaKey над документом: школі або школы">
-  <img src="docs/screenshots/card-dark.png" width="49%" alt="Та сама картка в темній темі">
-</p>
+- The engine works **without a network**. Your text goes nowhere.
+- *While typing* keeps only the current word and a few before it in memory, forgets them on every Enter, click or shortcut, and writes nothing to disk or logs. On a Mac, password fields are protected by the system.
+- Nothing goes to an AI until **you** connect a service and agree. Double Ctrl asks once; the editor’s assistant waits for your click; “Tips after a pause” is a separate switch, off by default.
+- Your API key is encrypted by the OS (Keychain or Windows DPAPI). It never appears in local storage, logs or test reports.
+- Update checks talk only to GitHub.
 
-1. **Виділи й натисни** *(увімкнено одразу)*. Виділіть текст у Word, Excel, браузері, месенджері — або просто поставте курсор після слова — і натисніть **Ctrl+Shift+Space** (⌘+Shift+Space на Mac). Біля курсора з'явиться картка: Tab — замінити, ↑↓ — інший варіант, Esc — залишити. Текст заміниться на місці, буфер обміну повернеться таким, яким був.
-2. **Подвійний Ctrl** *(увімкнено одразу)*. Нічого не виділяйте: двічі швидко натисніть Ctrl, і MovaKey виправить **увесь текст у полі** — орфографію, пунктуацію, розкладку й недописані слова — та вставить результат на місце: `Правед, как дила?` → «Привет, как дела?», `Дякую, пропаную підписати дагав` → «Дякую, пропоную підписати договір». Якщо ви підключили ШІ, MovaKey один раз спитає, чи можна надсилати йому текст поля. Після «так» перевіряє ШІ (точніше, до 4 000 символів), інакше — сам MovaKey на комп’ютері, без інтернету. Не сподобалося — Ctrl+Z у самій програмі. Затиснутий Ctrl, Ctrl+C і Ctrl+клік не рахуються.
-3. **Під час набору** *(вмикається в налаштуваннях)*. Як Punto: набрали `ghbdsn` і пробіл — отримали «привіт», і розкладка сама перемкнулася. Лише впевнені слова, лише після пробілу. Передумали — Backspace одразу після виправлення поверне все як було, і MovaKey це слово більше не чіпатиме.
+Details in [docs/PRIVACY.md](docs/PRIVACY.md).
 
-MovaKey ніколи не вставляє текст, якщо ви встигли щось змінити або перейшли в інше вікно, поки картка була відкрита.
+## 🚀 Install
+
+- 🪟 **Windows 10/11 x64**: `MovaKey-0.5.0-win-x64-setup.exe` from [Releases](https://github.com/Regors/movakey/releases). One click, no admin rights.
+- 🍎 **macOS, Apple Silicon**: `MovaKey-0.5.0-mac-arm64.dmg`, drag MovaKey to Applications. On first launch macOS asks for Accessibility access, which MovaKey needs to replace text in other windows.
+- 🌐 **Just looking**: `MovaKey-0.5.0-demo.html` in the release opens the editor in your browser. One minute, and you’ll feel how MovaKey doubts.
 
 > [!WARNING]
-> Збірки поки **без підпису видавця** і без нотаріального засвідчення Apple. Windows SmartScreen скаже «Невідомий видавець» → «Докладніше» → «Усе одно запустити». На Mac: «Системні параметри» → «Конфіденційність і безпека» → «Усе одно відкрити». Обидва мружаться не дарма — підпис буде.
+> Builds are **not signed yet**. Windows SmartScreen will say “Unknown publisher” → “More info” → “Run anyway”. On a Mac: System Settings → Privacy & Security → “Open Anyway”. Signing is on the way.
 
-<details>
-<summary>🌐 Лише подивитися, без встановлення</summary>
+## 🧪 Status
 
-У релізі є `MovaKey-0.5.0-demo.html` — демо редактора, яке відкривається в браузері. Воно не працює в інших програмах і не має ШІ-помічника, зате дозволяє за хвилину відчути, як MovaKey сумнівається.
+Version **0.5.0**, open beta: everything is free.
 
-</details>
+- ✅ Real Windows in CI: Notepad, *select and press* on `Ghbdsn zr cghfdb` → «Привіт як справи»; physical keys `ghbdsn` + space → «привіт»; `Дякую, пропаную дагавар` + two real Ctrl taps → «Дякую, пропоную договір».
+- ✅ Real macOS in CI: the app starts, the system module loads, the card answers. Text replacement can’t be tested there, because CI can’t grant Accessibility.
+- ⚠️ Not yet checked by hand: Word, Excel, Chrome, Telegram, a live Mac with permissions, real OpenRouter sign-in, and AI proofreading quality on real texts. That’s next, and your reports matter most here.
 
-## 🔒 Приватність
+Found a word MovaKey fixed for nothing, or missed? [Tell us](https://github.com/Regors/movakey/issues/new/choose). It’s the most valuable help there is. 🙌
 
-- Локальний рушій працює **без мережі**. Текст нікуди не надсилається.
-- Режим «під час набору» тримає в пам'яті лише поточне слово й кілька попередніх і забуває їх на кожному Enter, кліку чи сполученні клавіш. На диск і в журнали нічого не пишеться. Виправлення відбувається лише після пробілу, тож пароль, підтверджений Enter, не зачіпається; на Mac поля паролів захищені системою.
-- ШІ-помічник вимкнений, доки ви самі не підключите сервіс і не натиснете кнопку. «Поради після паузи» — окремий перемикач, теж вимкнений.
-- Перекладач в інших програмах вимкнений, доки ви його не ввімкнете, і надсилає текст лише після вибору «Перекласти».
-- Перевірка оновлень звертається лише до GitHub. Сервер ліцензій (коли його ввімкнуть) отримує тільки ключ і хеш комп'ютера, тексту там немає.
-- Ключ API зберігається зашифрованим засобами ОС (Keychain або Windows DPAPI). У localStorage, журналах і тестах його немає.
-- Автоматичні поради не надсилають фрагменти, схожі на секрети (довгі числа, посилання, коди підтвердження), але це евристика. Конфіденційний текст у хмару краще не відправляти.
+## 🛠️ Development
 
-Подробиці — в [docs/PRIVACY.md](docs/PRIVACY.md).
-
-## 🧭 Стан проєкту
-
-Версія **0.5.0**, відкрита бета: усе безкоштовно. Що перевірено, а що ні, чесно:
-
-- ✅ **справжній Windows у CI**: самотест відкриває Блокнот, виділяє `Ghbdsn zr cghfdb`, натискає Ctrl+Shift+Space, приймає картку — і в Блокноті «Привіт як справи». Потім друкує `ghbdsn` і пробіл фізичними клавішами — і отримує «привіт»;
-- ✅ **справжній macOS у CI**: програма запускається, системний модуль завантажується, картка відповідає. Заміну тексту там перевірити не можна — CI не дає дозволу «Універсального доступу»;
-- ✅ **0.4**: захищена збірка (Electron fuses, перевірка `app.asar`) запускається на обох ОС; на Windows MovaKey правильно бачить програму на передньому плані;
-- ✅ **0.5**: у CI на Windows самотест відкриває Блокнот із `Дякую, пропаную дагавар`, двічі натискає Ctrl справжніми клавішами — і отримує «Дякую, пропоную договір»;
-- ✅ подвійний Ctrl на 2 820 штучних помилках (одна голосна або дзвінка/глуха в частому слові, `node tools/spelling.mjs`): правильно 92,4% (UK), 92,6% (RU), 95,5% (EN), не те слово — 2,8% / 3,1% / 1,5%; на тих самих словах без помилок і на ~70 живих фразах зі сленгом — 0 хибних виправлень;
-- ✅ 99 тестів Node і 15 браузерних тестів (переклад, мови, ліцензії, сервер на SQLite, оновлення з підробленим файлом); на ~90 живих фразах жодної хибної підказки; на 3 000 синтетичних фразах 0 неправильних автозамін;
-- ⚠️ Word, Excel, Chrome і Telegram вручну ще не перевіряли — лише Блокнот у CI. Це наступний крок, і тут ваші звіти особливо цінні;
-- ⚠️ macOS на живому Mac із дозволами, реальний вхід у OpenRouter, платні відповіді моделей, живе встановлення оновлення й розгорнутий сервер ліцензій не перевірені.
-
-Саме тому нам потрібні ви 🙌 Знайшли слово, яке MovaKey виправив дарма або не помітив? [Розкажіть нам](https://github.com/Regors/movakey/issues/new/choose) — це найцінніша допомога.
-
-## 🛠️ Розробка
-
-Потрібні Node.js 24 і npm.
+Node.js 24 and npm.
 
 ```sh
 npm ci
@@ -134,7 +172,7 @@ npm test
 npm start
 ```
 
-`npm run dev` запускає лише інтерфейс у браузері (без гарячої клавіші й хмари). Браузерні тести:
+`npm run dev` runs only the interface in a browser (no global shortcut, no cloud). Browser tests:
 
 ```sh
 npx playwright install chromium
@@ -142,19 +180,22 @@ npm run build
 npm run test:ui
 ```
 
-Збірки для конкретної платформи:
+Platform builds:
 
 ```sh
 npm run package -- win32 x64
 npm run package -- darwin arm64
 ```
 
-Демо-HTML: `npm run build`, потім `node tools/portable.mjs`. Як влаштовані рушій, модель і оцінювання — в [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). Як допомогти — в [CONTRIBUTING.md](CONTRIBUTING.md).
+The engine, the model and the benchmarks are explained in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). How to help: [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## 📜 Ліцензії даних
+## 📜 Data and licences
 
-Частоти слів походять із [wordfreq 3.1.1](https://github.com/rspeer/wordfreq) (CC BY-SA 4.0). Шрифти Inter і Playfair Display (OFL 1.1), значки Lucide (ISC). Деталі в [NOTICES.md](NOTICES.md) і [licenses/](licenses/).
+Word frequencies come from [wordfreq 3.1.1](https://github.com/rspeer/wordfreq) (CC BY-SA 4.0). Fonts: Inter and Playfair Display (OFL 1.1). Icons: Lucide (ISC). Details in [NOTICES.md](NOTICES.md) and [licenses/](licenses/).
 
 ---
 
-<p align="center"><sub>Зроблено з ☕ і правильною розкладкою. Здебільшого.</sub></p>
+<p align="center">
+  <img src="assets/logo.svg" width="40" alt=""><br>
+  <sub><b>MovaKey</b> · <i>mova</i> is Ukrainian for “language”.<br>Made with ☕ and the right keyboard layout. Mostly.</sub>
+</p>

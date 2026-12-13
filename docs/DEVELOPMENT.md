@@ -1,78 +1,97 @@
-# 🛠️ Як влаштований MovaKey
+# 🛠️ How MovaKey works inside
 
-Інтерфейс — звичайний TypeScript без фреймворків, настільна оболонка — Electron. Жодної магії, лише трохи статистики й багато тестів.
+The interface is plain TypeScript with no framework; the desktop shell is Electron. No magic, just a bit of statistics and a lot of tests.
 
-## Карта коду
+## Code map
 
-| Де | Що |
+| Where | What |
 | --- | --- |
-| `src/engine.ts` | Рушій: `convert`, `analyze`, `analyzeText`. Чисті функції без DOM, позиції в UTF-16 |
-| `src/model.json` | Частоти 45 000 слів на мову й імовірності буквених триграм. Згенерований файл, формат — у `tools/train.py` |
-| `src/editing.ts` | Правила редактора: недописане слово, вибір підказки біля курсора, перенесення «Залишити» при правках, межі кроків скасування |
-| `src/main.ts` | Редактор, картка підказки, історія, словник, налаштування |
-| `src/assistant.ts` | ШІ-помічник: вибір фрагмента, пауза, скасування застарілих відповідей |
-| `src/everywhere.ts` | Що запропонувати для тексту з іншої програми: виправлення, інші прочитання, переклад розкладки цілком |
-| `src/typing.ts` | Виправлення під час набору: фізичні клавіші на вході, рішення «виправити / повернути» на виході |
-| `src/card.ts`, `card.html` | Картка над іншими програмами; також тримає «друкаря» з `typing.ts` |
-| `src/i18n/` | Рядки інтерфейсу (`uk.ts`) і `t()` з множиною через `Intl.PluralRules` |
-| `desktop/` | Electron: вікно, трей, автозапуск, `window.movakey`, safeStorage, OAuth PKCE, адаптери моделей, перенесення даних зі старої назви Luma |
-| `desktop/system.cjs` | Системний шар через koffi: Ctrl+C/V від імені користувача, утримані клавіші, вікно й каретка, розкладка та її перемикання, друк Unicode (user32 на Windows, CoreGraphics і Carbon на Mac) |
-| `desktop/everywhere.cjs` | «Виділи й натисни»: забрати виділення або слово перед курсором, спитати, перевірити, що нічого не змінилося, вставити, повернути буфер |
-| `desktop/card.cjs` | Вікно картки без фокуса; Tab, Enter, Esc і стрілки позичаються як глобальні сполучення, лише поки картка на екрані |
-| `desktop/live.cjs` | Режим набору: uiohook-napi → `typing.ts` → стерти й надрукувати, власні натискання не рахуються |
-| `desktop/selftest.cjs` | Наскрізна перевірка на справжній ОС у CI (Блокнот на Windows) |
-| `tests/` | Node-тести й браузерні тести (`tests/ui/`) у Chromium через Playwright |
-| `tools/` | Навчання й оцінка моделі, збирання Electron і автономного HTML |
+| `src/engine.ts` | The layout engine: `convert`, `analyze`, `analyzeText`. Pure functions with no DOM, UTF-16 positions |
+| `src/model.json` | Frequencies of 45,000 words per language and letter-trigram probabilities. Generated; the format is in `tools/train.py` |
+| `src/spell.ts`, `src/known.ts`, `src/known/*.txt` | Double Ctrl: spelling by word skeleton, weighted Damerau–Levenshtein, frequency and sentence language; layout through `analyze`; finishing the last word. `known/*.txt` holds 662,039 real word forms (wordfreq, Zipf ≥ 1.7, front-coded in blocks of 64, built by `tools/known.py`) |
+| `src/editing.ts` | Editor rules: the unfinished word, picking the hint at the caret, carrying “Keep” across edits, undo step boundaries |
+| `src/main.ts` | The editor, hint card, history, dictionary, settings |
+| `src/assistant.ts` | The AI assistant: choosing the fragment, the pause, dropping stale answers |
+| `src/everywhere.ts` | What to offer for text from another app: the fix, other readings, the whole text in the other layout |
+| `src/typing.ts` | Fixing while typing: physical keys in, a “fix / put back” decision out |
+| `src/card.ts`, `card.html` | The card over other apps; also hosts the typist from `typing.ts` and the Double Ctrl fixer |
+| `src/i18n/` | Interface strings (uk, en, ru, kk) and `t()` with plurals through `Intl.PluralRules` |
+| `desktop/` | Electron: window, tray, autostart, `window.movakey`, safeStorage, OAuth PKCE, model adapters, migration from the old Luma name |
+| `desktop/system.cjs` | The system layer through koffi: Ctrl+A/C/V on the user’s behalf, held keys, window and caret, the layout and switching it, Unicode typing (user32 on Windows, CoreGraphics and Carbon on Mac) |
+| `desktop/everywhere.cjs` | Select and press: take the selection or the word before the caret, ask, check nothing changed, paste, restore the clipboard. `fix()`: Double Ctrl over the whole field, through the AI with consent or locally |
+| `desktop/tap.cjs`, `desktop/hook.cjs` | The Double Ctrl detector (two clean presses ≤300 ms with a gap ≤400 ms, no other keys or clicks) and one shared uiohook for typing mode and Double Ctrl |
+| `desktop/card.cjs` | The card window without focus; Tab, Enter, Esc and arrows are borrowed as global shortcuts only while the card is on screen |
+| `desktop/live.cjs` | Typing mode: uiohook-napi → `typing.ts` → erase and type; MovaKey’s own key presses don’t count |
+| `desktop/selftest.cjs` | End-to-end check on a real OS in CI (Notepad on Windows) |
+| `tests/` | Node tests and browser tests (`tests/ui/`) in Chromium through Playwright |
+| `tools/` | Training and evaluating the model, benchmarks, building Electron and the standalone HTML |
 
-## Рушій
+## The layout engine
 
-1. **Фізичні клавіші.** Слово перекладається між EN QWERTY та UK/RU ЙЦУКЕН за стандартними рядами PC. На Mac оберіть сумісну розкладку: окремі знаки можуть стояти інакше.
-2. **Оцінка.** Кожен кандидат порівнюється з оригіналом за частотою слова й імовірністю триграм. Повтори однієї літери (`ыыы`) пропускаються — це емоція, а не помилка.
-3. **Сусіди.** Коротке слово, яке є справжнім словом своєю мовою (`vs`, `z`), виправляється лише поруч із впевненою помилкою довжиною від трьох літер. Сусідні виправлення зливаються у фразу. Такі правки ніколи не бувають автоматичними.
-4. **Мова за замовчуванням.** Якщо варіантів кілька, налаштування «Я переважно пишу» додає невелику перевагу. Контекст фрази однаково сильніший.
-5. **Евристики.** Код, дати, посилання, адреси й невідомі скорочення пропускаються. Іноді разом із тим, що варто було б виправити — така ціна обережності.
+1. **Physical keys.** A word is mapped between EN QWERTY and UK/RU ЙЦУКЕН by the standard PC rows. On a Mac, pick a compatible layout: a few symbols may sit elsewhere.
+2. **Scoring.** Every candidate is compared with the original by word frequency and trigram probability. Repeated letters (`ыыы`) are skipped: that’s an emotion, not a mistake.
+3. **Neighbours.** A short word that’s a real word in its own language (`vs`, `z`) is fixed only next to a confident mistake of three letters or more. Neighbouring fixes merge into a phrase. Such edits are never automatic.
+4. **Default language.** When there are several readings, the “I mostly write in” setting adds a small preference. The sentence’s context is still stronger.
+5. **Heuristics.** Code, dates, links, addresses and unknown abbreviations are skipped, sometimes along with something worth fixing. That’s the price of caution.
 
-## Швидкість
+## Double Ctrl spelling
 
-- `analyzeText` розбирає текст по рядках і кешує кожен рядок. Слова не впливають одне на одне через `\n`, тому результат збігається з `analyze` (це перевіряє тест).
-- Підсвічування — прозоре «дзеркало» під textarea, перемальовуються лише змінені рядки.
-- Картка підказки рухається через `transform` у `requestAnimationFrame`, анімуються лише `transform` і `opacity`.
+1. **Skeleton.** Each word is reduced to a key: vowels become one symbol, voiced consonants become voiceless, soft signs and doubled letters disappear. «дагавар» and «договір» share a skeleton; so do «плащадка» and «площадка».
+2. **Candidates.** Words with the same skeleton (and close ones) are ranked by a weighted Damerau–Levenshtein distance (vowel swaps are cheap), frequency, and the language of the words around.
+3. **Caution.** The allowed edit cost grows with length (≤3 letters: nothing; 5 letters: 0.6; 8+: 2). Any word found in the known lists is left alone.
+4. **The last word.** If the text ends mid-word, the most likely completion in the sentence’s language is added.
 
-Одне натискання в Chromium (headless, Linux):
+Benchmark: `node tools/spelling.mjs`, one vowel or voiced/voiceless mistake in ~940 frequent words per language.
 
-| Текст | Медіана | p95 |
+| Language | Right word | Another word | Left alone | False fixes on correct words | Median |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| UK | 92.4% | 2.8% | 4.8% | 0 | 1.4 ms |
+| RU | 92.6% | 3.1% | 4.3% | 0 | 1.4 ms |
+| EN | 95.5% | 1.5% | 3.1% | 0 | 0.4 ms |
+
+The first call builds the index in ~350 ms, so the card warms it up in advance. On the clean phrases in `tests/phrases.test.mjs` there are 0 changes. The thresholds are tuned against both sets; run both after changing them.
+
+## Speed
+
+- `analyzeText` parses text by lines and caches each line. Words don’t affect each other across `\n`, so the result matches `analyze` (a test checks this).
+- Highlighting is a transparent “mirror” under the textarea; only changed lines are redrawn.
+- The hint card moves via `transform` in `requestAnimationFrame`; only `transform` and `opacity` are animated.
+
+One key press in Chromium (headless, Linux):
+
+| Text | Median | p95 |
 | --- | ---: | ---: |
-| Короткий | 1,4 мс | 1,7 мс |
-| 12 000 знаків в абзацах | 5,0 мс | 6,4 мс |
-| Один абзац на 12 000 знаків | 11,1 мс | 18,3 мс |
-| *Порожній textarea, абзаци (нижня межа)* | *3,0 мс* | |
+| Short | 1.4 ms | 1.7 ms |
+| 12,000 characters in paragraphs | 5.0 ms | 6.4 ms |
+| One 12,000-character paragraph | 11.1 ms | 18.3 ms |
+| *Empty textarea, paragraphs (floor)* | *3.0 ms* | |
 
-## Оцінка якості
+## Measuring quality
 
-Готова модель уже в репозиторії. Python 3 з `wordfreq==3.1.1` потрібен лише для перенавчання (`python3 tools/train.py`) і оцінки окремих слів (`node tools/evaluate.mjs`). Шлях до інтерпретатора можна задати змінною `PYTHON`.
+The trained model is already in the repo. Python 3 with `wordfreq==3.1.1` is only needed to retrain (`python3 tools/train.py`) and to evaluate single words (`node tools/evaluate.mjs`). Set the interpreter path with `PYTHON`.
 
-**Цілі фрази** — `node tools/phrases.mjs`, без Python. 1 000 фраз із 3–6 частих слів на мову, набраних не в тій розкладці, і 1 000 правильних змішаних фраз:
+**Whole phrases**: `node tools/phrases.mjs`, no Python. 1,000 phrases of 3–6 frequent words per language typed in the wrong layout, and 1,000 correct mixed phrases:
 
-| Мова | Фраза виправлена цілком, 0.2.0 → 0.2.1 | Слова | Хибні підказки на правильному тексті | Неправильні автозаміни |
+| Language | Phrase fixed entirely, 0.2.0 → 0.2.1 | Words | False hints on correct text | Wrong auto-fixes |
 | --- | ---: | ---: | ---: | ---: |
-| EN | 72 % → 92 % | 92,7 % → 98,1 % | 0 | 0 |
-| UK | 51,2 % → 83,9 % | 85,7 % → 96,1 % | 0 | 0 |
-| RU | 60 % → 85,6 % | 88,8 % → 96,4 % | 0 | 0 |
+| EN | 72% → 92% | 92.7% → 98.1% | 0 | 0 |
+| UK | 51.2% → 83.9% | 85.7% → 96.1% | 0 | 0 |
+| RU | 60% → 85.6% | 88.8% → 96.4% | 0 | 0 |
 
-**Окремі слова** — 4 482 правильні перші варіанти з 4 500, 0 неправильних автозамін, 45 підказок на 30 000 словах поза словником.
+**Single words**: 4,482 right first guesses out of 4,500, 0 wrong auto-fixes, 45 hints on 30,000 out-of-dictionary words.
 
-Чесне застереження: фрази складені зі словника моделі, тобто це перевірка на знайомій лексиці. `tests/phrases.test.mjs` містить ~90 незалежних живих фраз зі сленгом, іменами, брендами й командами — на них жодної хибної підказки. Якщо у вас є приклади справжнього змішаного листування, [вони нам дуже потрібні](https://github.com/Regors/movakey/issues/new/choose).
+An honest caveat: the phrases are built from the model’s vocabulary, so this is a test on familiar words. `tests/phrases.test.mjs` holds ~90 independent live phrases with slang, names, brands and commands, and there isn’t a single false hint on them. If you have examples of real mixed-language chat, [we need them badly](https://github.com/Regors/movakey/issues/new/choose).
 
-## Робота в інших програмах
+## Working in other apps
 
-Обидва режими спершу перевіряються на імітації (`tests/everywhere.test.mjs`, `tests/typing.test.mjs`, `tests/live.test.mjs`): вигадана програма з полем, виділенням, буфером обміну й розкладкою. Потім `.github/workflows/desktop.yml` збирає програму на справжніх Windows і macOS і запускає `desktop/selftest.cjs`:
+Every mode is first tested against a simulation (`tests/everywhere.test.mjs`, `tests/typing.test.mjs`, `tests/live.test.mjs`, `tests/tap.test.mjs`): a fake app with a field, a selection, a clipboard and a layout. Then `.github/workflows/desktop.yml` builds the app on real Windows and macOS and runs `desktop/selftest.cjs`:
 
-- **Windows**: Блокнот → виділення → картка → заміна; потім друк фізичними клавішами → виправлення під час набору;
-- **macOS**: запуск, нативний модуль, картка (дозволу «Універсального доступу» в CI немає).
+- **Windows**: Notepad → selection → card → replace; then physical keys → fix while typing; then two real Ctrl taps → the whole field fixed;
+- **macOS**: launch, the native module, the card (CI has no Accessibility permission).
 
-Локально самотест можна запустити так: `MOVAKEY_SELFTEST=result.json npx electron .` (на Linux — під `xvfb-run`, там перевіряється лише картка).
+Run the self-test locally with `MOVAKEY_SELFTEST=result.json npx electron .` (on Linux under `xvfb-run`, where only the card is checked).
 
-## Збирання
+## Building
 
 ```sh
 npm run package -- win32 x64
@@ -80,4 +99,4 @@ npm run package -- darwin arm64
 npm run package -- darwin x64
 ```
 
-Результат з'являється в `release/`. Нативні модулі (koffi, uiohook-napi) npm ставить лише для поточної ОС, тому кожну платформу збирайте на ній самій — так і робить CI. Установники: `npx electron-builder --prepackaged release/MovaKey-win32-x64 --win nsis` або `--prepackaged release/MovaKey-darwin-arm64/MovaKey.app --mac dmg` (налаштування в `electron-builder.yml`). Щоб не завантажувати Electron щоразу, вкажіть теку з архівами в `MOVAKEY_ELECTRON_ZIPS`. Автономний HTML: `npm run build && node tools/portable.mjs`.
+The output lands in `release/`. npm installs native modules (koffi, uiohook-napi) only for the current OS, so build each platform on that platform, as CI does. Installers: `npx electron-builder --prepackaged release/MovaKey-win32-x64 --win nsis` or `--prepackaged release/MovaKey-darwin-arm64/MovaKey.app --mac dmg` (settings in `electron-builder.yml`). To avoid downloading Electron every time, point `MOVAKEY_ELECTRON_ZIPS` at a folder of archives. Standalone HTML: `npm run build && node tools/portable.mjs`.

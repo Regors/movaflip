@@ -1,19 +1,19 @@
-# 🙌 Як допомогти
+# 🙌 How to help
 
-Найцінніше зараз — не код, а **ваші приклади**. MovaKey вчиться обережності на реальних помилках.
+Right now the most valuable thing isn’t code, it’s **your examples**. MovaKey learns caution from real mistakes.
 
-## 🐞 Знайшли проблему
+## 🐞 Found a problem
 
-[Відкрийте issue](https://github.com/Regors/movakey/issues/new/choose) і оберіть шаблон:
+[Open an issue](https://github.com/Regors/movakey/issues/new/choose) and pick a template:
 
-- **«MovaKey виправив дарма»** — найважливіший тип. Хибна підказка гірша за пропущену.
-- **«MovaKey не помітив»** — слово набране не в тій розкладці, а підсвітки немає.
-- **Баг** — щось зламалося, зависло чи виглядає дивно.
-- **Ідея** — чого бракує.
+- **“MovaKey fixed it for nothing”**: the most important kind. A false hint is worse than a missed one.
+- **“MovaKey missed it”**: a word was typed in the wrong layout or misspelled, and nothing happened.
+- **Bug**: something broke, froze or looks odd.
+- **Idea**: something you miss.
 
-Будь ласка, **не вставляйте особисте**: паролі, адреси, номери, робоче листування. Вистачить фрази, на якій повторюється проблема. Можна замінити імена на вигадані — MovaKey не образиться.
+Please **don’t paste anything personal**: passwords, addresses, numbers, work mail. A phrase that reproduces the problem is enough. Swap names for made-up ones, MovaKey won’t mind.
 
-## 🧑‍💻 Код
+## 🧑‍💻 Code
 
 ```sh
 npm ci
@@ -21,10 +21,10 @@ npm test
 npm run build && npm run test:ui
 ```
 
-- Тримайтеся головного правила: **помилкова автозаміна гірша за пропущену підказку**. Зміна рушія, яка додає хоч одну хибну підказку в `tests/phrases.test.mjs`, не пройде.
-- Для змін рушія наведіть результат `node tools/phrases.mjs` до і після.
-- Тексти інтерфейсу — лише через `src/i18n/uk.ts`, без рядків прямо в коді.
-- Інтерфейс спокійний: без градієнтів, ілюстрацій і маркетингових заголовків. Як ця сторінка, тільки без емодзі 😉
-- Ключі API ніколи не потрапляють у код, localStorage, журнали чи тести.
+- Keep the main rule: **a wrong automatic fix costs more than a missed hint**. An engine change that adds even one false hint in `tests/phrases.test.mjs` won’t go in.
+- For engine changes, show `node tools/phrases.mjs` (and `node tools/spelling.mjs` for Double Ctrl) before and after.
+- Interface text goes only through `src/i18n/*.ts`, never as strings in the code. Every catalog has the same keys; a test checks it.
+- The interface is calm: no gradients, illustrations or marketing headlines. Like this page, minus the emoji 😉
+- API keys never go into code, localStorage, logs or tests.
 
-Як усе влаштовано — в [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+How it all fits together: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).

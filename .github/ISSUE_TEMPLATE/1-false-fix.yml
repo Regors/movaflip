@@ -1,50 +1,52 @@
-name: "😬 MovaKey виправив дарма"
-description: Підказка чи автозаміна там, де все й так було правильно
-title: "Дарма: "
-labels: ["хибна підказка"]
+name: "😬 MovaKey fixed it for nothing"
+description: A hint or an automatic fix where everything was already right
+title: "False fix: "
+labels: ["false fix"]
 body:
   - type: markdown
     attributes:
       value: |
-        Дякуємо! Це найцінніший тип звіту: хибна підказка гірша за пропущену.
-        ⚠️ Не вставляйте паролі, адреси, номери чи робоче листування. Імена можна замінити на вигадані.
+        Thank you! This is the most valuable kind of report: a false hint is worse than a missed one.
+        ⚠️ Don’t paste passwords, addresses, numbers or work mail. Feel free to swap names for made-up ones.
   - type: input
     id: text
     attributes:
-      label: Фраза
-      description: Мінімальний текст, на якому це повторюється
-      placeholder: "наприклад: відкрий vs code і запусти тести"
+      label: Phrase
+      description: The shortest text that reproduces it
+      placeholder: "e.g. відкрий vs code і запусти тести"
     validations:
       required: true
   - type: input
     id: suggestion
     attributes:
-      label: Що запропонував MovaKey
+      label: What MovaKey suggested
       placeholder: "мі сщву"
     validations:
       required: true
   - type: dropdown
     id: kind
     attributes:
-      label: Як це сталося
+      label: How it happened
       options:
-        - Лише підсвітка й підказка
-        - Автоматична заміна
-        - «Виправити все»
-        - ШІ-помічник
+        - Just a highlight and a hint
+        - Automatic fix while typing
+        - Double Ctrl
+        - Select and press (Ctrl+Shift+Space)
+        - “Fix all”
+        - AI assistant
     validations:
       required: true
   - type: dropdown
     id: build
     attributes:
-      label: Версія
+      label: Version
       options:
-        - MovaKey.html у браузері
+        - MovaKey.html in a browser
         - Windows
         - macOS
-        - Зібрано з коду
+        - Built from source
   - type: textarea
     id: notes
     attributes:
-      label: Що ще варто знати
-      description: Налаштування «Я переважно пишу», обрана мова над текстом, словник
+      label: Anything else
+      description: The “I mostly write in” setting, the language chosen above the text, your dictionary, the app you typed in

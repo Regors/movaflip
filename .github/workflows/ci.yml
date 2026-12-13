@@ -1,4 +1,4 @@
-name: Тести
+name: Tests
 
 on:
   push:
@@ -20,10 +20,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Рушій і правила редактора
+      - name: Engine and editor rules
         run: npm test
-      - name: Збирання
+      - name: Build
         run: npm run build
       - run: npx playwright install --with-deps chromium
-      - name: Браузерні тести
+      - name: Browser tests
         run: npm run test:ui

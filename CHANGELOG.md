@@ -1,112 +1,112 @@
-# 🗒️ Що нового
+# 🗒️ Changelog
 
-Формат вільний, але чесний. Цифри — лише виміряні.
+Free-form, but honest. Only measured numbers.
 
-## 0.5.0 — 13 грудня 2026 · «Двічі Ctrl»
+## 0.5.0 · 13 December 2026 · “Double Ctrl”
 
-Друкуєте швидко й не дивитеся на слова? Двічі натисніть Ctrl, і MovaKey сам наведе лад. Розповідь — у [блозі](docs/blog/2026-12-13-dvichi-ctrl.md).
+Typing fast without looking at the words? Tap Ctrl twice, and MovaKey tidies up. The story is on the [blog](docs/blog/2026-12-13-double-ctrl.md).
 
-### ✨ Нове
-- ⌃⌃ **Подвійний Ctrl — виправити текст.** Нічого не виділяйте: у будь-якій програмі двічі швидко натисніть Ctrl, і MovaKey візьме **весь текст поля**:
-  - виправить орфографію: `Правед` → «Привет», `Дагавар` → «Договір», `Плащадка` → «Площадка», `Пропаную` → «Пропоную»;
-  - виправить розкладку: `Ghbdtn, rfr ltkf` → «Привет, как дела»;
-  - допише недописане останнє слово: `Вчера я был в шко` → «Вчера я был в школе».
-- 🤖 **Через ваш ШІ — точніше.** Якщо ШІ підключено, при першому подвійному Ctrl картка спитає «Надсилати текст поля вашому ШІ?». Після «так» текст (до 4 000 символів) перевіряє модель: орфографія, граматика, пунктуація, розкладка, без перефразування й без «русифікації» української. Немає мережі чи сервіс не відповів за 20 с — MovaKey виправить на комп’ютері. Перемикач «Перевіряти через ШІ» — у налаштуваннях.
-- 🧭 **Мова береться з контексту.** `Олег прислал дагавар` → «договор», `Пропаную вам дагавар` → «договір».
-- ↩️ **Ctrl+Z у самій програмі повертає все одним кроком.** Біля курсора на мить з’являється «Виправлено 2 слова · Ctrl+Z — повернути» або «Помилок не знайдено ✓».
-- ⚙️ **Перемикач у налаштуваннях і в меню трею.** Функція безкоштовна, увімкнена одразу на Windows. На Mac вмикається після дозволів «Універсальний доступ» і «Моніторинг введення».
+### ✨ New
+- ⌃⌃ **Double Ctrl fixes the text.** Select nothing: tap Ctrl twice quickly in any app, and MovaKey takes **the whole text in the field**:
+  - fixes spelling: `Правед` → «Привет», `Дагавар` → «Договір», `Плащадка` → «Площадка», `Пропаную` → «Пропоную»;
+  - fixes the layout: `Ghbdtn, rfr ltkf` → «Привет, как дела»;
+  - finishes the unfinished last word: `Вчера я был в шко` → «Вчера я был в школе».
+- 🤖 **More precise through your AI.** If an AI service is connected, the first Double Ctrl shows a card asking “Send the field’s text to your AI?”. After “yes”, the model checks the text (up to 4,000 characters): spelling, grammar, punctuation, layout, with no rephrasing and no “russifying” Ukrainian. No network, or no answer within 20 s? MovaKey fixes it on your computer. The “Check through AI” switch is in settings.
+- 🧭 **The language comes from context.** `Олег прислал дагавар` → «договор», `Пропаную вам дагавар` → «договір».
+- ↩️ **Ctrl+Z in the app itself undoes it all in one step.** A note flashes at the caret: “Fixed 2 words · Ctrl+Z to undo” or “No mistakes found ✓”.
+- ⚙️ **A switch in settings and in the tray menu.** The feature is free and on from the start on Windows. On a Mac it turns on after Accessibility and Input Monitoring are granted.
 
-### 🔒 Обережність
-- Без вашої згоди текст нікуди не надсилається: без ШІ все працює на комп’ютері, без інтернету. Згоду питаємо один раз, «Лише на комп’ютері» теж запам’ятовується.
-- Слово не «виправляється», якщо воно є серед 660 000 відомих форм (wordfreq, Zipf ≥ 1,7). Так само не чіпаються імена посеред речення, абревіатури, посилання, пошта, `snake_case`, `CamelCase` і слова з вашого словника.
-- Затиснутий Ctrl, Ctrl+C, Ctrl+клік і повільні натискання не вмикають функцію.
-- Поля паролів і клавіші, які ще не відпущено, — як і раніше, без змін.
+### 🔒 Caution
+- Without your consent the text goes nowhere: without AI everything runs on your computer, offline. Consent is asked once; “Only on this computer” is remembered too.
+- A word isn’t “fixed” if it’s among the 660,000 known forms (wordfreq, Zipf ≥ 1.7). Names mid-sentence, abbreviations, links, e-mail, `snake_case`, `CamelCase` and words from your dictionary are left alone too.
+- Held Ctrl, Ctrl+C, Ctrl+click and slow presses don’t trigger it.
+- Password fields and keys still held down: unchanged, as before.
 
-### 🧪 Перевірено
-- `node tools/spelling.mjs`: у кожній мові взяли ~940 частих слів і внесли в кожне одну помилку (голосну або дзвінку/глуху приголосну).
+### 🧪 Tested
+- `node tools/spelling.mjs`: in each language we took ~940 frequent words and put one mistake in each (a vowel, or a voiced/voiceless consonant).
 
-  | Мова | Виправлено правильно | Не те слово | Залишено як є | Хибні виправлення на правильних словах | Медіана |
+  | Language | Fixed right | Another word | Left alone | False fixes on correct words | Median |
   | --- | ---: | ---: | ---: | ---: | ---: |
-  | UK | 92,4% | 2,8% | 4,8% | 0 з 933 | 1,4 мс |
-  | RU | 92,6% | 3,1% | 4,3% | 0 з 937 | 1,4 мс |
-  | EN | 95,5% | 1,5% | 3,1% | 0 з 950 | 0,4 мс |
+  | UK | 92.4% | 2.8% | 4.8% | 0 of 933 | 1.4 ms |
+  | RU | 92.6% | 3.1% | 4.3% | 0 of 937 | 1.4 ms |
+  | EN | 95.5% | 1.5% | 3.1% | 0 of 950 | 0.4 ms |
 
-- На ~70 живих фразах зі сленгом, іменами й командами (`tests/phrases.test.mjs`) — 0 змін.
-- 99 тестів Node (нові: орфографія, детектор подвійного Ctrl, сценарій вставки, ШІ та запасний шлях) і 15 браузерних. Самотест у CI на Windows: справжні натискання Ctrl у Блокноті, `Дякую, пропаную дагавар` → «Дякую, пропоную договір».
-- Ще не перевіряли: Word, Excel, браузери й Telegram вручну, а також живий Mac.
+- On ~70 live phrases with slang, names and commands (`tests/phrases.test.mjs`): 0 changes.
+- 99 Node tests (new: spelling, the Double Ctrl detector, the paste flow, AI and its fallback) and 15 browser tests. CI self-test on Windows: real Ctrl presses in Notepad, `Дякую, пропаную дагавар` → «Дякую, пропоную договір».
+- Not tested yet: Word, Excel, browsers and Telegram by hand, and a live Mac.
 
-## 0.4.0 — 12 грудня 2026 · «Мовою, якою зручно»
+## 0.4.0 · 12 December 2026 · “In your language”
 
-Ми почитали, на що люди скаржаться в Punto, Caramba та інших перемикачах, і виправили це в себе. Розповідь — у [блозі](docs/blog/2026-12-12-movoyu-yakoyu-zruchno.md), дослідження — у [docs/research](docs/research/2026-12-vidhuky.md).
+We read what people complain about in Punto, Caramba and other switchers, and fixed it in ours. The story is on the [blog](docs/blog/2026-12-12-your-language.md), the research in [docs/research](docs/research/2026-12-reviews.md).
 
-### ✨ Нове
-- 🌍 **Перекладач на 24 мови.** У редакторі є кнопка «Перекласти» з вибором мови. В інших програмах у картці з’являється пункт «Перекласти → English», якщо ви його ввімкнете. Переклад природний, той самий тон, ті самі абзаци, до 4 000 символів за раз.
-- 🗣️ **Інтерфейс чотирма мовами**: українська, English, русский, қазақша. За замовчуванням — мова системи. Меню в треї й картка теж перекладені.
-- 👋 **Знайомство при першому запуску**: шість кадрів про головне. Його можна повторити в налаштуваннях.
-- 🔄 **Автооновлення.** MovaKey сам завантажує нову версію у фоні, перевіряє контрольну суму й тихо встановлюється під час перезапуску (Windows). На Mac пропонує завантажити новий DMG, доки застосунок не підписаний.
-- 🙅 **Винятки для набору.** У терміналах, менеджерах паролів і віддаленому робочому столі виправлення під час набору не спрацьовує ніколи. Свої програми можна додати в налаштуваннях.
-- 🔑 **Ліцензії** (поки вимкнені — відкрита бета): ключі з підписом Ed25519, прив’язка до комп’ютера, 14 днів пробного періоду, подарункові й власні ключі, сервер ліцензій на Cloudflare.
+### ✨ New
+- 🌍 **A translator for 24 languages.** The editor has a “Translate” button with a language picker. In other apps the card gets “Translate → English” once you turn it on. Natural translation, same tone, same paragraphs, up to 4,000 characters at a time.
+- 🗣️ **The interface in four languages**: Ukrainian, English, Russian, Kazakh. The system language by default. The tray menu and the card are translated too.
+- 👋 **A tour on first launch**: six frames about what matters. Replay it from settings.
+- 🔄 **Auto-updates.** MovaKey downloads the new version in the background, checks the checksum and installs quietly on restart (Windows). On a Mac it offers the new DMG until the app is signed.
+- 🙅 **Typing exceptions.** In terminals, password managers and remote desktops, fixing while typing never fires. Add your own apps in settings.
+- 🔑 **Licences** (off for now, open beta): Ed25519-signed keys, binding to the computer, a 14-day trial, gift and owner keys, a licence server on Cloudflare.
 
-### 🔒 Обережність
-- Перекладач в інших програмах вимкнений, поки ви його не ввімкнете. Текст іде в хмару лише після того, як ви оберете «Перекласти».
-- Файл застосунку захищено Electron fuses і перевіркою цілісності `app.asar`.
-- Оновлення не встановиться, якщо файл не збігся з контрольною сумою. Коли з’явиться ключ підпису, перевірятиметься й підпис автора.
+### 🔒 Caution
+- The translator in other apps is off until you turn it on. Text goes to the cloud only after you choose “Translate”.
+- The app file is protected by Electron fuses and an `app.asar` integrity check.
+- An update won’t install if the file doesn’t match its checksum. Once there’s a signing key, the author’s signature is checked too.
 
-### 🧪 Перевірено
-- 81 тест Node і 15 браузерних тестів. Нові тести покривають переклад, мови, ліцензії й сервер (на справжньому SQLite), оновлення та винятки.
-- У CI на справжньому Windows і macOS: застосунок із fuses запускається, самотест проходить, на Windows програма на передньому плані визначається як `notepad.exe`.
-- Ще не перевіряли: розгорнутий сервер ліцензій, оплату, тихе встановлення оновлення на живому Windows.
+### 🧪 Tested
+- 81 Node tests and 15 browser tests. New tests cover translation, languages, licences and the server (on real SQLite), updates and exceptions.
+- In CI on real Windows and macOS: the app with fuses starts, the self-test passes, and on Windows the foreground app is detected as `notepad.exe`.
+- Not tested yet: a deployed licence server, payments, a silent update install on live Windows.
 
-## 0.3.0 — 12 грудня 2026 · «Тепер усюди»
+## 0.3.0 · 12 December 2026 · “Now everywhere”
 
-MovaKey виходить з власного вікна. Розповідь — у [блозі](docs/blog/2026-12-12-teper-usyudy.md).
+MovaKey steps out of its own window. The story is on the [blog](docs/blog/2026-12-12-now-everywhere.md).
 
-### ✨ Нове
-- 🪄 **Виділи й натисни в будь-якій програмі.** Ctrl+Shift+Space (⌘+Shift+Space) біля виділення або після слова — і біля курсора з'являється картка з варіантами. Tab замінює текст на місці, Esc залишає. Буфер обміну повертається повністю, з усіма форматами.
-- ⌨️ **Виправлення під час набору**, як Punto, але обережніше: лише впевнені слова, лише після пробілу, розкладка перемикається сама. Backspace одразу після — повернути. Вимкнено, доки ви не ввімкнете.
-- 🧩 Коли MovaKey не впізнав нічого, картка пропонує перекласти виділене в іншу розкладку цілком.
-- 🫥 **Фонова робота**: значок у треї (Windows) чи рядку меню (Mac), запуск разом із системою. Закрите вікно не вимикає допомогу.
-- 📦 **Установники**: `.exe` для Windows в один клік без прав адміністратора і `.dmg` для Mac.
+### ✨ New
+- 🪄 **Select and press in any app.** Ctrl+Shift+Space (⌘+Shift+Space) next to a selection or after a word, and a card with options appears at the caret. Tab replaces the text in place, Esc keeps it. The clipboard comes back in full, every format included.
+- ⌨️ **Fixing while typing**, like Punto, but more careful: only confident words, only after the space, the layout switches itself. Backspace right after puts it back. Off until you turn it on.
+- 🧩 When MovaKey recognises nothing, the card offers to convert the whole selection to the other layout.
+- 🫥 **Runs in the background**: an icon in the tray (Windows) or the menu bar (Mac), starts with the system. Closing the window doesn’t stop the help.
+- 📦 **Installers**: a one-click `.exe` for Windows without admin rights, and a `.dmg` for Mac.
 
-### 🔒 Обережність
-- Нічого не вставляється, якщо поки картка була відкрита, текст змінився або ви перейшли в інше вікно.
-- Картка ніколи не забирає фокус у програми, в якій ви пишете.
-- Поля паролів на Mac не чіпаються взагалі; на Windows виправлення відбувається лише після пробілу, не на Enter.
+### 🔒 Caution
+- Nothing is pasted if the text changed or you switched windows while the card was open.
+- The card never takes focus from the app you’re writing in.
+- Password fields on a Mac are never touched; on Windows a fix happens only after the space, not on Enter.
 
-### 🧪 Перевірено
-- На справжньому Windows у CI: Блокнот, виділення → картка → заміна, і друк фізичними клавішами → виправлення.
-- На справжньому macOS у CI: запуск, системний модуль, картка.
-- 63 тести Node і 13 браузерних тестів.
+### 🧪 Tested
+- Real Windows in CI: Notepad, selection → card → replace, and typing with physical keys → fix.
+- Real macOS in CI: launch, the system module, the card.
+- 63 Node tests and 13 browser tests.
 
-## 0.2.1 — 12 грудня 2026 · «Привіт, а не Ghbdsn»
+## 0.2.1 · 12 December 2026 · “Hello, not Ghbdsn”
 
-Перший публічний реліз. Розповідь про нього — у [блозі](docs/blog/2026-12-12-pryvit-a-ne-ghbdsn.md).
+The first public release. The story is on the [blog](docs/blog/2026-12-12-hello-not-ghbdsn.md).
 
-### ✨ Нове
-- 🏷️ **Нова назва й знак.** Luma тепер MovaKey. Настільна версія один раз переносить налаштування й словник зі старої теки. Хмарний ключ не переноситься — сховище ОС прив'язане до старої назви, тож потрібно увійти ще раз.
-- 🇺🇦 **Інтерфейс повністю українською**, включно з помилками, вітанням і сторінками входу в браузері. ШІ-помічник пояснює свої правки теж українською.
-- 💬 **Плаваюча картка підказки** просто під словом: головний варіант із Tab, інші варіанти з позначкою мови, «Залишити» з Esc. Не забирає фокус.
-- ⚙️ **Нові налаштування** з чотирьох зрозумілих груп і перемикач «Я переважно пишу».
-- 🧹 **«Виправити все»** — лише однозначні підказки, одним кроком скасування.
-- 🌗 Темна тема за системою.
+### ✨ New
+- 🏷️ **A new name and mark.** Luma is now MovaKey. The desktop app moves settings and the dictionary from the old folder once. The cloud key doesn’t move, because the OS store is tied to the old name, so you’ll need to sign in again.
+- 🇺🇦 **The interface fully in Ukrainian**, including errors, the welcome and the browser sign-in pages. The AI assistant explains its edits in Ukrainian too.
+- 💬 **A floating hint card** right under the word: the main option with Tab, other options marked with their language, “Keep” with Esc. Never takes focus.
+- ⚙️ **New settings** in four clear groups, and an “I mostly write in” switch.
+- 🧹 **“Fix all”**: only unambiguous hints, in one undo step.
+- 🌗 Dark theme following the system.
 
-### 🧠 Розумніше
-- Слово, яке ви ще набираєте, не оцінюється. Підказка з'являється після пробілу.
-- Tab застосовує підказку біля курсора, а не першу в документі.
-- Скасування по словах. Скасоване автовиправлення означає «я так і хотів» — слово більше не підсвічується.
-- «Залишити» пам'ятає вибір, навіть якщо ви редагуєте текст навколо.
-- Короткі слова (`vs`, `z`) виправляються за сусідами: `vs dct ghbikb` → «мы все пришли». Ніколи автоматично.
-- Розтягнуті літери (`ыыы`, `ааа`) більше не «виправляються».
-- Цілі фрази виправляються помітно краще: EN 72 % → 92 %, RU 60 % → 85,6 %, UK 51,2 % → 83,9 %. Хибних підказок на правильному тексті, як і раніше, 0.
+### 🧠 Smarter
+- The word you’re still typing isn’t judged. The hint appears after the space.
+- Tab applies the hint at the caret, not the first one in the document.
+- Undo by words. An undone auto-fix means “I meant it”, and the word isn’t highlighted again.
+- “Keep” remembers your choice even when you edit the text around it.
+- Short words (`vs`, `z`) are fixed by their neighbours: `vs dct ghbikb` → «мы все пришли». Never automatically.
+- Stretched letters (`ыыы`, `ааа`) are no longer “fixed”.
+- Whole phrases are fixed noticeably better: EN 72% → 92%, RU 60% → 85.6%, UK 51.2% → 83.9%. False hints on correct text: still 0.
 
-### ⚡ Швидше
-- Аналіз і підсвічування по рядках із кешем: текст на 12 000 знаків — 5,0 мс на натискання замість 12,5 мс.
+### ⚡ Faster
+- Analysis and highlighting by line with a cache: a 12,000-character text takes 5.0 ms per key press instead of 12.5 ms.
 
-### 🔒 Надійніше
-- Лише один запущений екземпляр програми.
-- Фільтр автоматичних порад тепер відсікає також номери карток, телефонів і коди підтвердження.
-- 31 тест Node і 12 браузерних тестів, які друкують справжніми натисканнями.
+### 🔒 More reliable
+- Only one running instance of the app.
+- The automatic tips filter now also drops card numbers, phone numbers and verification codes.
+- 31 Node tests and 12 browser tests that type with real key presses.
 
 ## 0.2.0 · Luma
 
-Внутрішня версія: редактор, локальний рушій, словник, ШІ-помічник через OpenRouter або власний ключ.
+An internal version: the editor, the local engine, the dictionary, the AI assistant through OpenRouter or your own key.

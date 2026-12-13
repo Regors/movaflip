@@ -1,4 +1,4 @@
-name: Windows і macOS
+name: Windows and macOS
 
 # On real Windows and macOS: build the app, run its self-test (Windows types
 # into Notepad and fixes the text through the real card), make installers.
@@ -32,12 +32,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - name: Збирання
+      - name: Build
         run: npm run build && node tools/package.mjs ${{ matrix.platform }} ${{ matrix.arch }}
-      - name: Підпис ad-hoc (Apple Silicon не запускає непідписаний код)
+      - name: Ad-hoc signature (Apple Silicon will not run unsigned code)
         if: matrix.platform == 'darwin'
         run: codesign --force --deep --sign - release/MovaKey-darwin-arm64/MovaKey.app
-      - name: Самотест на Windows (Блокнот)
+      - name: Self-test on Windows (Notepad)
         if: matrix.platform == 'win32'
         timeout-minutes: 4
         shell: pwsh
@@ -47,17 +47,17 @@ jobs:
           $app = Start-Process -FilePath "release\MovaKey-win32-x64\MovaKey.exe" -PassThru
           if (-not $app.WaitForExit(120000)) { Stop-Process -Id $app.Id -Force }
           Get-Content selftest.json
-      - name: Самотест на macOS
+      - name: Self-test on macOS
         if: matrix.platform == 'darwin'
         timeout-minutes: 4
         run: |
           MOVAKEY_SELFTEST="$PWD/selftest.json" MOVAKEY_SELFTEST_SHOT="$PWD/card.png" \
             release/MovaKey-darwin-arm64/MovaKey.app/Contents/MacOS/MovaKey
           cat selftest.json
-      - name: Перевірка самотесту
+      - name: Check the self-test
         if: always()
         run: node tools/selftest-check.mjs selftest.json
-      - name: Установник
+      - name: Installer
         shell: bash
         run: |
           if [ "${{ matrix.platform }}" = win32 ]; then
@@ -92,12 +92,12 @@ jobs:
       - run: npm ci
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
-      - name: Демо-HTML
+      - name: Demo HTML
         run: npm run build && node tools/portable.mjs
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
-      - name: Публікація
+      - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
           MOVAKEY_SIGNING_KEY: ${{ secrets.MOVAKEY_SIGNING_KEY }}

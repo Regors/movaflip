@@ -1,61 +1,64 @@
-# 🔒 Приватність і ШІ-помічник
+# 🔒 Privacy and the AI assistant
 
-Коротко: **MovaKey нічого не надсилає, доки ви явно цього не попросите.** Далі — подробиці для тих, хто читає дрібний шрифт (дякуємо, ви наші люди).
+In short: **MovaKey sends nothing until you clearly ask it to.** The details below are for those who read the fine print (thank you, you’re our kind of people).
 
-## Локальний рушій
+## The local engine
 
-Виправлення розкладки, підсвічування, словник і скасування працюють повністю на вашому комп'ютері, без мережі. Налаштування й словник лежать у localStorage вікна. Текст редактора й до 80 кроків скасування живуть лише в пам'яті й зникають разом із вікном.
+Layout fixes, highlighting, spelling, the dictionary and undo all run entirely on your computer, without a network. Settings and the dictionary live in the window’s localStorage. The editor’s text and up to 80 undo steps live only in memory and disappear with the window.
 
-## Робота в інших програмах
+## Working in other apps
 
-**Виділи й натисни.** Лише коли ви натискаєте Ctrl+Shift+Space (⌘+Shift+Space): MovaKey зберігає вміст буфера обміну, копіює виділене (або слово перед курсором), показує картку, а після вашого вибору вставляє результат і повертає буфер у тому вигляді, в якому він був, з усіма форматами. Текст не залишає комп'ютер. Якщо поки картка відкрита ви щось змінили або перейшли в інше вікно — нічого не вставляється.
+**Select and press.** Only when you press Ctrl+Shift+Space (⌘+Shift+Space): MovaKey saves the clipboard, copies the selection (or the word before the caret), shows the card, and after your choice pastes the result and restores the clipboard exactly as it was, every format included. The text doesn’t leave your computer. If you changed something or switched windows while the card was open, nothing is pasted.
 
-**Під час набору** (вимкнено, доки ви не ввімкнете). Щоб виправляти слова в будь-якій програмі, MovaKey слухає клавіатуру системно — так само, як Punto Switcher. Що з цим відбувається:
+**Double Ctrl.** Only when you tap Ctrl twice: MovaKey selects the field’s text, copies it, fixes it and pastes it back in one undo step, restoring the clipboard. Without an AI service the fix happens on your computer. If you’ve connected an AI service, MovaKey asks once, in the card, whether it may send the field’s text there (up to 4,000 characters); you can say “locally only” and change your mind in settings. If the field or the window changed while it was working, nothing is pasted.
 
-- у пам'яті тримається лише слово, яке ви набираєте, і до шести попередніх слів — як контекст;
-- усе це забувається на кожному Enter, Tab, кліку мишею чи сполученні з Ctrl/Alt/⌘;
-- нічого не пишеться на диск, у журнали чи в мережу; натискання не надсилаються навіть ШІ-помічнику;
-- виправлення відбувається лише після пробілу. Паролі зазвичай підтверджують Enter, тож вони не зачіпаються. На Mac поля паролів вмикають захищене введення, і MovaKey їх узагалі не бачить;
-- вимкнути можна в налаштуваннях або в меню значка в треї.
+**While typing** (off until you turn it on). To fix words in any app, MovaKey listens to the keyboard system-wide, just like Punto Switcher. What happens with that:
 
-На macOS обидва режими потребують дозволу «Універсальний доступ» (а режим набору ще й «Моніторинг введення»). macOS сама спитає про це під час першого використання.
+- only the word you’re typing and up to six words before it are kept in memory, as context;
+- all of it is forgotten on every Enter, Tab, mouse click or Ctrl/Alt/⌘ shortcut;
+- nothing is written to disk, logs or the network; keystrokes aren’t sent even to the AI assistant;
+- a fix happens only after the space. Passwords are usually confirmed with Enter, so they aren’t touched. On a Mac, password fields turn on secure input and MovaKey can’t see them at all;
+- you can turn it off in settings or in the tray icon’s menu.
 
-## Підключення сервісу
+On macOS these modes need Accessibility permission (and typing mode also needs Input Monitoring). macOS asks for it the first time.
 
-У настільній версії можна підключити OpenAI (GPT-5.4 mini), Claude (Haiku 4.5) або Gemini (3.5 Flash). Версії HTML і `npm run dev` хмари не мають узагалі.
+## Connecting a service
 
-- **Через браузер.** Використовується [OpenRouter PKCE](https://openrouter.ai/docs/use-cases/oauth-pkce). MovaKey відкриває системний браузер, до трьох хвилин чекає код на одноразовій адресі 127.0.0.1, обмінює його на ключ і перевіряє доступ. Запити йдуть через OpenRouter і обраного ним постачальника моделі. Для маршрутизації вказано `data_collection=deny`, через це вибір моделей може бути вужчим.
-- **Свій API-ключ.** MovaKey відкриває сторінку ключів обраного постачальника, ви вставляєте ключ, програма перевіряє доступ до метаданих моделі. Вміст редактора в перевірці не бере участі.
-- **Входу через підписки ChatGPT, Claude чи Gemini немає.** Підписка на чат не оплачує API. Баланс і ліміти дивіться в кабінеті сервісу.
+In the desktop app you can connect OpenAI (GPT-5.4 mini), Claude (Haiku 4.5) or Gemini (3.5 Flash). The HTML version and `npm run dev` have no cloud at all.
 
-Конфігурація зберігається в одному файлі `assistant.bin` у каталозі даних програми, зашифрованому через safeStorage (Keychain на Mac, DPAPI на Windows). Кнопка відключення видаляє локальну копію. Щоб відкликати сам ключ, зробіть це в кабінеті сервісу.
+- **Through the browser.** Uses [OpenRouter PKCE](https://openrouter.ai/docs/use-cases/oauth-pkce). MovaKey opens the system browser, waits up to three minutes for a code on a one-time 127.0.0.1 address, exchanges it for a key and checks access. Requests go through OpenRouter and the model provider it picks. Routing sets `data_collection=deny`, so the choice of models may be narrower.
+- **Your own API key.** MovaKey opens the provider’s keys page, you paste the key, and the app checks access to the model’s metadata. The editor’s content takes no part in the check.
+- **There is no sign-in through ChatGPT, Claude or Gemini subscriptions.** A chat subscription doesn’t pay for the API. Check your balance and limits in the service’s dashboard.
 
-## Що саме надсилається
+The configuration is kept in one file, `assistant.bin`, in the app’s data folder, encrypted with safeStorage (Keychain on Mac, DPAPI on Windows). The disconnect button deletes the local copy. To revoke the key itself, do it in the service’s dashboard.
 
-- **«Перевірити», «Коротше», «М'якше»** — виділений фрагмент до 320 символів, або фраза біля курсора. Для перевірки розкладки ще варіанти виправлення й до 80 символів контексту з обох боків у межах рядка. Модель може й відмовитися обирати — це нормально.
-- **«Поради після паузи»** (вимкнено за замовчуванням) — після паузи 1,5 с до 160 символів тексту, для розкладки ще до 160 символів контексту й варіанти. Не частіше одного запиту на п'ять секунд.
-- **Текст з інших програм** у хмару автоматично не йде ніколи.
+## What exactly is sent
 
-Будь-яка хмарна правка застосовується **лише після вашого кліку**. Якщо ви редагуєте текст, поки модель думає, запізніла відповідь буде відкинута. Але вже надісланий текст сервіс міг обробити й виставити за нього рахунок.
+- **“Check”, “Shorter”, “Softer”**: the selected fragment up to 320 characters, or the phrase at the caret. For layout checks, also the candidate fixes and up to 80 characters of context on each side within the line. The model may decline to choose, and that’s fine.
+- **“Tips after a pause”** (off by default): after a 1.5 s pause, up to 160 characters of text; for layout, also up to 160 characters of context and the candidates. At most one request every five seconds.
+- **Double Ctrl**, only after your one-time “yes”: the field’s text, up to 4,000 characters.
+- **Text from other apps** never goes to the cloud on its own.
 
-## Фільтр чутливих даних
+In the editor, any cloud edit is applied **only after your click**. If you edit the text while the model is thinking, the late answer is discarded. But text already sent may have been processed and billed by the service.
 
-Для автоматичних «Порад після паузи» MovaKey не надсилає фрагмент, якщо в ньому є `@`, посилання чи домен, довгі числа (схоже на картку чи телефон), довгі рядки, схожі на ключі, код або слова на кшталт «пароль», «токен», «код підтвердження». Це евристика, а не гарантія знеособлення. Коли ви самі натискаєте «Перевірити», фрагмент надсилається як є — ви ж його бачите. Для конфіденційного тексту просто не вмикайте хмарний помічник.
+## Sensitive data filter
 
-## Переклад
+For automatic “Tips after a pause”, MovaKey won’t send a fragment that contains `@`, a link or a domain, long numbers (like a card or a phone), long key-like strings, code, or words like “password”, “token”, “verification code”. It’s a heuristic, not a guarantee of anonymity. When you press “Check” yourself, the fragment is sent as is, because you can see it. For confidential text, just don’t turn on the cloud assistant.
 
-- У редакторі переклад іде за вашою кнопкою, через сервіс, який ви підключили. Ліміт — 4 000 символів за раз.
-- В інших програмах пункт «Перекласти» в картці з'являється лише після окремого перемикача в налаштуваннях. Текст іде в хмару тільки тоді, коли ви обрали цей пункт.
-- Для власників ліцензії без свого ключа переклад іде через сервер MovaKey (Cloudflare) до моделі Anthropic. Сервер рахує лише кількість символів за день для ліміту. Текст і переклад він не зберігає.
+## Translation
 
-## Оновлення й ліцензія
+- In the editor, translation runs on your click, through the service you connected. The limit is 4,000 characters at a time.
+- In other apps, “Translate” appears in the card only after a separate switch in settings. Text goes to the cloud only when you choose it.
+- For licence owners without their own key, translation goes through the MovaKey server (Cloudflare) to an Anthropic model. The server counts only characters per day for the limit. It doesn’t store the text or the translation.
 
-- Перевірка оновлень — запит до api.github.com раз на 6 годин. Нічого про вас не надсилається, крім звичайних даних HTTP-запиту.
-- Ліцензія (коли її ввімкнуть) прив'язується до хешу ідентифікатора комп'ютера, змішаного з назвою MovaKey. Сам ідентифікатор не надсилається. Сервер зберігає ключ, хеш комп'ютера й дату останньої перевірки.
+## Updates and licence
 
-## Чого MovaKey не робить
+- Update checks are a request to api.github.com once every 6 hours. Nothing about you is sent beyond an ordinary HTTP request.
+- The licence (once it’s turned on) is tied to a hash of the computer’s ID mixed with the MovaKey name. The ID itself is never sent. The server keeps the key, the computer hash and the date of the last check.
 
-- не записує натискання клавіш у системі;
-- не перемикає мову ОС;
-- не читає буфер обміну без вашої команди;
-- не має аналітики, телеметрії чи «покращення досвіду». Ми навіть не знаємо, що ви нас завантажили 🙈
+## What MovaKey doesn’t do
+
+- doesn’t record keystrokes on your system;
+- doesn’t switch the OS language behind your back (only in typing mode, after a fix, to the language you were writing in);
+- doesn’t read the clipboard without your command;
+- has no analytics, telemetry or “experience improvement”. We don’t even know you downloaded us 🙈

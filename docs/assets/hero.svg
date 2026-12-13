@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 320" width="880" height="320" role="img" aria-label="MovaKey: tap Ctrl twice and the text is fixed. Пропаную вам дагавар becomes Пропоную вам договір; Ghbdtn, rfr ltkf? becomes Привет, как дела?; Вчера я был в шко becomes Вчера я был в школе.">
+  <style>
+    .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, 'Helvetica Neue', Arial, sans-serif; }
+    .serif { font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; }
+    .scene { opacity: 0; animation-duration: 13.5s; animation-iteration-count: infinite; animation-timing-function: steps(1, end); }
+    .b1 { animation-name: b1; } .a1 { animation-name: a1; }
+    .b2 { animation-name: b2; } .a2 { animation-name: a2; }
+    .b3 { animation-name: b3; } .a3 { animation-name: a3; }
+    .m1 { animation-name: m1; } .m2 { animation-name: m2; } .m3 { animation-name: m3; }
+    @keyframes b1 { 0% { opacity: 1 } 18% { opacity: 0 } 100% { opacity: 0 } }
+    @keyframes a1 { 0% { opacity: 0 } 18% { opacity: 1 } 33.3% { opacity: 0 } 100% { opacity: 0 } }
+    @keyframes b2 { 0% { opacity: 0 } 33.3% { opacity: 1 } 51.3% { opacity: 0 } 100% { opacity: 0 } }
+    @keyframes a2 { 0% { opacity: 0 } 51.3% { opacity: 1 } 66.6% { opacity: 0 } 100% { opacity: 0 } }
+    @keyframes b3 { 0% { opacity: 0 } 66.6% { opacity: 1 } 84.6% { opacity: 0 } 100% { opacity: 0 } }
+    @keyframes a3 { 0% { opacity: 0 } 84.6% { opacity: 1 } 99.9% { opacity: 0 } 100% { opacity: 0 } }
+    @keyframes m1 { 0% { opacity: 1 } 33.3% { opacity: 0 } 100% { opacity: 0 } }
+    @keyframes m2 { 0% { opacity: 0 } 33.3% { opacity: 1 } 66.6% { opacity: 0 } 100% { opacity: 0 } }
+    @keyframes m3 { 0% { opacity: 0 } 66.6% { opacity: 1 } 100% { opacity: 1 } }
+    .key { animation: tap 13.5s infinite; animation-timing-function: steps(1, end); fill: #1B1D2A; }
+    @keyframes tap {
+      0% { fill: #1B1D2A } 13% { fill: #6AB7F3 } 14% { fill: #1B1D2A } 15.5% { fill: #6AB7F3 } 16.5% { fill: #1B1D2A }
+      46.3% { fill: #6AB7F3 } 47.3% { fill: #1B1D2A } 48.8% { fill: #6AB7F3 } 49.8% { fill: #1B1D2A }
+      79.6% { fill: #6AB7F3 } 80.6% { fill: #1B1D2A } 82.1% { fill: #6AB7F3 } 83.1% { fill: #1B1D2A } 100% { fill: #1B1D2A }
+    }
+    .caret { animation: blink 1.1s infinite; animation-timing-function: steps(1, end); }
+    @keyframes blink { 0% { opacity: 1 } 50% { opacity: 0 } 100% { opacity: 1 } }
+    @media (prefers-reduced-motion: reduce) {
+      .scene, .key, .caret { animation: none; }
+      .a1, .m1 { opacity: 1; }
+    }
+  </style>
+  <rect width="880" height="320" rx="22" fill="#0D0E16"/>
+
+  <!-- mark + wordmark -->
+  <g transform="translate(40 32) scale(0.5)">
+    <rect width="100" height="100" rx="23" fill="#1B1D2A"/>
+    <path fill="#F4F1EC" d="M85.74 24V25.66Q83.08 25.75 81.75 26.29Q80.42 26.83 79.96 28.29Q79.5 29.74 79.5 32.82V74.1Q79.5 77.09 79.96 78.59Q80.42 80.09 81.75 80.59Q83.08 81.09 85.74 81.25V82.92Q83.41 82.75 79.87 82.71Q76.34 82.67 72.68 82.67Q68.68 82.67 65.19 82.71Q61.69 82.75 59.53 82.92V81.25Q62.36 81.09 63.81 80.59Q65.27 80.09 65.77 78.59Q66.27 77.09 66.27 74.1V29.08H66.85L46.21 83H44.88L22.41 29.41V69.27Q22.41 73.85 22.91 76.3Q23.41 78.76 25.12 79.8Q26.82 80.84 30.49 81.25V82.92Q28.9 82.75 26.33 82.71Q23.75 82.67 21.5 82.67Q19.58 82.67 17.59 82.71Q15.59 82.75 14.26 82.92V81.25Q16.92 80.84 18.25 79.84Q19.58 78.84 20.04 76.55Q20.5 74.26 20.5 70.27V32.82Q20.5 29.74 20.04 28.29Q19.58 26.83 18.21 26.29Q16.84 25.75 14.26 25.66V24Q15.59 24.08 17.59 24.17Q19.58 24.25 21.5 24.25Q25.08 24.25 28.53 24.17Q31.98 24.08 34.65 24L52.12 66.19L50.04 68.1L66.77 24.25Q68.18 24.25 69.68 24.25Q71.18 24.25 72.68 24.25Q76.34 24.25 79.87 24.17Q83.41 24.08 85.74 24Z"/>
+    <circle cx="26.4" cy="13.5" r="5" fill="#6AB7F3"/>
+    <circle cx="71.4" cy="13.5" r="5" fill="#F7D858"/>
+  </g>
+  <text x="104" y="66" class="serif" font-size="30" font-weight="700" fill="#F4F1EC">MovaKey</text>
+  <text x="840" y="62" class="sans" font-size="14" fill="#8D90A3" text-anchor="end">Ukrainian · English · Russian — any app</text>
+
+  <!-- the text field -->
+  <rect x="40" y="104" width="800" height="92" rx="14" fill="#151723" stroke="#2A2D3D"/>
+  <g class="sans" font-size="30">
+    <text x="68" y="161" class="scene b1" fill="#F4F1EC"><tspan fill="#F7D858">Пропаную</tspan> вам <tspan fill="#F7D858">дагавар</tspan><tspan class="caret" fill="#6AB7F3">|</tspan></text>
+    <text x="68" y="161" class="scene a1" fill="#F4F1EC"><tspan fill="#6AB7F3">Пропоную</tspan> вам <tspan fill="#6AB7F3">договір</tspan><tspan class="caret" fill="#6AB7F3">|</tspan></text>
+    <text x="68" y="161" class="scene b2" fill="#F4F1EC"><tspan fill="#F7D858">Ghbdtn, rfr ltkf?</tspan><tspan class="caret" fill="#6AB7F3">|</tspan></text>
+    <text x="68" y="161" class="scene a2" fill="#F4F1EC"><tspan fill="#6AB7F3">Привет, как дела?</tspan><tspan class="caret" fill="#6AB7F3">|</tspan></text>
+    <text x="68" y="161" class="scene b3" fill="#F4F1EC">Вчера я был в <tspan fill="#F7D858">шко</tspan><tspan class="caret" fill="#6AB7F3">|</tspan></text>
+    <text x="68" y="161" class="scene a3" fill="#F4F1EC">Вчера я был в <tspan fill="#6AB7F3">школе</tspan><tspan class="caret" fill="#6AB7F3">|</tspan></text>
+  </g>
+
+  <!-- the gesture -->
+  <g class="sans">
+    <rect x="40" y="226" width="78" height="44" rx="10" class="key" stroke="#3A3E52"/>
+    <text x="79" y="254" font-size="16" font-weight="600" fill="#F4F1EC" text-anchor="middle">Ctrl</text>
+    <rect x="128" y="226" width="78" height="44" rx="10" class="key" stroke="#3A3E52"/>
+    <text x="167" y="254" font-size="16" font-weight="600" fill="#F4F1EC" text-anchor="middle">Ctrl</text>
+    <text x="224" y="254" font-size="16" fill="#8D90A3">tap twice — fixed in place</text>
+    <text x="840" y="254" font-size="15" fill="#F4F1EC" text-anchor="end" class="scene m1">spelling</text>
+    <text x="840" y="254" font-size="15" fill="#F4F1EC" text-anchor="end" class="scene m2">wrong keyboard layout</text>
+    <text x="840" y="254" font-size="15" fill="#F4F1EC" text-anchor="end" class="scene m3">unfinished word</text>
+  </g>
+  <text x="40" y="298" class="sans" font-size="12.5" fill="#5F6276">Yellow: what you typed by mistake.  Blue: what MovaKey put back.  Ctrl+Z undoes it.</text>
+</svg>

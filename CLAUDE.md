@@ -1,27 +1,27 @@
-# MovaKey 0.5.0 · передача проекта
+# MovaKey 0.5.0 · project handoff
 
-До 0.2.1 продукт назывался Luma. Настольная версия один раз переносит настройки и словарь из старой папки данных Luma. Сохранённый облачный ключ не переносится, потому что хранилище ОС привязано к прежнему имени. Нужно войти заново.
+Until 0.2.1 the product was called Luma. The desktop app moves settings and the dictionary from the old Luma data folder once. A saved cloud key is not moved, because the OS store is tied to the old name; the person has to sign in again.
 
-Отвечай владельцу на русском. Интерфейс по умолчанию на украинском; есть каталоги en, ru, kk в src/i18n/ (язык системы, выбор в настройках), тест проверяет одинаковые ключи и подстановки во всех каталогах. Меню трея — desktop/strings.cjs. Работай в каталоге с этим файлом и package.json. Это самостоятельное настольное приложение. Весь код MovaKey находится здесь. Репозиторий публичный: github.com/Regors/movakey. Пользовательская документация на украинском (README.md, docs/), блог в docs/blog/, история версий в CHANGELOG.md. Релиз публикует владелец на GitHub (Releases → Draft a new release, тег v<версия>, текст из docs/releases/v<версия>.md); workflow «Windows і macOS» сам соберёт на настоящих ОС, прогонит самотест и прикрепит установщики .exe и .dmg, демо-HTML и SHA256SUMS. Из облачной сессии публиковать релизы и пушить теги нельзя. Новые записи блога пиши живо, с эмодзи и лёгким юмором, но без преувеличений: цифры только измеренные.
+Reply to the owner in Russian. The interface defaults to Ukrainian; there are en, ru and kk catalogs in src/i18n/ (system language, chosen in settings), and a test checks that every catalog has the same keys and placeholders. The tray menu is desktop/strings.cjs. Work in the folder with this file and package.json. This is a standalone desktop app; all MovaKey code is here. The repository is public: github.com/Regors/movakey. **Everything in the repository is in English**: README.md, docs/, the blog in docs/blog/, release notes in docs/releases/, the history in CHANGELOG.md, issue templates and CI step names. The brand voice is confident and warm (MovaKey is unique: one engine for layout, spelling and unfinished words across UK/RU/EN), but every claim is honest and every number measured. The owner publishes releases on GitHub (Releases → Draft a new release, tag v<version>, text from docs/releases/v<version>.md, whose `title:` line is appended to “MovaKey <version>”); the “Windows and macOS” workflow builds on real OSes, runs the self-test and attaches the .exe and .dmg installers, the demo HTML and SHA256SUMS. Never publish releases or push tags from a cloud session. Write new blog posts in English, lively, with emoji and light humour, but no exaggeration: only measured numbers.
 
-## Зачем мы делаем MovaKey
+## Why we make MovaKey
 
-Владелец хочет превзойти Punto Switcher и Caramba Switcher по качеству работы с намерением пользователя. Его формулировка — «помощник, который понимает намерение пользователя, умеет сомневаться и не мешает печатать».
+The owner wants to beat Punto Switcher and Caramba Switcher at understanding what the person meant. In the owner’s words: “an assistant that understands the user’s intent, knows when to doubt, and doesn’t get in the way of typing”.
 
-Пользователь пишет на русском, украинском и английском, часто в одном сообщении. Ошибочная автоматическая замена обходится дороже пропущенной подсказки. При неоднозначности лучше дать выбор или воздержаться. Например, `irjks` может означать «школы» или «школі». Для «вчера я был около irjks» приоритет у русского варианта, для «учні цієї irjks» — у украинского. В обоих случаях нужна возможность оставить исходный текст.
+People write in Russian, Ukrainian and English, often in one message. A wrong automatic fix costs more than a missed hint. When in doubt, offer a choice or hold back. For example, `irjks` may mean «школы» or «школі». In «вчера я был около irjks» Russian wins, in «учні цієї irjks» Ukrainian. Either way, keeping the original must be possible.
 
-Ориентир для интерфейса — спокойствие Apple и тёплая сдержанность Anthropic. Знак MovaKey — графитовый квадрат с засечным «M» и двумя точками, голубой `#6AB7F3` и жёлтой `#F7D858`. Цвета интерфейса взяты из знака: кремовый фон `#F8F5F0`, графит `#0D0E16` для текста и главных кнопок. Голубой отмечает действие и состояние: переключатели, курсор, фокус. Жёлтый — маркер ошибки раскладки в тексте. Засечный Playfair Display используется только в надписи MovaKey, остальной текст набран системным шрифтом на Mac и Inter на Windows. Светлая и тёмная тема следуют системе, всё управляется с клавиатуры. Подсказка — небольшая плавающая карточка под словом внутри редактора, она появляется только когда есть что сказать и не забирает фокус. Не добавляй декоративные градиенты, иллюстрации и маркетинговые заголовки. Актуальные снимки лежат в docs/screenshots/. Поздний ответ ИИ не должен менять уже отредактированный текст.
+The interface follows Apple’s calm and Anthropic’s warm restraint. The MovaKey mark is a graphite square with a serif “M” and two dots, blue `#6AB7F3` and yellow `#F7D858`. Interface colours come from the mark: cream background `#F8F5F0`, graphite `#0D0E16` for text and main buttons. Blue marks action and state: switches, caret, focus. Yellow marks a layout mistake in the text. Serif Playfair Display is used only in the MovaKey wordmark; other text is the system font on Mac and Inter on Windows. Light and dark themes follow the system; everything works from the keyboard. A hint is a small floating card under the word inside the editor; it appears only when there’s something to say and never takes focus. Don’t add decorative gradients, illustrations or marketing headlines to the app UI (the README hero, docs/assets/hero.svg, is the brand’s one animated piece). Current screenshots are in docs/screenshots/. A late AI answer must never change text the person has already edited.
 
-Правила «не мешать печатать» в 0.2.1
-- Слово под курсором не оценивается, пока его набирают. Подсказка появляется после пробела или перемещения курсора. Начало фразы перед ним подсвечивается как обычно.
-- Tab применяет подсказку у курсора, а не первую в документе. Escape и «Оставить» запоминают выбор, и он сохраняется при правках вокруг слова.
-- Отмена работает по словам, а не по буквам. Отмена автоисправления означает «я так и хотел», поэтому слово больше не подсвечивается.
-- Короткое слово, которое само по себе неоднозначно, исправляется только при поддержке соседей с явной ошибкой: в `vs dct ghbikb` слово `vs` становится «мы». Такие правки никогда не применяются автоматически.
-- «Исправить все» применяет только однозначные подсказки одним шагом отмены.
+“Don’t get in the way of typing” rules from 0.2.1
+- The word under the caret isn’t judged while it’s being typed. The hint appears after the space or a caret move. The start of the phrase before it is highlighted as usual.
+- Tab applies the hint at the caret, not the first one in the document. Escape and “Keep” remember the choice, and it survives edits around the word.
+- Undo works by words, not letters. Undoing an auto-fix means “I meant it”, so the word isn’t highlighted again.
+- A short word that is ambiguous on its own is fixed only next to a neighbour with an obvious mistake: in `vs dct ghbikb`, `vs` becomes «мы». Such edits are never applied automatically.
+- “Fix all” applies only unambiguous hints, in one undo step.
 
-## Запуск с нуля
+## Starting from scratch
 
-Нужны Node.js 24 и npm. В корне распакованного проекта выполни по очереди
+You need Node.js 24 and npm. In the project root run, in order:
 
 ```sh
 npm ci
@@ -29,93 +29,94 @@ npm test
 npm run build
 ```
 
-Для настольной версии выполни `npm start` на компьютере с графической средой. Для работы только над интерфейсом — `npm run dev`. Без Electron нет системной горячей клавиши, входа и облачных команд. Модель уже включена в архив. Python с `wordfreq==3.1.1` нужен только для переобучения и оценки. Сборка под конкретную ОС, режимы передачи текста и лицензии описаны в README.md и NOTICES.md.
+For the desktop app run `npm start` on a machine with a graphical session. For interface-only work, `npm run dev`. Without Electron there’s no system shortcut, no sign-in and no cloud commands. The model is already in the repo. Python with `wordfreq==3.1.1` is needed only for retraining and evaluation. Per-OS builds, text-transfer modes and licences are described in README.md and NOTICES.md.
 
-## Карта исходников
+## Source map
 
-| Файл | Роль |
+| File | Role |
 | --- | --- |
-| index.html, src/style.css, src/assistant.css, assets/ | Разметка, внешний вид и значки. assets/logo.svg — знак MovaKey, из него собраны icon.ico и icon.icns. Интерфейс на обычном TypeScript без React |
-| src/engine.ts | Чистые функции convert, analyze и analyzeText (по строкам с кешем, результат совпадает с analyze). На выходе позиции UTF-16, исходник, кандидаты и флаг safe |
-| src/model.json | Частоты 45 000 слов на язык и вероятности буквенных триграмм. Большой сгенерированный файл, для понимания формата смотри tools/train.py |
-| src/i18n/ | Каталог строк uk.ts и функция t() с плюралами. В разметке ключи в data-t, data-t-placeholder, data-t-title, data-t-label |
-| src/everywhere.ts | Варианты для текста из другой программы: исправление, другие прочтения, перевод раскладки целиком |
-| src/spell.ts, src/known.ts, src/known/*.txt | Двойной Ctrl: орфография по «скелету» слова (гласные → V, звонкие → глухие, без ь и удвоений) + взвешенный Дамерау–Левенштейн + частота + язык контекста; раскладка через analyze; дописывание последнего слова. known/*.txt — 662 тыс. форм wordfreq (Zipf ≥ 1,7, front-coding блоками по 64, tools/known.py), чтобы не «исправлять» настоящие слова. Оценка — tools/spelling.mjs |
-| src/typing.ts | Исправление при наборе (как Punto): физические клавиши → решение «исправить / вернуть». Только safe-слова, только после пробела, Backspace сразу после — вернуть |
-| src/card.ts, card.html | Карточка над другими программами, также держит Typist; пункт «Перекласти» при включённой настройке |
-| src/translate.ts | 24 языка перевода (эндонимы), выбор языка по умолчанию |
-| src/tour.ts, src/tour/*.webp | Знакомство при первом запуске: шесть фото из маркетинговых карточек владельца (docs/marketing/ru) |
-| desktop/license.cjs, desktop/license-config.json | Лицензии: токены MK1 с подписью Ed25519, проверка офлайн, привязка к компьютеру, триал 14 дней, free/pro. Пустой publicKey — открытая бета, всё разблокировано |
-| server/ | Cloudflare Worker + D1: активация с лимитом устройств, обновление токена, отзыв, подарочные ключи, вебхук Paddle, облачный перевод для владельцев лицензии. Инструкция — server/README.md |
-| tools/admin.mjs, tools/sign-sums.mjs | Инструменты владельца: keygen, issue (owner/gift офлайн), gift/list/revoke/reset через сервер, промокоды Paddle; подпись SHA256SUMS в CI |
-| desktop/updater.cjs | Автообновление из GitHub Releases: SHA256SUMS (+ подпись владельца, если есть ключ), Windows — тихая установка /S --force-run при перезапуске или выходе; Mac — предлагает DMG |
-| src/main.ts | Ввод, разметка подсказок, история, исключения, локальная автозамена, Tab, Escape и «Исправить все» |
-| src/editing.ts | Чистые правила редактора без DOM: недописанное слово, выбор подсказки у курсора, перенос пропусков при правках, границы шагов отмены |
-| src/assistant.ts | Выбор сервиса, фрагмента и действия, пауза во вводе, отмена устаревших ответов и подтверждение |
-| desktop/main.cjs, desktop/preload.cjs, desktop/migrate.cjs | Electron, окно, горячая клавиша, ограниченный интерфейс window.movakey между процессами, однократный перенос данных из Luma |
-| desktop/system.cjs | koffi: Ctrl+C/V от имени пользователя, удержанные клавиши, окно и каретка, раскладка и её переключение, печать Unicode. user32 на Windows, CoreGraphics/Carbon на Mac. Буфер обмена в Electron 45 асинхронный (ClipboardItem) |
-| desktop/everywhere.cjs | «Выдели и нажми» (run): забрать выделение или слово перед курсором, спросить, перепроверить, вставить, вернуть буфер. fix(): двойной Ctrl — весь текст поля (selectAll, выделять не нужно); proofread через ИИ человека при согласии (main.cjs: aiFix ask/on/off, карточка consent один раз, задача proofread в providers.cjs, до 4 000 символов, 20 с), иначе/при ошибке — card.fix локально; вставка одним шагом отмены |
-| desktop/card.cjs | Окно карточки без фокуса, Tab/Enter/Esc/стрелки как временные глобальные сочетания |
-| desktop/tap.cjs, desktop/hook.cjs | Детектор двойного Ctrl (два чистых нажатия ≤300 мс с паузой ≤400 мс, без других клавиш и кликов) и общий uiohook со счётчиком для набора и двойного Ctrl |
-| desktop/live.cjs | Режим набора: uiohook-napi → typing.ts → стереть и напечатать. Не действует в терминалах, менеджерах паролей, RDP, в программах из настроек и в защищённом вводе macOS |
-| desktop/selftest.cjs, tools/selftest-check.mjs | Сквозная проверка на настоящих ОС в CI (MOVAKEY_SELFTEST) |
-| desktop/assistant.cjs | IPC, хранение одной конфигурации через safeStorage, отмена запросов, таймауты |
-| desktop/oauth.cjs | Вход OpenRouter через системный браузер, PKCE S256 и одноразовый локальный адрес |
-| desktop/providers.cjs | Модели и URL, валидация, запросы, подсказки для моделей и разбор ответов |
-| tests/*.test.mjs | Node-тесты: движок, живые фразы RU/UK/EN, правила редактора, вход OpenRouter и адаптеры с имитацией ответов |
-| tests/ui/*.ui.mjs | Браузерные тесты собранного dist/ в Chromium через Playwright с имитацией Electron и ответов модели |
-| tools/ | train.py создаёт модель, evaluate.mjs оценивает отдельные слова, phrases.mjs оценивает целые фразы без Python, package.mjs собирает Electron, portable.mjs создаёт автономный HTML |
+| index.html, src/style.css, src/assistant.css, assets/ | Markup, look and icons. assets/logo.svg is the MovaKey mark; icon.ico and icon.icns are built from it. Plain TypeScript UI, no React |
+| docs/assets/hero.svg | Animated README hero (CSS keyframes, honours prefers-reduced-motion). Its three examples are real outputs of spell.ts |
+| src/engine.ts | Pure functions convert, analyze and analyzeText (by line with a cache, same result as analyze). Output: UTF-16 positions, source, candidates and a safe flag |
+| src/model.json | Frequencies of 45,000 words per language and letter-trigram probabilities. Large generated file; for the format see tools/train.py |
+| src/i18n/ | String catalogs and t() with plurals. In markup, keys go in data-t, data-t-placeholder, data-t-title, data-t-label |
+| src/everywhere.ts | Options for text from another app: the fix, other readings, the whole text in the other layout |
+| src/spell.ts, src/known.ts, src/known/*.txt | Double Ctrl: spelling by word “skeleton” (vowels → V, voiced → voiceless, no ь or doubles) + weighted Damerau–Levenshtein + frequency + context language; layout through analyze; finishing the last word. known/*.txt holds 662k wordfreq forms (Zipf ≥ 1.7, front-coded in blocks of 64, tools/known.py) so real words are never “fixed”. Benchmark: tools/spelling.mjs |
+| src/typing.ts | Fixing while typing (like Punto): physical keys → “fix / put back” decision. Only safe words, only after the space; Backspace right after puts it back |
+| src/card.ts, card.html | The card over other apps; also hosts the Typist; “Translate” item when the setting is on |
+| src/translate.ts | 24 translation languages (endonyms), default language choice |
+| src/tour.ts, src/tour/*.webp | First-launch tour: six photos from the owner’s marketing cards (docs/marketing/ru) |
+| desktop/license.cjs, desktop/license-config.json | Licences: MK1 tokens with Ed25519 signatures, offline check, machine binding, 14-day trial, free/pro. Empty publicKey means open beta, everything unlocked |
+| server/ | Cloudflare Worker + D1: activation with a device limit, token refresh, revocation, gift keys, Paddle webhook, cloud translation for licence holders. Guide: server/README.md |
+| tools/admin.mjs, tools/sign-sums.mjs | Owner tools: keygen, issue (owner/gift offline), gift/list/revoke/reset through the server, Paddle discount codes; signing SHA256SUMS in CI |
+| desktop/updater.cjs | Auto-update from GitHub Releases: SHA256SUMS (+ the owner’s signature if there’s a key); Windows installs silently with /S --force-run on restart or quit; Mac offers the DMG |
+| src/main.ts | Input, hint markup, history, exceptions, local auto-fix, Tab, Escape and “Fix all” |
+| src/editing.ts | Pure editor rules without DOM: unfinished word, picking the hint at the caret, carrying skips across edits, undo step boundaries |
+| src/assistant.ts | Choosing the service, fragment and action, the typing pause, cancelling stale answers, confirmation |
+| desktop/main.cjs, desktop/preload.cjs, desktop/migrate.cjs | Electron, window, global shortcut, the limited window.movakey bridge between processes, one-time migration from Luma |
+| desktop/system.cjs | koffi: Ctrl+A/C/V on the user’s behalf, held keys, window and caret, the layout and switching it, Unicode typing. user32 on Windows, CoreGraphics/Carbon on Mac. The clipboard in Electron 45 is async (ClipboardItem) |
+| desktop/everywhere.cjs | Select and press (run): take the selection or the word before the caret, ask, re-check, paste, restore the clipboard. fix(): Double Ctrl, the whole field text (selectAll, no selection needed); proofread through the person’s AI with consent (main.cjs: aiFix ask/on/off, one-time consent card, proofread task in providers.cjs, up to 4,000 characters, 20 s), otherwise or on error card.fix locally; paste in one undo step |
+| desktop/card.cjs | The card window without focus; Tab/Enter/Esc/arrows as temporary global shortcuts |
+| desktop/tap.cjs, desktop/hook.cjs | The Double Ctrl detector (two clean presses ≤300 ms with a gap ≤400 ms, no other keys or clicks) and one shared uiohook with a refcount for typing mode and Double Ctrl |
+| desktop/live.cjs | Typing mode: uiohook-napi → typing.ts → erase and type. Inactive in terminals, password managers, RDP, apps from settings and macOS secure input |
+| desktop/selftest.cjs, tools/selftest-check.mjs | End-to-end check on real OSes in CI (MOVAKEY_SELFTEST) |
+| desktop/assistant.cjs | IPC, storing one configuration through safeStorage, cancelling requests, timeouts |
+| desktop/oauth.cjs | OpenRouter sign-in through the system browser, PKCE S256 and a one-time local address |
+| desktop/providers.cjs | Models and URLs, validation, requests, model prompts and parsing answers |
+| tests/*.test.mjs | Node tests: engine, live RU/UK/EN phrases, editor rules, OpenRouter sign-in and adapters with mocked answers |
+| tests/ui/*.ui.mjs | Browser tests of the built dist/ in Chromium through Playwright with mocked Electron and model answers |
+| tools/ | train.py builds the model, evaluate.mjs scores single words, phrases.mjs scores whole phrases without Python, package.mjs builds Electron, portable.mjs makes the standalone HTML |
 
-## Что работает и где границы
+## What works and where the limits are
 
-- В редакторе есть подсветка, выбор языка, альтернативы, отмена и повтор, личный словарь. Локальная автозамена по умолчанию выключена. При включении она срабатывает на пробеле в конце текста для ограниченного набора уверенных кандидатов.
-- Программа живёт в трее / строке меню, закрытие окна её не выключает, есть автозапуск. Установщики: NSIS (один клик, без админа) и DMG, неподписанные; на CI macOS делается ad-hoc подпись.
-- В других программах два режима. «Выдели и нажми» (Ctrl+Shift+Space, включён по умолчанию): выделение или слово перед курсором → карточка у каретки → замена на месте; перед вставкой перепроверяются окно и выделение, буфер восстанавливается со всеми форматами. «Под время набору» (выключен по умолчанию): глобальный хук клавиатуры, в памяти только текущее слово и до 6 слов контекста, сброс на Enter/Tab/клик/сочетание, действие только после пробела. На Linux системного адаптера нет: старый путь «скопируй → открой в редакторе».
-- «Двойной Ctrl» (включён по умолчанию, бесплатно): весь текст поля; с подключённым ИИ — один раз спрашивает согласие в карточке, потом ИИ; без ИИ локально: орфография + раскладка + дописывание, уведомление «Виправлено N · Ctrl+Z». На Mac запускается только при уже выданном доступе, запрос — когда человек сам включит переключатель. Синтетические Ctrl+C/V самого MovaKey не срабатывают: flow.busy и «грязное» нажатие.
-- На macOS нужен «Универсальный доступ» (и «Моніторинг введення» для режима набора). Без него показывается уведомление и запрос системы.
-- Для настольной версии реализованы «Проверить», «Короче», «Мягче» и добровольные «Советы после паузы». Локальный движок работает без сети. Для выбора раскладки облачная модель получает варианты и может отказаться от выбора. Для редактирования фразы она может предложить новый текст. Пользователь подтверждает любую облачную правку.
-- Исходное пожелание владельца — вход через браузер через ChatGPT, Claude и Gemini. В 0.2 браузерный вход идёт через отдельную учётную запись OpenRouter. Второй способ — свой API-ключ OpenAI, Anthropic или Google. Прямой вход по потребительским подпискам не реализован. Проверяй текущие официальные способы авторизации и доступность моделей перед обещаниями пользователю.
-- Сохраняй принцип явного выбора при передаче текста в облако. Не помещай ключи в исходники, localStorage, логи или тестовые отчёты. Фильтры чувствительных данных эвристические. Не включай облачные советы для текста из других приложений по умолчанию.
+- The editor has highlighting, language choice, alternatives, undo and redo, a personal dictionary. Local auto-fix is off by default. When on, it fires on a space at the end of the text for a limited set of confident candidates.
+- The app lives in the tray / menu bar, closing the window doesn’t quit it, there’s autostart. Installers: NSIS (one click, no admin) and DMG, unsigned; CI ad-hoc signs on macOS.
+- Two modes in other apps. “Select and press” (Ctrl+Shift+Space, on by default): selection or the word before the caret → card at the caret → replace in place; before pasting, the window and selection are re-checked and the clipboard is restored with every format. “While typing” (off by default): a global keyboard hook, only the current word and up to 6 words of context in memory, reset on Enter/Tab/click/shortcut, action only after the space. Linux has no system adapter: the old “copy → open in the editor” path.
+- “Double Ctrl” (on by default, free): the whole field text; with an AI connected, the card asks for consent once, then the AI; without AI, locally: spelling + layout + finishing the word, notice “Fixed N · Ctrl+Z”. On Mac it starts only if access is already granted; the request comes when the person turns the switch on. MovaKey’s own synthetic Ctrl+C/V don’t trigger it: flow.busy and the “dirty” press.
+- macOS needs Accessibility (and Input Monitoring for typing mode). Without it, a notice and the system prompt appear.
+- The desktop app has “Check”, “Shorter”, “Softer” and optional “Tips after a pause”. The local engine works offline. For the layout choice the cloud model gets the options and may decline to choose. For phrase editing it may propose new text. The person confirms every cloud edit.
+- The owner originally wanted browser sign-in through ChatGPT, Claude and Gemini. In 0.2, browser sign-in goes through a separate OpenRouter account. The second way is your own OpenAI, Anthropic or Google API key. Direct sign-in with consumer subscriptions isn’t implemented. Check current official auth methods and model availability before promising anything to users.
+- Keep explicit consent for sending text to the cloud. Never put keys in source, localStorage, logs or test reports. Sensitive-data filters are heuristic. Don’t turn on cloud tips for text from other apps by default.
 
-## Скорость набора
+## Typing speed
 
-Нажатие в Chromium: короткий текст 1,4 мс, 12 000 знаков в абзацах 5,0 мс (пустой textarea 3,0 мс), один абзац 12 000 знаков 11,1 мс. Сохраняй построчный кеш analyzeText и построчную перерисовку зеркала.
+A key press in Chromium: short text 1.4 ms, 12,000 characters in paragraphs 5.0 ms (empty textarea 3.0 ms), one 12,000-character paragraph 11.1 ms. Keep the per-line analyzeText cache and the per-line mirror redraw.
 
-## Что проверено на настоящих ОС
+## Tested on real OSes
 
-В CI (`.github/workflows/desktop.yml`) на windows-latest самотест открывает Блокнот: выделение `Ghbdsn zr cghfdb` → карточка → «Привіт як справи»; затем физические клавиши `ghbdsn` + пробел в режиме набора → «привіт »; затем `Дякую, пропаную дагавар` + два настоящих нажатия Ctrl → «Дякую, пропоную договір». На macos-latest: запуск, koffi, карточка (замену не проверить — нет Accessibility). Word, Excel, браузеры, Telegram и живой Mac вручную не проверяли.
+In CI (`.github/workflows/desktop.yml`) on windows-latest the self-test opens Notepad: selection `Ghbdsn zr cghfdb` → card → «Привіт як справи»; then physical keys `ghbdsn` + space in typing mode → «привіт »; then `Дякую, пропаную дагавар` + two real Ctrl presses → «Дякую, пропоную договір». On macos-latest: launch, koffi, the card (replacement can’t be checked: no Accessibility). Word, Excel, browsers, Telegram and a live Mac haven’t been checked by hand.
 
-## Что проверено
+## What’s tested
 
-В Linux на Node 22 проходят 99 тестов Node (`npm test`), 15 браузерных тестов (`npm run build && npm run test:ui`, один раз нужен `npx playwright install chromium`) и сборка TypeScript/Vite. Браузерные тесты набирают текст настоящими нажатиями в Chromium с имитацией Electron и ответов модели: недописанное слово, положение карточки, настройка «Я переважно пишу», отсутствие русских строк в интерфейсе, Tab, Escape, отмена по словам, автоисправление и его отмена, неоднозначные слова, «Исправить все», поздний ответ ИИ, словарь. Автономный MovaKey.html открывается из файла без ошибок. Electron на целевых ОС не запускали. Реальная авторизация, сохранение ключа в ОС и платная генерация не проверены.
+On Linux with Node 22: 99 Node tests (`npm test`), 15 browser tests (`npm run build && npm run test:ui`, once `npx playwright install chromium`) and the TypeScript/Vite build. Browser tests type with real key presses in Chromium, with mocked Electron and model answers: the unfinished word, card position, the “I mostly write in” setting, no Russian strings in the Ukrainian UI, Tab, Escape, undo by words, auto-fix and its undo, ambiguous words, “Fix all”, a late AI answer, the dictionary. The standalone MovaKey.html opens from a file without errors. Electron hasn’t been run on the target OSes by hand. Real sign-in, saving the key in the OS and paid generation aren’t tested.
 
-Двойной Ctrl (`node tools/spelling.mjs`, одна ошибка в гласной или звонкой/глухой в ~940 частых словах на язык): верно UK 92,4%, RU 92,6%, EN 95,5%; другое слово 2,8% / 3,1% / 1,5%; 0 ложных исправлений на тех же словах без ошибок; медиана 0,4–1,4 мс, первый вызов строит индекс ~350 мс (card.ts вызывает warm заранее). На clean-фразах tests/phrases.test.mjs — 0 изменений. Пороги стоимости правки по длине (allowed в spell.ts) подобраны под это; при изменении прогоняй оба набора.
+Double Ctrl (`node tools/spelling.mjs`, one vowel or voiced/voiceless mistake in ~940 frequent words per language): right UK 92.4%, RU 92.6%, EN 95.5%; another word 2.8% / 3.1% / 1.5%; 0 false fixes on the same words without mistakes; median 0.4–1.4 ms, the first call builds the index in ~350 ms (card.ts calls warm in advance). On clean phrases in tests/phrases.test.mjs: 0 changes. The edit-cost thresholds by length (allowed in spell.ts) are tuned to this; run both sets after changing them.
 
-Оценка на отдельных словах (`node tools/evaluate.mjs`, wordfreq 3.1.1) не изменилась по сравнению с 0.2.0: 4 482 верных первых варианта из 4 500, 0 неверных автозамен. Подсказок на 30 000 словах вне словаря стало 45 вместо 47.
+Single-word evaluation (`node tools/evaluate.mjs`, wordfreq 3.1.1) is unchanged since 0.2.0: 4,482 right first options of 4,500, 0 wrong auto-fixes. Hints on 30,000 out-of-dictionary words: 45, down from 47.
 
-Оценка на фразах (`node tools/phrases.mjs`, 1 000 фраз из 3–6 частых слов на язык, набранных не в той раскладке, и 1 000 правильных смешанных фраз)
+Phrase evaluation (`node tools/phrases.mjs`, 1,000 phrases of 3–6 frequent words per language typed in the wrong layout, and 1,000 correct mixed phrases)
 
-| Язык | Фраза исправлена целиком, 0.2.0 → 0.2.1 | Слова | Ложные подсказки на правильном тексте | Неверные автозамены |
+| Language | Phrase fixed entirely, 0.2.0 → 0.2.1 | Words | False hints on correct text | Wrong auto-fixes |
 | --- | ---: | ---: | ---: | ---: |
-| EN | 72% → 92% | 92,7% → 98,1% | 0 → 0 | 0 |
-| RU | 60% → 85,6% | 88,8% → 96,4% | 0 → 0 | 0 |
-| UK | 51,2% → 83,9% | 85,7% → 96,1% | 0 → 0 | 0 |
+| EN | 72% → 92% | 92.7% → 98.1% | 0 → 0 | 0 |
+| RU | 60% → 85.6% | 88.8% → 96.4% | 0 → 0 | 0 |
+| UK | 51.2% → 83.9% | 85.7% → 96.1% | 0 → 0 | 0 |
 
-Фразы составлены из словаря модели, это проверка на знакомой лексике, а не на живой переписке. tests/phrases.test.mjs содержит около 90 независимых живых фраз со сленгом, именами, брендами и командами. На них нет ни одной ложной подсказки.
+The phrases come from the model’s vocabulary: a test on familiar words, not live chat. tests/phrases.test.mjs holds about 90 independent live phrases with slang, names, brands and commands, with zero false hints.
 
-## Коммерция (0.4)
+## Commerce (0.4)
 
-Владелец хочет сделать MovaKey платным. ФОП и счёта пока нет. Сейчас лицензии выключены (открытая бета). Чтобы включить, владелец сам выполняет `node tools/admin.mjs keygen`, разворачивает server/ и коммитит license-config.json. Приватный ключ никогда не попадает в репозиторий и CI-логи. В CI он нужен только как секрет MOVAKEY_SIGNING_KEY для подписи обновлений. Бесплатно навсегда: редактор, «выдели и нажми», словарь, свой ИИ-ключ. Pro: исправление при наборе и перевод. Граница задаётся списком features в license.cjs. Важно: при публичном коде клиентскую проверку можно вырезать. Владельцу рекомендовано перед продажей сделать основной репозиторий приватным. Платёжный провайдер — Paddle (Merchant of Record, работает с Украиной). Lemon Squeezy закрывается, Polar не платит в Украину. Исследование отзывов о конкурентах и рынков — docs/research/2026-12-vidhuky.md.
+The owner wants to make MovaKey paid. There’s no registered business (ФОП) or bank account yet. Licences are off for now (open beta). To turn them on, the owner runs `node tools/admin.mjs keygen`, deploys server/ and commits license-config.json. The private key never goes into the repo or CI logs. In CI it’s needed only as the MOVAKEY_SIGNING_KEY secret for signing updates. Free forever: the editor, select and press, Double Ctrl, the dictionary, your own AI key. Pro: fixing while typing and translation. The line is the features list in license.cjs. Note: with public code the client check can be cut out. The owner was advised to make the main repo private before selling. Payment provider: Paddle (Merchant of Record, works with Ukraine). Lemon Squeezy is closing, Polar doesn’t pay out to Ukraine. Competitor review and market research: docs/research/2026-12-reviews.md. Business plan (Russian, Claude Doc): https://claude.ai/artifact/KDwSGCL4DQo996UAtXZ2wd.
 
-## Следующие шаги после 0.5.0
+## Next steps after 0.5.0
 
-1. Ручная проверка обоих режимов в Word, Excel, Chrome/Edge, Telegram на Windows и на живом Mac с выданными разрешениями. Особенно: задержка вставки в Office (`settle` 450 мс), Excel вне режима редактирования ячейки, поля с автодополнением, emoji.
-2. Подпись: сертификат для Windows и Developer ID + нотаризация для macOS, иначе SmartScreen и Gatekeeper пугают пользователей.
-3. Каретка на macOS через Accessibility (AXSelectedTextRange → bounds), сейчас карточка у указателя мыши. На Windows каретка берётся из GetGUIThreadInfo и есть не во всех программах (в браузерах нет).
-4. Режим набора: определение полей паролей на Windows через UI Automation (IsPassword), исключения по программам, звук/индикатор переключения.
-5. Автообновление на Mac после подписи (сейчас только Windows). Первое реальное обновление проверить на 0.4.0 → 0.4.1.
-6. Двойной Ctrl: проверить в Word (Ctrl+A там — весь документ, ИИ берёт до 4 000 символов), Telegram, браузерах, Excel; измерить качество и задержку ИИ-проверки на живых текстах (пока не измерено).
-7. Новые языки в модели: казахская раскладка, иврит, болгарская/сербская, грузинская, греческая (по исследованию).
-8. Когда будет ФОП: развернуть сервер, Paddle, включить лицензии, сделать код приватным.
+1. Hands-on checks of both modes in Word, Excel, Chrome/Edge, Telegram on Windows and on a live Mac with permissions. Especially: paste delay in Office (`settle` 450 ms), Excel outside cell edit mode, fields with autocomplete, emoji.
+2. Signing: a Windows certificate and Developer ID + notarisation for macOS, otherwise SmartScreen and Gatekeeper scare users.
+3. Caret on macOS through Accessibility (AXSelectedTextRange → bounds); for now the card is at the mouse pointer. On Windows the caret comes from GetGUIThreadInfo and isn’t available in every app (not in browsers).
+4. Typing mode: detecting password fields on Windows through UI Automation (IsPassword), per-app exceptions, a sound/indicator on switching.
+5. Auto-update on Mac after signing (Windows only for now). Verify the first real update on 0.4.0 → 0.4.1.
+6. Double Ctrl: check in Word (Ctrl+A there is the whole document; the AI takes up to 4,000 characters), Telegram, browsers, Excel; measure the quality and latency of the AI check on live texts (not measured yet).
+7. New languages in the model: Kazakh layout, Hebrew, Bulgarian/Serbian, Georgian, Greek (per the research).
+8. Once there’s a business: deploy the server, Paddle, turn on licences, make the code private.
 
-Если владелец ставит другую задачу, следуй ей.
+If the owner sets a different task, follow it.

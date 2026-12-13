@@ -1,13 +1,13 @@
-# 📝 Блог MovaKey
+# 📝 The MovaKey blog
 
-Пишемо про те, як учимо програму сумніватися, що виміряли й де помилилися. Коротко, чесно, іноді смішно.
+How we teach an app to doubt, what we measured and where we were wrong. Short, honest, sometimes funny.
 
-| Дата | Запис |
+| Date | Post |
 | --- | --- |
-| 13 грудня 2026 | [⌃⌃ Двічі Ctrl: як ми навчили MovaKey розуміти «дагавар»](2026-12-13-dvichi-ctrl.md) |
-| 12 грудня 2026 | [🌍 Мовою, якою зручно: що ми вичитали в чужих відгуках](2026-12-12-movoyu-yakoyu-zruchno.md) |
-| 12 грудня 2026 | [🪄 Тепер усюди: MovaKey виходить з власного вікна](2026-12-12-teper-usyudy.md) |
-| 12 грудня 2026 | [⚡ 5 мілісекунд: де ховався час між натисканням і літерою](2026-12-12-5-milisekund.md) |
-| 12 грудня 2026 | [👋 Привіт, а не Ghbdsn: MovaKey 0.2.1 відкрито](2026-12-12-pryvit-a-ne-ghbdsn.md) |
+| 13 December 2026 | [⌃⌃ Double Ctrl: how we taught MovaKey to understand «дагавар»](2026-12-13-double-ctrl.md) |
+| 12 December 2026 | [🌍 In your language: what we learned from other people’s reviews](2026-12-12-your-language.md) |
+| 12 December 2026 | [🪄 Now everywhere: MovaKey steps out of its own window](2026-12-12-now-everywhere.md) |
+| 12 December 2026 | [⚡ 5 milliseconds: where the time hid between a key press and a letter](2026-12-12-5-milliseconds.md) |
+| 12 December 2026 | [👋 Hello, not Ghbdsn: MovaKey 0.2.1 is out](2026-12-12-hello-not-ghbdsn.md) |
 
-Хочете тему для наступного запису? [Напишіть в issues](https://github.com/Regors/movakey/issues/new/choose).
+Want a topic for the next post? [Tell us in issues](https://github.com/Regors/movakey/issues/new/choose).
