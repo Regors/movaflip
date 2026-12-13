@@ -113,9 +113,9 @@ function card({BrowserWindow, globalShortcut, ipcMain, screen}) {
   return {
     // Resolves with the chosen text, or null for Escape, a click elsewhere,
     // a change of window or a long wait.
-    async ask(text, caret, {moved} = {}) {
+    async ask(text, caret, {moved} = {}, job = {mode: 'ask', text}) {
       hide()
-      const size = await present({mode: 'ask', text}, caret)
+      const size = await present(job, caret)
       if (size.failed) return null
       if (!size.count) {
         timer = setTimeout(hide, 1400)
@@ -127,6 +127,12 @@ function card({BrowserWindow, globalShortcut, ipcMain, screen}) {
         timer = setTimeout(() => settle?.(null), 15000)
         if (moved) watch = setInterval(() => { if (moved()) settle?.(null) }, 200)
       })
+    },
+    // Double Ctrl, once: may the whole field go to the AI service?
+    // Resolves with 'ai', 'local', or null (Escape: ask again next time).
+    async consent(caret, {moved} = {}) {
+      const answer = await this.ask('', caret, {moved}, {mode: 'consent'})
+      return answer === 'ai' || answer === 'local' ? answer : null
     },
     // A notice that stays until the work is done (translation).
     async working(code, caret) {

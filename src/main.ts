@@ -17,6 +17,8 @@ declare global {
       system?: ()=>Promise<{everywhere:boolean,typing:boolean,double?:boolean,trusted:boolean,login:boolean,mac:boolean}|null>,
       double?: (on:boolean,ask?:boolean)=>Promise<boolean>,
       onDouble?: (callback:(on:boolean)=>void)=>void,
+      doubleAI?: (mode:'ask'|'on'|'off')=>Promise<string>,
+      onDoubleAI?: (callback:(mode:'ask'|'on'|'off')=>void)=>void,
       typing?: (on:boolean)=>Promise<boolean>,
       onTyping?: (callback:(on:boolean)=>void)=>void,
       login?: (on:boolean)=>Promise<boolean>,
@@ -452,6 +454,14 @@ if(native) {
       if(ask||double.checked)settings.setItem('double',String(double.checked))
     }
     double.onchange=()=>void setDouble(double.checked)
+    // Through AI: asked once in the card, or switched here.
+    const ai=check('doubleAI'),aiRow=$('#doubleAIRow')
+    const mode=settings.getItem('doubleAI')
+    ai.checked=mode==='on'
+    void native.doubleAI?.(mode==='on'||mode==='off'?mode:'ask')
+    ai.onchange=()=>{settings.setItem('doubleAI',ai.checked?'on':'off');void native.doubleAI?.(ai.checked?'on':'off')}
+    native.onDoubleAI?.(m=>{settings.setItem('doubleAI',m);ai.checked=m==='on'})
+    aiRow.hidden=!system.double
     native.onDouble?.(on=>{double.checked=on;settings.setItem('double',String(on))})
     if(system.double&&settings.getItem('double')!=='false')void setDouble(true,false)
     // Correction while typing: off until the person asks for it.

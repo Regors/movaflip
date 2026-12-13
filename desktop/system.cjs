@@ -70,7 +70,7 @@ function windows(koffi) {
 
   const CONTROL = 0x11, SHIFT = 0x10, ALT = 0x12, LWIN = 0x5b, RWIN = 0x5c, SPACE = 0x20
   const UP = 2, EXTENDED = 1
-  const extended = new Set([0x24, 0x25, 0x26, 0x27, 0x28])
+  const extended = new Set([0x25, 0x26, 0x27, 0x28])
   function press(mods, vk) {
     const flag = extended.has(vk) ? EXTENDED : 0
     for (const m of mods) key(m, 0, 0, 0)
@@ -123,7 +123,6 @@ function windows(koffi) {
     copy: () => press([CONTROL], 0x43),
     paste: () => press([CONTROL], 0x56),
     selectWord: () => press([CONTROL, SHIFT], 0x25),
-    selectLine: () => press([SHIFT], 0x24),
     selectAll: () => press([CONTROL], 0x41),
     collapse: () => press([], 0x27),
     settle: 450,
@@ -220,7 +219,6 @@ function mac(koffi) {
     copy: () => press(COMMAND, 8),
     paste: () => press(COMMAND, 9),
     selectWord: () => press(OPTION | SHIFT, 123),
-    selectLine: () => press(COMMAND | SHIFT, 123),
     selectAll: () => press(COMMAND, 0),
     collapse: () => press(0n, 124),
     settle: 450,

@@ -77,7 +77,7 @@ async function selftest(electron, out) {
       spawn('taskkill', ['/IM', 'notepad.exe', '/F'], {stdio: 'ignore'})
       await sleep(800)
 
-      // Double Ctrl: two real taps fix the line before the caret.
+      // Double Ctrl: two real taps fix the whole field (no AI here: on the device).
       const line = path.join(os.tmpdir(), 'movakey-double.txt')
       fs.writeFileSync(line, '\ufeffДякую, пропаную дагавар')
       spawn('notepad.exe', [line], {detached: true, stdio: 'ignore'})

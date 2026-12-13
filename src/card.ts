@@ -15,7 +15,7 @@ import ru from './known/ru.txt?raw'
 import uk from './known/uk.txt?raw'
 import en from './known/en.txt?raw'
 
-type Show = {mode: 'ask', text: string} | {mode: 'notice', code: string, values?: Record<string, number>}
+type Show = {mode: 'ask', text: string} | {mode: 'consent'} | {mode: 'notice', code: string, values?: Record<string, number>}
 declare global {
   interface Window {
     card: {
@@ -31,7 +31,7 @@ declare global {
 
 translate()
 const card = document.querySelector<HTMLElement>('#card')!
-type Option = Proposal | {kind: 'translate', text: string, label: string, to: string}
+type Option = Proposal | {kind: 'translate', text: string, label: string, to: string} | {kind: 'consent', text: string, label: string, to: string}
 let list: Option[] = []
 let on = 0
 
@@ -62,14 +62,18 @@ function report() {
   window.card.ready({width: Math.ceil(box.width), height: Math.ceil(box.height), count: list.length})
 }
 
-function ask(text: string) {
+function ask(text: string, consent = false) {
   const {prefer, ignored} = settings()
-  list = proposals(text, prefer, ignored)
+  list = consent ? [
+    {kind: 'consent', text: 'ai', label: t('card.consent.ai'), to: t('card.consent.ai.note')},
+    {kind: 'consent', text: 'local', label: t('card.consent.local'), to: t('card.consent.local.note')}
+  ] : proposals(text, prefer, ignored)
   // Translation is a cloud request: offered only once switched on in settings.
   const to = localStorage.getItem('translateTo') ?? ''
   if (localStorage.getItem('translateApps') === 'true' && to in targets)
     list.push({kind: 'translate', text: to, label: t('card.translate'), to: targets[to as keyof typeof targets]})
   card.replaceChildren()
+  if (consent) card.append(el('div', 'notice calm', t('card.consent')))
   if (!list.length) return notice('nothing', true)
   list.forEach((p, i) => {
     const option = el('button', 'option')
@@ -103,7 +107,7 @@ function notice(code: string, calm = false, values?: Record<string, number | str
 }
 
 const undo = navigator.platform.startsWith('Mac') ? '⌘Z' : 'Ctrl+Z'
-window.card.onShow(job => job.mode === 'ask' ? ask(job.text)
+window.card.onShow(job => job.mode === 'ask' ? ask(job.text) : job.mode === 'consent' ? ask('', true)
   : notice(job.code, job.code === 'clean' || job.code === 'fixed', {...job.values, undo}))
 window.card.onKey(key => {
   if (!list.length) return

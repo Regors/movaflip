@@ -97,3 +97,21 @@ test('translation: target, long text, untrusted instructions stay text',async()=
   await assert.rejects(suggest({id:'claude',via:'direct',key},{task:'translate',text:'Привіт',target:'en',auto:true},undefined,request),/private/)
   await assert.rejects(suggest({id:'claude',via:'direct',key},{task:'translate',text:'a'.repeat(4001),target:'en',auto:false},undefined,request),/input/)
 })
+
+test('double Ctrl proofread: whole field, own languages kept, never automatic',async()=>{
+  const key='sk-test-0123456789abcdef'
+  const text='Пропаную вам дагавар. '.repeat(40)
+  let sent
+  const request=async(url,options)=>{
+    sent=JSON.parse(options.body)
+    return Response.json({choices:[{message:{content:JSON.stringify({text:'Пропоную вам договір. '.repeat(40),reason:''})}}]})
+  }
+  const result=await suggest({id:'openai',via:'direct',key},{task:'proofread',text,auto:false,language:'uk'},undefined,request)
+  assert.equal(result.text,'Пропоную вам договір. '.repeat(40).trim())
+  assert.match(sent.messages[0].content,/never russify Ukrainian/)
+  assert.match(sent.messages[0].content,/Do not rephrase/)
+  assert.ok(sent.max_completion_tokens>1024,'room for a whole field')
+  assert.equal(sent.store,false)
+  await assert.rejects(suggest({id:'openai',via:'direct',key},{task:'proofread',text:'Привіт',auto:true},undefined,request),/private/)
+  await assert.rejects(suggest({id:'openai',via:'direct',key},{task:'proofread',text:'a'.repeat(4001),auto:false},undefined,request),/input/)
+})

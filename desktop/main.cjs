@@ -90,13 +90,37 @@ function setTyping(on) {
   return true
 }
 
+// Double Ctrl through the person's AI service: 'ask' until they answer the
+// card once, then 'on' or 'off' (also a switch in settings). null means
+// "fix on the device" (no service, declined, offline, an odd answer).
+let aiFix = 'ask'
+async function proofread(text, caret, moved) {
+  if (!cloud?.connected || aiFix === 'off' || text.length > 4000) return null
+  if (aiFix === 'ask') {
+    const answer = await ui.consent(caret, {moved})
+    if (!answer) return null
+    aiFix = answer === 'ai' ? 'on' : 'off'
+    win?.webContents.send('doubleAI', aiFix)
+    if (aiFix === 'off') return null
+  }
+  await ui.working('fixing', caret)
+  let out
+  try { out = await cloud.proofread(text) } finally { ui.hide() }
+  if (out === undefined) return null
+  if (out === null) return {text, changes: []}
+  // Keep the field's own leading and trailing space; refuse a rewrite.
+  const fixed = text.match(/^\s*/)[0] + out.trim() + text.match(/\s*$/)[0]
+  if (fixed.length < text.length * 0.6 || fixed.length > text.length * 1.5 + 40) return null
+  return {text: fixed, changes: []}
+}
+
 // The one keyboard hook, shared by typing correction and double Ctrl.
 const keyboard = () => hook ??= require('./hook.cjs').shared(require('uiohook-napi').uIOhook)
 
 // Double Ctrl: fix spelling and layout in place, on this device. On by
 // default where the system allows it; on a Mac only once access is granted.
 function setDouble(on, ask = true) {
-  if(!flow || !sys?.selectLine)return false
+  if(!flow || !sys?.selectAll)return false
   if(!on){ if(double?.on){ double.on = false; hook.stop() } paintTray(); return false }
   if(double?.on)return true
   if(!trusted(ask))return false
@@ -126,7 +150,7 @@ function paintTray() {
   tray.setContextMenu(Menu.buildFromTemplate([
     {label: w.open, click: reveal},
     {label: `${flow ? w.fix : w.check} · ${accelerator}`, enabled: shortcut, click: ()=>void press()},
-    ...(flow && sys?.selectLine ? [{label: w.double, type: 'checkbox', checked: !!double?.on, click: item => {
+    ...(flow && sys?.selectAll ? [{label: w.double, type: 'checkbox', checked: !!double?.on, click: item => {
       const on = setDouble(item.checked)
       win?.webContents.send('double', on)
     }}] : []),
@@ -185,7 +209,7 @@ app.whenReady().then(()=>{
   sys = require('./system.cjs').system(electron)
   if(sys){
     ui = require('./card.cjs').card(electron)
-    flow = require('./everywhere.cjs').everywhere({sys, ui, translate: (text, to) => cloud.translate(text, to)})
+    flow = require('./everywhere.cjs').everywhere({sys, ui, translate: (text, to) => cloud.translate(text, to), proofread})
     ui.warm()
   }
   const fromWindow = event => event.senderFrame===win?.webContents.mainFrame
@@ -194,9 +218,10 @@ app.whenReady().then(()=>{
     return setShortcut(enabled)
   })
   ipcMain.handle('system',event=>fromWindow(event) ? {
-    everywhere: !!flow, typing: !!(flow && sys?.type), double: !!(flow && sys?.selectLine), trusted: trusted(), login: app.getLoginItemSettings().openAtLogin, mac
+    everywhere: !!flow, typing: !!(flow && sys?.type), double: !!(flow && sys?.selectAll), trusted: trusted(), login: app.getLoginItemSettings().openAtLogin, mac
   } : null)
   ipcMain.handle('typing',(event,on)=>fromWindow(event) && typeof on==='boolean' ? setTyping(on) : false)
+  ipcMain.handle('doubleAI',(event,mode)=>{ if(fromWindow(event)&&['ask','on','off'].includes(mode))aiFix=mode; return aiFix })
   ipcMain.handle('double',(event,on,ask)=>fromWindow(event) && typeof on==='boolean' ? setDouble(on, ask!==false) : false)
   ipcMain.handle('license',async(event,action,value)=>{
     if(!fromWindow(event))return null

@@ -107,6 +107,18 @@ function assistant({app,safeStorage,shell,ipcMain},window,lic=null) {
       return result?.text??null
     }finally{if(active===task)active=undefined}
   }
-  return {stop,translate}
+  // Double Ctrl with the person's consent: the whole field, proofread.
+  // Undefined when no service is connected, so the caller fixes locally.
+  async function proofread(text){
+    if(!account)return undefined
+    active?.abort()
+    const task=active=new AbortController()
+    try{
+      const result=await suggest(account,{task:'proofread',text,auto:false,language:'uk'},
+        AbortSignal.any([task.signal,AbortSignal.timeout(20000)]))
+      return result?.text??null
+    }finally{if(active===task)active=undefined}
+  }
+  return {stop,translate,proofread,get connected(){return !!account}}
 }
 module.exports={assistant}

@@ -5,7 +5,7 @@
 
 const limit = 12000
 
-function everywhere({sys, ui, translate = null, wait = ms => new Promise(r => setTimeout(r, ms))}) {
+function everywhere({sys, ui, translate = null, proofread = null, wait = ms => new Promise(r => setTimeout(r, ms))}) {
   let busy = false
 
   // Clear, copy, and wait for the application to fill the clipboard. Office
@@ -77,9 +77,10 @@ function everywhere({sys, ui, translate = null, wait = ms => new Promise(r => se
     }
   }
 
-  // Double Ctrl: fix spelling and layout and finish the last word, with no
-  // card to choose from. The selection, or else the line before the caret.
-  // The application's own Undo takes it back, because it is one paste.
+  // Double Ctrl: the whole field, no selection needed. Proofread by the
+  // person's AI service when they agreed to it, else on the device (spelling,
+  // layout, the unfinished last word). One paste, so the application's own
+  // Undo takes it back.
   async function fix() {
     if (busy) return 'busy'
     busy = true
@@ -90,16 +91,18 @@ function everywhere({sys, ui, translate = null, wait = ms => new Promise(r => se
       saved = await sys.save()
       const target = sys.foreground()
       const caret = sys.caret()
-      let text = await grab()
-      if (!text) {
-        sys.selectLine()
-        text = await grab()
-        // Only a selection that exists can be collapsed without moving the caret.
-        auto = !!text
-      }
+      sys.selectAll()
+      const text = await grab()
+      // Only a selection that exists can be collapsed without moving the caret.
+      auto = !!text
       if (!text.trim()) return ui.notice('empty')
       if (text.length > limit) return ui.notice('long')
-      const result = await ui.fix(text)
+      let result = null
+      if (proofread) {
+        try { result = await proofread(text, caret, () => sys.foreground() !== target) }
+        catch { result = null }
+      }
+      result ??= await ui.fix(text)
       if (!result || result.text === text) return ui.notice('clean', caret)
       if (sys.foreground() !== target) return ui.notice('moved')
       const again = await grab()
@@ -111,7 +114,7 @@ function everywhere({sys, ui, translate = null, wait = ms => new Promise(r => se
       sys.paste()
       auto = false
       await wait(sys.settle)
-      ui.notice('fixed', caret, {count: result.changes.length})
+      ui.notice('fixed', caret, {n: result.changes.length || changed(text, result.text)})
       return 'fixed'
     } finally {
       if (auto) sys.collapse()
@@ -122,4 +125,17 @@ function everywhere({sys, ui, translate = null, wait = ms => new Promise(r => se
   return {run, fix, get busy() { return busy }}
 }
 
-module.exports = {everywhere, limit}
+// How many words of the new text are not in the old one, in order (LCS).
+function changed(before, after) {
+  const a = before.split(/\s+/).filter(Boolean), b = after.split(/\s+/).filter(Boolean)
+  if (a.length * b.length > 1e6) return Math.max(1, Math.abs(a.length - b.length))
+  let row = new Array(b.length + 1).fill(0)
+  for (const word of a) {
+    const next = [0]
+    for (let j = 0; j < b.length; j++) next.push(word === b[j] ? row[j] + 1 : Math.max(row[j + 1], next[j]))
+    row = next
+  }
+  return Math.max(1, b.length - row[b.length])
+}
+
+module.exports = {everywhere, limit, changed}

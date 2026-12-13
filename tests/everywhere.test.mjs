@@ -205,17 +205,21 @@ test('translate fails or moves: nothing pasted, clipboard restored',async()=>{
   assert.equal(app.value, 'Привіт')
 })
 
-// Double Ctrl: no card, the fix goes straight in.
+// Double Ctrl: no card and no selection; the whole field goes in one paste.
+const {changed} = createRequire(import.meta.url)('../desktop/everywhere.cjs')
 const fixer = (fixed = text => ({text: text.replace('Правед', 'Привет'), changes: [{}]})) => ({
   notices: [],
   fix: async text => fixed(text),
-  notice(code, caret, values) { this.notices.push(values ? [code, values.count] : code); return code }
+  notice(code, caret, values) { this.notices.push(values ? [code, values.n] : code); return code }
 })
-const withLine = sys => Object.assign(sys, {selectLine() { /* set below per app */ }})
+const field = (value, start = value.length) => {
+  const {app, sys} = desk({value, start})
+  sys.selectAll = () => { app.log.push('selectAll'); app.start = 0; app.end = app.value.length }
+  return {app, sys}
+}
 
-test('double Ctrl: the line before the caret is fixed in place',async()=>{
-  const {app, sys} = desk({value: 'Ну і де ти?\nПравед, как дела'})
-  withLine(sys).selectLine = () => { app.log.push('selectLine'); app.start = app.value.lastIndexOf('\n') + 1 }
+test('double Ctrl: the whole field is fixed in place, nothing selected by hand',async()=>{
+  const {app, sys} = field('Ну і де ти?\nПравед, как дела', 3)
   const ui = fixer()
   assert.equal(await everywhere({sys, ui, wait}).fix(), 'fixed')
   assert.equal(app.value, 'Ну і де ти?\nПривет, как дела')
@@ -223,30 +227,48 @@ test('double Ctrl: the line before the caret is fixed in place',async()=>{
   assert.deepEqual(app.clip, {text: 'keep me', html: '<b>keep me</b>'})
 })
 
-test('double Ctrl: nothing to fix leaves the text and the caret alone',async()=>{
-  const {app, sys} = desk({value: 'Привет, как дела'})
-  withLine(sys).selectLine = () => { app.start = 0 }
-  const ui = fixer(text => ({text, changes: []}))
-  assert.equal(await everywhere({sys, ui, wait}).fix(), 'clean')
+test('double Ctrl: AI first when it answers, the device when it cannot',async()=>{
+  const sent = []
+  const ai = async text => { sent.push(text); return {text: 'Пропоную вам договір.', changes: []} }
+  const one = field('Пропаную вам дагавар')
+  const ui = fixer()
+  assert.equal(await everywhere({sys: one.sys, ui, wait, proofread: ai}).fix(), 'fixed')
+  assert.equal(one.app.value, 'Пропоную вам договір.')
+  assert.deepEqual(sent, ['Пропаную вам дагавар'])
+  assert.deepEqual(ui.notices, [['fixed', 2]], 'counted by words')
+  for (const broken of [async () => null, async () => { throw new Error('limit') }]) {
+    const two = field('Правед')
+    assert.equal(await everywhere({sys: two.sys, ui: fixer(), wait, proofread: broken}).fix(), 'fixed')
+    assert.equal(two.app.value, 'Привет', 'fell back to the device')
+  }
+})
+
+test('double Ctrl: nothing to fix leaves the text alone, no paste',async()=>{
+  const {app, sys} = field('Привет, как дела')
+  assert.equal(await everywhere({sys, ui: fixer(text => ({text, changes: []})), wait}).fix(), 'clean')
   assert.equal(app.value, 'Привет, как дела')
   assert.equal(app.start, app.end, 'the selection MovaKey made is gone')
   assert.ok(!app.log.includes('paste'))
 })
 
-test('double Ctrl: an empty line does not move the caret',async()=>{
-  const {app, sys} = desk({value: 'abc\n'})
-  withLine(sys).selectLine = () => {}
+test('double Ctrl: an empty field does not move the caret',async()=>{
+  const {app, sys} = field('')
   assert.equal(await everywhere({sys, ui: fixer(), wait}).fix(), 'empty')
   assert.ok(!app.log.includes('collapse'))
 })
 
-test('double Ctrl: a person\'s selection is fixed, password fields never',async()=>{
-  const {app, sys} = desk({value: 'Правед всім', start: 0, end: 6})
-  withLine(sys)
-  assert.equal(await everywhere({sys, ui: fixer(), wait}).fix(), 'fixed')
-  assert.equal(app.value, 'Привет всім')
-  const secret = desk({value: 'Правед', start: 0, end: 6})
+test('double Ctrl: typing during the AI answer wins, password fields are never read',async()=>{
+  const {app, sys} = field('Правед')
+  const slow = async () => { app.value = 'Правед!'; app.start = app.end = 7; return {text: 'Привет', changes: []} }
+  assert.equal(await everywhere({sys, ui: fixer(), wait, proofread: slow}).fix(), 'changed')
+  assert.equal(app.value, 'Правед!')
+  const secret = field('Правед')
   secret.app.secure = true
-  assert.equal(await everywhere({sys: withLine(secret.sys), ui: fixer(), wait}).fix(), 'secure')
+  assert.equal(await everywhere({sys: secret.sys, ui: fixer(), wait}).fix(), 'secure')
   assert.deepEqual(secret.app.log, [])
+})
+
+test('changed counts the words that differ',()=>{
+  assert.equal(changed('Пропаную вам дагавар', 'Пропоную вам договір.'), 2)
+  assert.equal(changed('a b c', 'a b c d'), 1)
 })
