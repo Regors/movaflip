@@ -14,6 +14,8 @@ contextBridge.exposeInMainWorld('movakey',{
   system: ()=>ipcRenderer.invoke('system'),
   login: on=>ipcRenderer.invoke('login',on),
   typing: on=>ipcRenderer.invoke('typing',on),
+  double: (on,ask)=>ipcRenderer.invoke('double',on,ask),
+  onDouble: callback=>ipcRenderer.on('double',(_event,on)=>callback(on)),
   onTyping: callback=>ipcRenderer.on('typing',(_event,on)=>callback(on)),
   access: ()=>ipcRenderer.invoke('access'),
   locale: code=>ipcRenderer.invoke('locale',code),

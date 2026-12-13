@@ -45,6 +45,12 @@ function card({BrowserWindow, globalShortcut, ipcMain, screen}) {
     answers.get(id)?.(action ?? null)
     answers.delete(id)
   })
+  ipcMain.on('card:fixed', (event, id, result) => {
+    if (event.sender !== win?.webContents) return
+    const ok = result && typeof result.text === 'string' && Array.isArray(result.changes)
+    answers.get(id)?.(ok ? {text: result.text, changes: result.changes} : null)
+    answers.delete(id)
+  })
   ipcMain.on('card:choose', (event, text) => {
     if (event.sender !== win?.webContents) return
     if (typeof text === 'string') return settle?.(text)
@@ -129,9 +135,9 @@ function card({BrowserWindow, globalShortcut, ipcMain, screen}) {
       timer = setTimeout(hide, 60000)
     },
     hide: () => hide(),
-    notice(code, caret) {
+    notice(code, caret, values) {
       hide()
-      void present({mode: 'notice', code}, caret).then(() => { timer = setTimeout(hide, 2200) })
+      void present({mode: 'notice', code, values}, caret).then(() => { timer = setTimeout(hide, 2200) })
       return code
     },
     // Load the page ahead of the first press, so the card appears at once.
@@ -143,6 +149,18 @@ function card({BrowserWindow, globalShortcut, ipcMain, screen}) {
         answers.set(id, resolve)
         w.webContents.send('card:typing', id, key, layout)
         setTimeout(() => { if (answers.delete(id)) resolve(null) }, 500)
+      })
+    },
+    // Double Ctrl: the page fixes spelling and layout (src/spell.ts). The
+    // first call builds the index; later ones take a few milliseconds.
+    async fix(text) {
+      const w = await within(loaded(), 5000, null)
+      if (!w) return null
+      const id = ++asked
+      return new Promise(resolve => {
+        answers.set(id, resolve)
+        w.webContents.send('card:fix', id, text)
+        setTimeout(() => { if (answers.delete(id)) resolve(null) }, 4000)
       })
     },
     // For the end-to-end check: whether a question is open, and a picture.

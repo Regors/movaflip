@@ -57,7 +57,8 @@ async function selftest(electron, out) {
       fs.writeFileSync(blank, '')
       spawn('notepad.exe', [blank], {detached: true, stdio: 'ignore'})
       await sleep(2500)
-      const typing = require('./live.cjs').live({hook: require('uiohook-napi').uIOhook, sys, decide: (k, l) => ui.typing(k, l)})
+      const hook = require('./hook.cjs').shared(require('uiohook-napi').uIOhook)
+      const typing = require('./live.cjs').live({hook, sys, decide: (k, l) => ui.typing(k, l)})
       typing.start()
       await sleep(500)
       step('layout', sys.layout())
@@ -70,10 +71,34 @@ async function selftest(electron, out) {
         await sleep(60)
       }
       await sleep(1200)
-      typing.stop()
       sys.selectAll()
       await sys.clear(); sys.copy(); await sleep(300)
       step('typing', await sys.read())
+      spawn('taskkill', ['/IM', 'notepad.exe', '/F'], {stdio: 'ignore'})
+      await sleep(800)
+
+      // Double Ctrl: two real taps fix the line before the caret.
+      const line = path.join(os.tmpdir(), 'movakey-double.txt')
+      fs.writeFileSync(line, '\ufeffДякую, пропаную дагавар')
+      spawn('notepad.exe', [line], {detached: true, stdio: 'ignore'})
+      await sleep(2500)
+      key(0x11, 0x1d, 0, 0); key(0x23, 0x4f, 1, 0); key(0x23, 0x4f, 3, 0); key(0x11, 0x1d, 2, 0)   // Ctrl+End
+      await sleep(400)
+      const double = require('./everywhere.cjs').everywhere({sys, ui})
+      let fixed = null
+      const tap = require('./tap.cjs').taps({onDouble: () => { fixed ??= double.fix() }})
+      hook.on('keydown', e => tap.keydown(e))
+      hook.on('keyup', e => tap.keyup(e))
+      for (let i = 0; i < 2; i++) {
+        key(0x11, 0x1d, 0, 0); await sleep(50); key(0x11, 0x1d, 2, 0); await sleep(120)
+      }
+      await sleep(1500)
+      step('double', await fixed)
+      await sleep(600)
+      typing.stop()
+      sys.selectAll()
+      await sys.clear(); sys.copy(); await sleep(300)
+      step('doubleText', await sys.read())
       spawn('taskkill', ['/IM', 'notepad.exe', '/F'], {stdio: 'ignore'})
     }
   } catch (error) {

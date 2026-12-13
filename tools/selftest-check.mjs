@@ -11,5 +11,7 @@ if (platform === 'win32') {
   if (steps.flow !== 'replaced') fail(`flow ended with ${JSON.stringify(steps.flow)}`)
   if (steps.notepad?.trim() !== 'Привіт як справи') fail(`Notepad holds ${JSON.stringify(steps.notepad)}`)
   if (steps.typing?.trim() !== 'привіт') fail(`typing left ${JSON.stringify(steps.typing)} in Notepad`)
+  if (steps.double !== 'fixed') fail(`double Ctrl ended with ${JSON.stringify(steps.double)}`)
+  if (steps.doubleText?.trim() !== 'Дякую, пропоную договір') fail(`double Ctrl left ${JSON.stringify(steps.doubleText)} in Notepad`)
 }
 if (!process.exitCode) console.log('✓ self-test passed on', platform)

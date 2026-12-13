@@ -5,7 +5,7 @@ const path = require('node:path')
 require('./migrate.cjs').migrate(path.join(app.getPath('appData'),'Luma'), app.getPath('userData'))
 const key = 'CommandOrControl+Shift+Space'
 const mac = process.platform === 'darwin'
-let win = null, tray = null, cloud = null, lic = null, up = null, flow = null, ui = null, sys = null, typing = null, quitting = false, shortcut = false
+let win = null, tray = null, cloud = null, lic = null, up = null, flow = null, ui = null, sys = null, typing = null, double = null, hook = null, quitting = false, shortcut = false
 
 // Started at login: stay in the tray / menu bar until called.
 const hidden = process.argv.includes('--hidden') || (mac && app.getLoginItemSettings().wasOpenedAtLogin)
@@ -79,9 +79,38 @@ function setTyping(on) {
   if(lic && !lic.allowed('typing')){ ui?.notice('pro'); return false }
   if(!trusted()){ trusted(true); return false }
   try {
-    typing ??= require('./live.cjs').live({hook: require('uiohook-napi').uIOhook, sys, decide: (key, layout) => ui.typing(key, layout)})
+    typing ??= require('./live.cjs').live({hook: keyboard(), sys, decide: (key, layout) => ui.typing(key, layout)})
     typing.exclude(excludedApps)
     typing.start()
+  } catch (error) {
+    console.error('MovaKey: keyboard hook unavailable', error)
+    return false
+  }
+  paintTray()
+  return true
+}
+
+// The one keyboard hook, shared by typing correction and double Ctrl.
+const keyboard = () => hook ??= require('./hook.cjs').shared(require('uiohook-napi').uIOhook)
+
+// Double Ctrl: fix spelling and layout in place, on this device. On by
+// default where the system allows it; on a Mac only once access is granted.
+function setDouble(on, ask = true) {
+  if(!flow || !sys?.selectLine)return false
+  if(!on){ if(double?.on){ double.on = false; hook.stop() } paintTray(); return false }
+  if(double?.on)return true
+  if(!trusted(ask))return false
+  try {
+    const h = keyboard()
+    if(!double){
+      const tap = require('./tap.cjs').taps({onDouble: () => { if(!flow.busy && !ui.open) void flow.fix() }})
+      double = {on: false}
+      h.on('keydown', e => { if(double.on) tap.keydown(e) })
+      h.on('keyup', e => { if(double.on) tap.keyup(e) })
+      h.on('mousedown', () => { if(double.on) tap.mousedown() })
+    }
+    h.start()
+    double.on = true
   } catch (error) {
     console.error('MovaKey: keyboard hook unavailable', error)
     return false
@@ -97,6 +126,10 @@ function paintTray() {
   tray.setContextMenu(Menu.buildFromTemplate([
     {label: w.open, click: reveal},
     {label: `${flow ? w.fix : w.check} · ${accelerator}`, enabled: shortcut, click: ()=>void press()},
+    ...(flow && sys?.selectLine ? [{label: w.double, type: 'checkbox', checked: !!double?.on, click: item => {
+      const on = setDouble(item.checked)
+      win?.webContents.send('double', on)
+    }}] : []),
     ...(flow && sys?.type ? [{label: w.typing, type: 'checkbox', checked: !!typing?.on, click: item => {
       const on = setTyping(item.checked)
       win?.webContents.send('typing', on)
@@ -161,9 +194,10 @@ app.whenReady().then(()=>{
     return setShortcut(enabled)
   })
   ipcMain.handle('system',event=>fromWindow(event) ? {
-    everywhere: !!flow, typing: !!(flow && sys?.type), trusted: trusted(), login: app.getLoginItemSettings().openAtLogin, mac
+    everywhere: !!flow, typing: !!(flow && sys?.type), double: !!(flow && sys?.selectLine), trusted: trusted(), login: app.getLoginItemSettings().openAtLogin, mac
   } : null)
   ipcMain.handle('typing',(event,on)=>fromWindow(event) && typeof on==='boolean' ? setTyping(on) : false)
+  ipcMain.handle('double',(event,on,ask)=>fromWindow(event) && typeof on==='boolean' ? setDouble(on, ask!==false) : false)
   ipcMain.handle('license',async(event,action,value)=>{
     if(!fromWindow(event))return null
     try{
@@ -216,6 +250,7 @@ app.on('before-quit',()=>{
 })
 app.on('will-quit',()=>{
   typing?.stop()
+  setDouble(false)
   globalShortcut.unregisterAll()
   cloud?.stop()
   ui?.destroy()

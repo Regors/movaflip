@@ -204,3 +204,49 @@ test('translate fails or moves: nothing pasted, clipboard restored',async()=>{
   assert.equal(await everywhere({sys, ui, wait, translate: async () => { app.window = 'chrome'; return 'Hi' }}).run(), 'moved')
   assert.equal(app.value, 'Привіт')
 })
+
+// Double Ctrl: no card, the fix goes straight in.
+const fixer = (fixed = text => ({text: text.replace('Правед', 'Привет'), changes: [{}]})) => ({
+  notices: [],
+  fix: async text => fixed(text),
+  notice(code, caret, values) { this.notices.push(values ? [code, values.count] : code); return code }
+})
+const withLine = sys => Object.assign(sys, {selectLine() { /* set below per app */ }})
+
+test('double Ctrl: the line before the caret is fixed in place',async()=>{
+  const {app, sys} = desk({value: 'Ну і де ти?\nПравед, как дела'})
+  withLine(sys).selectLine = () => { app.log.push('selectLine'); app.start = app.value.lastIndexOf('\n') + 1 }
+  const ui = fixer()
+  assert.equal(await everywhere({sys, ui, wait}).fix(), 'fixed')
+  assert.equal(app.value, 'Ну і де ти?\nПривет, как дела')
+  assert.deepEqual(ui.notices, [['fixed', 1]])
+  assert.deepEqual(app.clip, {text: 'keep me', html: '<b>keep me</b>'})
+})
+
+test('double Ctrl: nothing to fix leaves the text and the caret alone',async()=>{
+  const {app, sys} = desk({value: 'Привет, как дела'})
+  withLine(sys).selectLine = () => { app.start = 0 }
+  const ui = fixer(text => ({text, changes: []}))
+  assert.equal(await everywhere({sys, ui, wait}).fix(), 'clean')
+  assert.equal(app.value, 'Привет, как дела')
+  assert.equal(app.start, app.end, 'the selection MovaKey made is gone')
+  assert.ok(!app.log.includes('paste'))
+})
+
+test('double Ctrl: an empty line does not move the caret',async()=>{
+  const {app, sys} = desk({value: 'abc\n'})
+  withLine(sys).selectLine = () => {}
+  assert.equal(await everywhere({sys, ui: fixer(), wait}).fix(), 'empty')
+  assert.ok(!app.log.includes('collapse'))
+})
+
+test('double Ctrl: a person\'s selection is fixed, password fields never',async()=>{
+  const {app, sys} = desk({value: 'Правед всім', start: 0, end: 6})
+  withLine(sys)
+  assert.equal(await everywhere({sys, ui: fixer(), wait}).fix(), 'fixed')
+  assert.equal(app.value, 'Привет всім')
+  const secret = desk({value: 'Правед', start: 0, end: 6})
+  secret.app.secure = true
+  assert.equal(await everywhere({sys: withLine(secret.sys), ui: fixer(), wait}).fix(), 'secure')
+  assert.deepEqual(secret.app.log, [])
+})

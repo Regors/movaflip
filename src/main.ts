@@ -14,7 +14,9 @@ declare global {
       ai:Assistant
       key: string, enable: (on:boolean)=>Promise<boolean>,
       receive:(callback:(text:string)=>void)=>void,
-      system?: ()=>Promise<{everywhere:boolean,typing:boolean,trusted:boolean,login:boolean,mac:boolean}|null>,
+      system?: ()=>Promise<{everywhere:boolean,typing:boolean,double?:boolean,trusted:boolean,login:boolean,mac:boolean}|null>,
+      double?: (on:boolean,ask?:boolean)=>Promise<boolean>,
+      onDouble?: (callback:(on:boolean)=>void)=>void,
       typing?: (on:boolean)=>Promise<boolean>,
       onTyping?: (callback:(on:boolean)=>void)=>void,
       login?: (on:boolean)=>Promise<boolean>,
@@ -441,6 +443,17 @@ if(native) {
     access.hidden=!system.everywhere||system.trusted
     button('access').onclick=async()=>{access.hidden=await native.access!()}
     window.addEventListener('focus',()=>void native.system!().then(s=>{if(s)access.hidden=!s.everywhere||s.trusted}))
+    // Double Ctrl: local spelling fix, on from the start. A Mac asks for
+    // access only when the person switches it on themselves.
+    const double=check('double')
+    $('#doubleRow').hidden=!system.double
+    const setDouble=async(on:boolean,ask=true)=>{
+      double.checked=on&&await native.double!(on,ask)
+      if(ask||double.checked)settings.setItem('double',String(double.checked))
+    }
+    double.onchange=()=>void setDouble(double.checked)
+    native.onDouble?.(on=>{double.checked=on;settings.setItem('double',String(on))})
+    if(system.double&&settings.getItem('double')!=='false')void setDouble(true,false)
     // Correction while typing: off until the person asks for it.
     const typing=check('typing')
     $('#typingRow').hidden=!system.typing

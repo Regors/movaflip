@@ -77,7 +77,49 @@ function everywhere({sys, ui, translate = null, wait = ms => new Promise(r => se
     }
   }
 
-  return {run, get busy() { return busy }}
+  // Double Ctrl: fix spelling and layout and finish the last word, with no
+  // card to choose from. The selection, or else the line before the caret.
+  // The application's own Undo takes it back, because it is one paste.
+  async function fix() {
+    if (busy) return 'busy'
+    busy = true
+    let saved = null, auto = false
+    try {
+      if (!await sys.released()) return ui.notice('keys')
+      if (sys.secure()) return ui.notice('secure')
+      saved = await sys.save()
+      const target = sys.foreground()
+      const caret = sys.caret()
+      let text = await grab()
+      if (!text) {
+        sys.selectLine()
+        text = await grab()
+        // Only a selection that exists can be collapsed without moving the caret.
+        auto = !!text
+      }
+      if (!text.trim()) return ui.notice('empty')
+      if (text.length > limit) return ui.notice('long')
+      const result = await ui.fix(text)
+      if (!result || result.text === text) return ui.notice('clean', caret)
+      if (sys.foreground() !== target) return ui.notice('moved')
+      const again = await grab()
+      if (again !== text) {
+        auto = false
+        return ui.notice('changed')
+      }
+      await sys.write(result.text)
+      sys.paste()
+      auto = false
+      await wait(sys.settle)
+      ui.notice('fixed', caret, {count: result.changes.length})
+      return 'fixed'
+    } finally {
+      if (auto) sys.collapse()
+      try { if (saved) await sys.restore(saved) } finally { busy = false }
+    }
+  }
+
+  return {run, fix, get busy() { return busy }}
 }
 
 module.exports = {everywhere, limit}

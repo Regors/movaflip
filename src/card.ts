@@ -9,8 +9,13 @@ import type {Language} from './engine.ts'
 import {t, translate, type Key} from './i18n/index.ts'
 import {targets} from './translate.ts'
 import {Typist, type Key as Press, type Action} from './typing.ts'
+import {fix, useKnown, warm} from './spell.ts'
+import {lexicon} from './known.ts'
+import ru from './known/ru.txt?raw'
+import uk from './known/uk.txt?raw'
+import en from './known/en.txt?raw'
 
-type Show = {mode: 'ask', text: string} | {mode: 'notice', code: string}
+type Show = {mode: 'ask', text: string} | {mode: 'notice', code: string, values?: Record<string, number>}
 declare global {
   interface Window {
     card: {
@@ -18,6 +23,7 @@ declare global {
       onKey: (callback: (key: 'up'|'down'|'apply') => void) => void,
       ready: (size: {width: number, height: number, count: number}) => void,
       choose: (text: string | {translate: string} | null) => void,
+      onFix: (callback: (text: string) => ReturnType<typeof fix> | null) => void,
       onTyping: (callback: (key: Press, layout: Language | null) => Action | null) => void
     }
   }
@@ -88,15 +94,17 @@ function choose(index: number) {
   window.card.choose(p.kind === 'translate' ? {translate: p.text} : p.text)
 }
 
-function notice(code: string, calm = false) {
+function notice(code: string, calm = false, values?: Record<string, number | string>) {
   list = []
-  const row = el('div', 'notice' + (calm ? ' calm' : ''), t(('notice.' + code) as Key))
+  const row = el('div', 'notice' + (calm ? ' calm' : ''), t(('notice.' + code) as Key, values))
   row.setAttribute('role', 'status')
   card.replaceChildren(row)
   report()
 }
 
-window.card.onShow(job => job.mode === 'ask' ? ask(job.text) : notice(job.code))
+const undo = navigator.platform.startsWith('Mac') ? '⌘Z' : 'Ctrl+Z'
+window.card.onShow(job => job.mode === 'ask' ? ask(job.text)
+  : notice(job.code, job.code === 'clean' || job.code === 'fixed', {...job.values, undo}))
 window.card.onKey(key => {
   if (!list.length) return
   if (key === 'apply') choose(on)
@@ -106,3 +114,13 @@ window.card.onKey(key => {
 // Correction while typing in other applications: decisions only, in memory.
 const typist = new Typist(settings)
 window.card.onTyping((key, layout) => typist.key(key, layout))
+
+// Double Ctrl in other applications: spelling, layout and the unfinished last
+// word, all on this device. The rarer-word lists load once; the index is
+// built while nobody waits.
+useKnown([lexicon(ru), lexicon(uk), lexicon(en)])
+window.card.onFix(text => {
+  const {prefer, ignored} = settings()
+  try { return fix(text, prefer, ignored) } catch { return null }
+})
+setTimeout(warm, 1500)
