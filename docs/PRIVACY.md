@@ -26,7 +26,7 @@ On macOS these modes need Accessibility permission (and typing mode also needs I
 
 ## MovaFlip AI
 
-For people without an AI account of their own, MovaFlip has its own: the MovaFlip server (a Cloudflare Worker) passes the text to OpenAI with the project’s key and returns the answer. It is used only after your “yes” for Double Ctrl, or when you choose “Translate”.
+For people without an AI account of their own, MovaFlip has its own: the MovaFlip server (a Cloudflare Worker) passes the text to OpenAI with the project’s key and returns the answer. It is used only after your “yes” for Double Ctrl, when you press an editor button (“Check”, “Shorter”, “Softer”, “Translate”; the first press asks once whether the fragment may go there), or when you choose “Translate”.
 
 - The server doesn’t store the text or the answer. It keeps only daily counters for the free allowance: a hash of the device, a salted hash of the network address, the number of characters and requests.
 - OpenAI processes the text under its API terms (API data isn’t used for training by default).

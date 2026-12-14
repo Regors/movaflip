@@ -12,6 +12,8 @@ The first thing people did with 0.6.0 was type a word it didn’t know. `pfgecnb
 - 🇺🇦 **The Ukrainian apostrophe.** `` g`znybwz `` → «п'ятниця», `` v`zcj `` → «м'ясо». Backticks around code are left alone.
 - 🔤 **Letters on punctuation keys.** Words with х, ж, б, ю, э, є, ї typed on `[ ; , . '` can now be fixed while typing: `cj[hfyb` → «сохрани».
 
+- 🤖 **The editor’s AI buttons work out of the box.** “Check”, “Shorter”, “Softer” and “Tips after a pause” used to need an AI account of your own; now they go through MovaFlip AI like Double Ctrl and translation. The first press asks once whether the fragment may be sent; your own OpenAI, Claude or Gemini stays an option in settings (“Your own AI”). The welcome dialog asking to connect a service no longer opens on first launch. The server has a new `/v1/edit`; with a server from before it, “Check” falls back to proofreading and “Shorter”/“Softer” to a better wording.
+
 ### 📏 Measured
 `node tools/lexicon.mjs`: 20,000 real forms per language that wordfreq has seen but the 45,000-word model lacks, typed in the wrong layout.
 
@@ -26,7 +28,7 @@ The first thing people did with 0.6.0 was type a word it didn’t know. `pfgecnb
 On every wordfreq token of 4–20 letters typed correctly (657,441 RU, 396,133 UK, 276,580 EN), hints went from 141 / 71 / 62 to 168 / 44 / 65. Many of the Russian ones are Ukrainian typed on a Russian keyboard (`мовы` → «мові»). One English token is replaced on its own: `tujhe` → «егору», which really is «егору» typed in the wrong layout. Everything else is unchanged: `tools/evaluate.mjs` 4,482 of 4,500 right and 0 wrong auto-fixes (automatic RU 1,292 → 1,283 and UK 1,296 → 1,284, because a rarer Ukrainian reading now offers a choice), `tools/phrases.mjs` and `tools/spelling.mjs` the same, 0 false hints on the live phrases. A 12,000-character text analysed from scratch: 25 → 38 ms; a key press re-reads only its line.
 
 ### 🧪 Tested
-- 112 Node tests (new: the automaton finds every form and nothing else, the reported words are recognised and fixed while typing, real words, names and code stay as typed, the apostrophe) and 15 browser tests. The engine tests now run with the dictionaries, as the app does.
+- 114 Node tests (new: the editor through MovaFlip AI with no account, /v1/edit and the fallback for an older server, the automaton finds every form and nothing else, the reported words are recognised and fixed while typing, real words, names and code stay as typed, the apostrophe) and 15 browser tests. The engine tests now run with the dictionaries, as the app does.
 
 ## 0.6.0 · 14 December 2026 · “MovaFlip”
 

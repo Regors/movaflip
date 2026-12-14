@@ -95,7 +95,7 @@ function licensing({file, config, device, now = Date.now, request = globalThis.f
       })
     } catch { throw new Error('network') }
     const result = await response.json().catch(() => ({}))
-    if (!response.ok) throw new Error(['unknown', 'devices', 'revoked', 'expired', 'limit', 'pro'].includes(result.error) ? result.error : 'server')
+    if (!response.ok) throw new Error(['unknown', 'devices', 'revoked', 'expired', 'limit', 'pro', 'route'].includes(result.error) ? result.error : 'server')
     return result
   }
 
@@ -158,7 +158,25 @@ function licensing({file, config, device, now = Date.now, request = globalThis.f
     return typeof out === 'string' ? {text: out, reason: typeof reason === 'string' ? reason : ''} : null
   }
 
-  return {status, allowed, activate, refresh, remove, cloud, translate, proofread, improve, token: () => saved.token ?? null}
+  // The editor's buttons (check, shorten, soften, layout): {text, reason},
+  // text empty when nothing should change. A server from before /v1/edit
+  // answers "route": check then falls back to proofreading, shorten and
+  // soften to a better wording, the layout choice to nothing.
+  async function edit(job) {
+    if (!cloud()) throw new Error('server')
+    const {task, text, language, options, before, after} = job
+    try {
+      const out = await call('/v1/edit', {token: valid(), device, task, text, language, options, before, after}, 20000)
+      return typeof out.text === 'string' ? {text: out.text, reason: typeof out.reason === 'string' ? out.reason : ''} : null
+    } catch (error) {
+      if (error.message !== 'route') throw error
+      if (task === 'check') { const fixed = await proofread(text); return fixed ? {text: fixed, reason: ''} : null }
+      if (task === 'shorten' || task === 'soften') return improve(text, language)
+      return null
+    }
+  }
+
+  return {status, allowed, activate, refresh, remove, cloud, translate, proofread, improve, edit, token: () => saved.token ?? null}
 }
 
 module.exports = {licensing, check, machine, publicKeyFrom, features, day}

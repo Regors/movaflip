@@ -264,7 +264,7 @@ test('interface language follows the system and can be changed',async()=>{
   await page.context().close()
 })
 
-test('licence: trial, a wrong key, an owner key; translation through MovaFlip Cloud',async()=>{
+test('licence: trial, a wrong key, an owner key; the editor through MovaFlip AI',async()=>{
   const page=await open({desktop:true})
   await page.addInitScript(()=>{
     const m=window.movaflip
@@ -298,10 +298,28 @@ test('licence: trial, a wrong key, an owner key; translation through MovaFlip Cl
   assert.equal(await page.isVisible('#licForm'),false)
   await page.click('#licRemove')
   await page.waitForFunction(()=>document.querySelector('#licState').textContent==='Безкоштовна версія')
-  // No own AI account, but a licence: only Translate is offered, through MovaFlip.
+  // No own AI account: MovaFlip AI is built in, so every button is there.
+  // The first request asks once whether the fragment may go to the cloud.
   await page.click('[data-page=editor]')
   assert.equal(await page.isVisible('#translate'),true)
-  assert.equal(await page.isVisible('#ask'),false)
+  assert.equal(await page.isVisible('#ask'),true)
+  assert.equal(await page.isVisible('#shorten'),true)
+  assert.equal(await page.textContent('#privacy'),'ШІ MovaFlip · на запит')
+  const dialogs=[]
+  page.on('dialog',d=>{dialogs.push(d.message());void (dialogs.length===1?d.dismiss():d.accept())})
+  await page.fill('textarea','Я пропаную зустрітися завтра.')
+  await page.click('#ask')
+  await page.waitForTimeout(100)
+  assert.equal(await page.evaluate(()=>window.__asked.length),0,'declined: nothing sent')
+  await page.click('#ask')
+  await page.waitForSelector('#response:not([hidden])')
+  assert.equal(await page.evaluate(()=>window.__asked.at(-1).task),'check')
+  assert.equal(dialogs.length,2)
+  assert.match(dialogs[0],/ШІ MovaFlip \(OpenAI\)/)
+  await page.click('[data-page=settings]')
+  assert.equal(await page.textContent('#accountTitle'),'ШІ MovaFlip')
+  assert.equal(await page.textContent('#manage'),'Свій ШІ')
+  await page.click('[data-page=editor]')
   await page.fill('textarea','Добрий день')
   await page.click('#translate')
   await page.waitForSelector('#response:not([hidden])')

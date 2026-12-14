@@ -1,5 +1,5 @@
 const {authorize}=require('./oauth.cjs')
-const {providers,verify,suggest}=require('./providers.cjs')
+const {providers,verify,suggest,validateJob}=require('./providers.cjs')
 const fs=require('node:fs')
 const path=require('node:path')
 
@@ -78,8 +78,20 @@ function assistant({app,safeStorage,shell,ipcMain},window,lic=null) {
       if(lic&&!lic.allowed('translate'))throw new Error('pro')
       if(!account&&lic?.cloud())return {result:await cloudTranslate(job.text,job.target)}
     }
-    if(!account)throw new Error('auth')
+    if(!account&&!lic?.cloud())throw new Error('auth')
     if(job?.auto && Date.now()-lastAuto<5000)throw new Error('slow')
+    if(!account){
+      // MovaFlip AI: the same checks as for the person's own service (length,
+      // private data in automatic tips), then the server.
+      if(!['check','shorten','soften','layout'].includes(job?.task))throw new Error('input')
+      validateJob(job)
+      if(job.auto)lastAuto=Date.now()
+      const out=await lic.edit(job)
+      const text=out?.text?.trim()
+      if(!text||text===job.text.trim())return {result:null}
+      if(job.task==='layout'&&!job.options.includes(text))throw new Error('format')
+      return {result:{text,reason:out.reason??''}}
+    }
     if(job?.auto)lastAuto=Date.now()
     active?.abort()
     const task=active=new AbortController()

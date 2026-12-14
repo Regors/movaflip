@@ -55,28 +55,39 @@ export function installAssistant(ai:Assistant,input:HTMLTextAreaElement,getTip:(
     $('replyText').textContent=''
     $('reason').textContent=''
   }
+  // MovaFlip AI is built in: with no account of one's own, the editor's
+  // buttons go through the MovaFlip server. The first time, the person is
+  // asked once whether the fragment may be sent there.
+  const service=()=>!!account||cloud
+  const serviceName=()=>account?names[account.id]:t('set.ai.cloud')
+  function agreed(){
+    if(account||localStorage.getItem('cloudConsent')==='true')return true
+    if(!confirm(t('editor.consent.cloud')))return false
+    localStorage.setItem('cloudConsent','true')
+    return true
+  }
   function paint(){
     const name=account?names[account.id]:''
-    $('autoRow').hidden=!account
+    $('autoRow').hidden=!service()
     // Translation in other applications: only with a service and the desktop
     // integration, and only once the person switches it on.
     $('appsRow').hidden=!(account||cloud)||document.documentElement.dataset.everywhere!=='true'
     if(!account&&!cloud)apps.checked=false
     localStorage.setItem('translateApps',String(apps.checked))
     $('appsInfo').textContent=t('set.apps.translate.note',{name:name||'MovaFlip',language:targets[to.value as keyof typeof targets]??''})
-    $('accountTitle').textContent=account?name:t('set.ai.none')
+    $('accountTitle').textContent=account?name:cloud?t('set.ai.cloud'):t('set.ai.none')
     $<HTMLImageElement>('accountLogo').src=account?logos[account.id]:mark
     $<HTMLImageElement>('replyLogo').src=account?logos[account.id]:mark
     $('accountLogo').classList.toggle('glyph',!!account)
-    $('accountInfo').textContent=account?t(account.via==='router'?'set.ai.router':'set.ai.direct'):t('set.ai.noneNote')
-    $('manage').textContent=t(account?'set.ai.change':'set.ai.connect')
-    $('manage').classList.toggle('primary',!account)
-    $('aiActions').hidden=!account&&!cloud
-    for(const id of ['ask','shorten','soften'])$(id).hidden=!account
-    $('count').hidden=!!account
-    $('privacy').lastElementChild!.textContent=account?t(live.checked?'status.live':'status.request',{name}):t('status.local')
-    $('privacy').classList.toggle('connected',!!account)
-    $('privacy').title=t(account?'status.tip.manage':'status.tip.connect')
+    $('accountInfo').textContent=account?t(account.via==='router'?'set.ai.router':'set.ai.direct'):cloud?t('set.ai.cloudNote'):t('set.ai.noneNote')
+    $('manage').textContent=t(account?'set.ai.change':cloud?'set.ai.own':'set.ai.connect')
+    $('manage').classList.toggle('primary',!service())
+    $('aiActions').hidden=!service()
+    for(const id of ['ask','shorten','soften'])$(id).hidden=!service()
+    $('count').hidden=service()
+    $('privacy').lastElementChild!.textContent=service()?t(live.checked?'status.live':'status.request',{name:serviceName()}):t('status.local')
+    $('privacy').classList.toggle('connected',service())
+    $('privacy').title=t(service()?'status.tip.manage':'status.tip.connect')
   }
   function selection(){
     choices.forEach(c=>{
@@ -137,6 +148,7 @@ export function installAssistant(ai:Assistant,input:HTMLTextAreaElement,getTip:(
   $('manage').onclick=$('privacy').onclick=open
   live.onchange=()=>{
     reset()
+    if(live.checked&&!agreed())live.checked=false
     localStorage.setItem('live',String(live.checked))
     paint()
   }
@@ -170,9 +182,10 @@ export function installAssistant(ai:Assistant,input:HTMLTextAreaElement,getTip:(
   void ai.status().then(status=>{
     account=status.account
     cloud=!!status.cloud
-    live.checked=!!account && localStorage.getItem('live')==='true'
+    live.checked=service() && localStorage.getItem('live')==='true' && (!!account||localStorage.getItem('cloudConsent')==='true')
     paint()
-    if(status.unreadable || (!account&&!localStorage.getItem('welcomeDone'))) open()
+    // With MovaFlip AI built in there is nothing to set up on first launch.
+    if(status.unreadable || (!account&&!cloud&&!localStorage.getItem('welcomeDone'))) open()
     if(status.unreadable)$('authError').textContent=t('err.storage')
   })
 
@@ -208,16 +221,17 @@ export function installAssistant(ai:Assistant,input:HTMLTextAreaElement,getTip:(
   }
   async function ask(task:Task,auto=false){
     reset()
-    if((!account&&!(task==='translate'&&cloud))||dialog.open||$('editor').hidden)return
+    if(!service()||dialog.open||$('editor').hidden)return
     const {job,start,end}=fragment(task,auto)
     if(!job.text || job.text.length>(task==='translate'?4000:320)){
       if(!auto)toast(t('err.input'))
       return
     }
     if(auto && job.task!=='layout' && (job.text.length>160||job.text.split(/\s+/).length<3))return
+    if(!auto&&!agreed())return
     const snapshot=input.value
     const seq=revision
-    const name=account?names[account.id]:'MovaFlip'
+    const name=serviceName()
     const view=$('response')
     $('use').hidden=true
     $('replyTitle').textContent=t('reply.thinking',{name})

@@ -120,7 +120,7 @@ MovaFlip never pastes if you changed the text or moved to another window while i
 | ↩️ **Undo by words** | <kbd>Ctrl</kbd>+<kbd>Z</kbd> brings back a word, not a letter |
 | 📖 **Dictionary** | Your names, brands and jargon, never “corrected” |
 | 🌍 **Translate** *(optional)* | 24 languages, in the editor and in the card in any app, in the same tone |
-| ✍️ **AI assistant** *(optional)* | “Check”, “Shorter”, “Softer” through OpenAI, Claude or Gemini. No cloud edit is applied without your click |
+| ✍️ **AI assistant** | “Check”, “Shorter”, “Softer” through the built-in MovaFlip AI, no setup; or your own OpenAI, Claude or Gemini. Asks once before sending; no cloud edit is applied without your click |
 | 🙅 **Exceptions** | Terminals, password managers, remote desktops and apps you choose get no fixes while typing |
 | 🗣️ **Interface** | Ukrainian, English, Russian and Kazakh, following your system |
 | 🔄 **Updates** | Downloads the new version, checks its checksum, installs on restart |
@@ -144,7 +144,7 @@ Every number here comes from a test you can run yourself.
 | Double Ctrl spelling | right word: **UK 92.4%**, **RU 92.6%**, **EN 95.5%**; **0** false fixes on the same words spelled right | `node tools/spelling.mjs`, 2,820 misspellings |
 | Double Ctrl speed | median **0.4–1.4 ms** per word, on your computer | same |
 | Real operating systems | Windows CI opens Notepad, presses real keys for all three modes and checks the text; macOS CI launches the app and the card | `.github/workflows/desktop.yml` |
-| Test suite | **112** Node tests, **15** browser tests | `npm test`, `npm run test:ui` |
+| Test suite | **114** Node tests, **15** browser tests | `npm test`, `npm run test:ui` |
 
 ## 🔒 Private by design
 

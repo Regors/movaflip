@@ -183,3 +183,48 @@ test('Paddle webhook: signed payment makes a licence; bad signature is refused',
   const page = await (await handle(new Request('https://x/thanks?txn=txn_1'), e, {now})).text()
   assert.match(page, /MOVA-[A-Z2-9-]{19}/)
 })
+
+test('server: the editor buttons through MovaFlip AI, for everyone; an older server falls back', async () => {
+  const e = {...env(), OPENAI_API_KEY: 'sk-test'}
+  let answer, seen
+  const fetcher = async (url, options) => { seen = JSON.parse(options.body); return Response.json({choices: [{message: {content: answer}}]}) }
+  let old = false
+  const l = licensing({file: temp(), config: {publicKey: '', server: 'https://x'}, device, now: () => 1e12,
+    request: async (url, options) => old && url.endsWith('/v1/edit') ? Response.json({error: 'route'}, {status: 404})
+      : handle(new Request(url, options), e, {now: 1e12, fetcher})})
+  answer = '{"text": "Я пропоную зустрітися завтра", "reason": "Дієслово"}'
+  assert.deepEqual(await l.edit({task: 'check', text: 'Я пропаную зустрітися завтра', language: 'uk'}), {text: 'Я пропоную зустрітися завтра', reason: 'Дієслово'})
+  assert.match(seen.messages[0].content, /Fix clear typos/)
+  assert.deepEqual(JSON.parse(seen.messages[1].content), {text: 'Я пропаную зустрітися завтра'})
+  answer = '{"text": "Коротше", "reason": ""}'
+  assert.equal((await l.edit({task: 'shorten', text: 'Дуже довгий текст', language: 'uk'})).text, 'Коротше')
+  assert.match(seen.messages[0].content, /shorter/)
+  // The layout choice comes back as one of the options, never anything else.
+  answer = '{"choice": 2, "reason": "контекст"}'
+  const layout = {task: 'layout', text: 'irjks', before: 'вчера я был около', after: '', options: ['школі', 'школы'], language: 'ru'}
+  assert.deepEqual(await l.edit(layout), {text: 'школы', reason: 'контекст'})
+  answer = '{"choice": 7}'
+  await assert.rejects(l.edit(layout), /server/)
+  await assert.rejects(l.edit({task: 'translate', text: 'hi'}), /server/)
+  await assert.rejects(l.edit({task: 'check', text: 'x'.repeat(321)}), /server/)
+  // A server from before /v1/edit: check becomes proofreading, shorten a better wording.
+  old = true
+  answer = 'Я пропоную'
+  assert.deepEqual(await l.edit({task: 'check', text: 'Я пропаную', language: 'uk'}), {text: 'Я пропоную', reason: ''})
+  assert.equal(await l.edit(layout), null)
+})
+
+test('the editor uses MovaFlip AI with no account of its own', async () => {
+  const {assistant} = await import('../desktop/assistant.cjs')
+  const handlers = {}, frame = {}, jobs = []
+  const lic = {cloud: () => true, allowed: () => true, edit: async job => { jobs.push(job); return {text: 'Я пропоную', reason: 'Опечатка'} }}
+  assistant({app: {getPath: () => os.tmpdir() + '/movaflip-none-' + Date.now()}, safeStorage: {isEncryptionAvailable: () => false},
+    shell: {}, ipcMain: {handle: (name, fn) => { handlers[name] = fn }}}, () => ({webContents: {mainFrame: frame}}), lic)
+  const ask = job => handlers['ai:ask']({senderFrame: frame}, job)
+  assert.equal((await handlers['ai:status']({senderFrame: frame})).cloud, true)
+  assert.deepEqual(await ask({task: 'check', text: 'Я пропаную', auto: false, language: 'uk'}), {result: {text: 'Я пропоную', reason: 'Опечатка'}})
+  assert.equal(jobs[0].task, 'check')
+  // Automatic tips never send private-looking text, even to MovaFlip AI.
+  assert.deepEqual(await ask({task: 'check', text: 'мій пароль qwerty123', auto: true, language: 'uk'}), {error: 'private'})
+  assert.equal(jobs.length, 1)
+})

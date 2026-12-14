@@ -1,6 +1,6 @@
 # MovaFlip licence server 🔑
 
-A small Cloudflare Worker with a D1 database. It runs **MovaFlip AI**: Double Ctrl proofreading and translation for everyone who downloaded MovaFlip, with the owner’s OpenAI key, which stays in the Worker’s secrets and never reaches the app. It also issues licence keys after payment, binds them to computers and lets the owner hand out gift keys. On Cloudflare’s free tier this is enough for thousands of people.
+A small Cloudflare Worker with a D1 database. It runs **MovaFlip AI**: Double Ctrl, the editor’s AI buttons and translation for everyone who downloaded MovaFlip, with the owner’s OpenAI key, which stays in the Worker’s secrets and never reaches the app. It also issues licence keys after payment, binds them to computers and lets the owner hand out gift keys. On Cloudflare’s free tier this is enough for thousands of people.
 
 ## How it fits together
 
@@ -14,7 +14,7 @@ MovaFlip ──MOVA-XXXX…───┘  ◀── MK1… token signed with Ed25
 - **Token** (`MK1.…`): the server’s answer: plan, name, expiry and computer hash, signed with the owner’s private key. The app holds only the public key. It checks the token offline but can’t forge one.
 - A token lasts 45 days and is refreshed weekly. MovaFlip works offline, and a revoked key stops working within days.
 - A key can be activated on N computers (3 by default). `reset` frees the seats.
-- **MovaFlip AI** (`/v1/proofread` for Double Ctrl, `/v1/translate`) calls OpenAI with `OPENAI_API_KEY` (or Anthropic with `ANTHROPIC_API_KEY` if there’s no OpenAI key). The app never sees the key, so it can’t be pulled out of the installer.
+- **MovaFlip AI** (`/v1/proofread` for Double Ctrl, `/v1/improve` for Double Ctrl on a selection, `/v1/edit` for the editor’s Check, Shorter, Softer and layout choice, `/v1/translate`) calls OpenAI with `OPENAI_API_KEY` (or Anthropic with `ANTHROPIC_API_KEY` if there’s no OpenAI key). The app never sees the key, so it can’t be pulled out of the installer.
 - **Who may use it, and how much** (all in `wrangler.toml`):
   - without a licence, the free tier: `FREE_CHARS` per device per day (20,000 by default, about five full fields) and `FREE_REQUESTS` requests; the same network address gets three times that, however many devices it claims; `FREE_CHARS = "0"` turns the free tier off;
   - with a licence: `DAILY_CHARS` per licence per day (200,000);
