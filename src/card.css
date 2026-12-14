@@ -1,4 +1,4 @@
-/* The card MovaKey shows over other applications: the editor's suggestion,
+/* The card MovaFlip shows over other applications: the editor's suggestion,
    as a short list. The window is transparent; only the card is drawn. */
 @import './style.css';
 html,body{background:transparent;margin:0;overflow:hidden}

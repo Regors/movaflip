@@ -1,5 +1,5 @@
 // Correction while typing in any application, as Punto Switcher does, but
-// with MovaKey's caution. Pure: physical keys in, decisions out. The desktop
+// with MovaFlip's caution. Pure: physical keys in, decisions out. The desktop
 // side listens to the keyboard, asks for the active layout, and carries out
 // the decision by erasing and typing. Nothing here is stored or logged; the
 // last few words live in memory only and are dropped at every break.

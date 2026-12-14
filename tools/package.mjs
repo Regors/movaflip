@@ -10,15 +10,15 @@ const [platform=process.platform,arch=process.arch] = process.argv.slice(2)
 // add the package by hand: npm install --no-save @koromix/koffi-<platform>-<arch>
 const native = `node_modules/@koromix/koffi-${platform}-${arch}`
 if (!existsSync(native)) {
-  console.error(`Missing ${native}: MovaKey for ${platform}-${arch} would fall back to manual copying.`)
-  if (!process.env.MOVAKEY_ALLOW_FALLBACK) process.exit(1)
+  console.error(`Missing ${native}: MovaFlip for ${platform}-${arch} would fall back to manual copying.`)
+  if (!process.env.MOVAFLIP_ALLOW_FALLBACK) process.exit(1)
 }
 const bundles = await packager({
-  name: 'MovaKey', dir: '.', out: 'release', platform, arch, overwrite:true,
-  appBundleId:'app.movakey.layout', appCategoryType:'public.app-category.productivity',
+  name: 'MovaFlip', dir: '.', out: 'release', platform, arch, overwrite:true,
+  appBundleId:'app.movaflip.layout', appCategoryType:'public.app-category.productivity',
   icon:'assets/icon', asar:{unpack:'**/*.node'}, prune:false,
   electronVersion:devDependencies.electron,
-  electronZipDir:process.env.MOVAKEY_ELECTRON_ZIPS ?? process.env.LUMA_ELECTRON_ZIPS,
+  electronZipDir:process.env.MOVAFLIP_ELECTRON_ZIPS ?? process.env.LUMA_ELECTRON_ZIPS,
   // Only what runs: the app, its pages, tray icons, licences, and koffi with
   // the native build for this platform (npm installs only the matching one).
   ignore: [/^\/(?!desktop(?:\/|$)|dist(?:\/|$)|assets(?:\/|$)|package\.json$|NOTICES\.md$|licenses(?:\/|$)|node_modules(?:\/|$))/,
@@ -31,7 +31,7 @@ const bundles = await packager({
 // flags, and only the bundled app.asar, checked against its hash. Signing
 // (later) seals this; until then it stops casual patching of the app files.
 for (const bundle of bundles) {
-  const binary = platform === 'darwin' ? path.join(bundle, 'MovaKey.app') : path.join(bundle, platform === 'win32' ? 'MovaKey.exe' : 'MovaKey')
+  const binary = platform === 'darwin' ? path.join(bundle, 'MovaFlip.app') : path.join(bundle, platform === 'win32' ? 'MovaFlip.exe' : 'MovaFlip')
   await flipFuses(binary, {
     version: FuseVersion.V1,
     resetAdHocDarwinSignature: platform === 'darwin',

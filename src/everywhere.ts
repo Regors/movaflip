@@ -1,4 +1,4 @@
-// What MovaKey offers for text taken from another application. Pure: the
+// What MovaFlip offers for text taken from another application. Pure: the
 // desktop side grabs the selection, this decides, the person chooses.
 import {analyzeText, convert, type Language, type Suggestion} from './engine.ts'
 

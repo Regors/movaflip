@@ -1,6 +1,6 @@
 # What people say about layout switchers 🔎
 
-*December 2026. Reviews, forums, the App Store and GitHub over recent years: Punto Switcher, Caramba Switcher, UaSwitch, TypeSwitcher, Keyboop, Lang Switcher, LangOver and others. What hurts, and what MovaKey does about it.*
+*December 2026. Reviews, forums, the App Store and GitHub over recent years: Punto Switcher, Caramba Switcher, UaSwitch, TypeSwitcher, Keyboop, Lang Switcher, LangOver and others. What hurts, and what MovaFlip does about it.*
 
 ## Key findings
 
@@ -12,7 +12,7 @@
 
 ## What we did about it
 
-| Pain | In MovaKey |
+| Pain | In MovaFlip |
 | --- | --- |
 | No Ukrainian (Caramba) | 🇺🇦 Ukrainian, English and Russian in one text, chosen by context |
 | Punto is dead on new macOS | Modern Electron, built and tested on macOS and Windows in CI |
@@ -28,11 +28,11 @@
 | False fixes on short words | Automatic only for unambiguous words of five letters or more; the rest are suggestions |
 | Typos, not just layout (0.5) | Double Ctrl: spelling, layout and the unfinished word for the whole field |
 
-## Who needs MovaKey
+## Who needs MovaFlip
 
 The pain appears wherever people write in two alphabets every day: Cyrillic (or another non-Latin script) plus English.
 
-| Market | Why | What MovaKey has now |
+| Market | Why | What MovaFlip has now |
 | --- | --- | --- |
 | 🇺🇦 Ukraine and the diaspora (Poland, Germany, Czechia…) | Ukrainian + English, often Russian too; Caramba doesn’t support Ukrainian | Fully: layouts and interface |
 | 🇰🇿 Kazakhstan | Kazakh, Russian and English daily | Interface in Kazakh and Russian; the Kazakh layout is planned |

@@ -19,4 +19,4 @@ html=html.replace("default-src 'self';","default-src 'none'; script-src 'sha256-
 const notices = ['NOTICES.md','licenses/wordfreq.md','licenses/Inter.txt','licenses/PlayfairDisplay.txt','licenses/Lucide.txt'].map(read).join('\n\n')
 html+='\n<!--\n'+notices.replaceAll('--','—')+'\n-->\n'
 mkdirSync('release',{recursive:true})
-writeFileSync('release/MovaKey.html',html)
+writeFileSync('release/MovaFlip.html',html)

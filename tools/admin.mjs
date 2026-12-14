@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// MovaKey owner tools. Run on your own computer, never in CI.
+// MovaFlip owner tools. Run on your own computer, never in CI.
 //
 //   node tools/admin.mjs keygen                      one time: make the signing key
 //   node tools/admin.mjs issue --plan owner --name "Автор"           offline key, forever
@@ -8,8 +8,8 @@
 //   node tools/admin.mjs list | revoke MOVA-… | reset MOVA-…
 //   node tools/admin.mjs discount --code SPRING25 --percent 25 --uses 100 --days 30
 //
-// The private key stays in ~/.movakey-admin/ (or MOVAKEY_KEY_FILE). The
-// server commands need MOVAKEY_ADMIN_TOKEN; discount needs PADDLE_API_KEY.
+// The private key stays in ~/.movaflip-admin/ (or MOVAFLIP_KEY_FILE). The
+// server commands need MOVAFLIP_ADMIN_TOKEN; discount needs PADDLE_API_KEY.
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -18,7 +18,7 @@ import {fileURLToPath} from 'node:url'
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const configFile = path.join(root, 'desktop/license-config.json')
-const keyFile = process.env.MOVAKEY_KEY_FILE || path.join(os.homedir(), '.movakey-admin', 'license-private.jwk')
+const keyFile = process.env.MOVAFLIP_KEY_FILE || path.join(os.homedir(), '.movaflip-admin', 'license-private.jwk')
 const config = JSON.parse(fs.readFileSync(configFile, 'utf8'))
 const [command, ...rest] = process.argv.slice(2)
 const flags = {}
@@ -38,8 +38,8 @@ export function sign(jwk, payload) {
 
 async function server(route, body) {
   if (!config.server) die('Немає адреси сервера в desktop/license-config.json (server).')
-  const token = process.env.MOVAKEY_ADMIN_TOKEN
-  if (!token) die('Задайте MOVAKEY_ADMIN_TOKEN — той самий, що в wrangler secret ADMIN_TOKEN.')
+  const token = process.env.MOVAFLIP_ADMIN_TOKEN
+  if (!token) die('Задайте MOVAFLIP_ADMIN_TOKEN — той самий, що в wrangler secret ADMIN_TOKEN.')
   const response = await fetch(config.server.replace(/\/$/, '') + route, {
     method: body ? 'POST' : 'GET',
     headers: {Authorization: 'Bearer ' + token, 'Content-Type': 'application/json'},
@@ -62,7 +62,7 @@ const commands = {
     console.log(`✓ Приватний ключ: ${keyFile}
   Зробіть резервну копію (наприклад, у менеджері паролів) і нікому не передавайте.
 ✓ Публічний ключ записано в desktop/license-config.json — закомітьте його.
-  З наступного релізу MovaKey почне перевіряти ліцензії (14 днів пробного періоду).
+  З наступного релізу MovaFlip почне перевіряти ліцензії (14 днів пробного періоду).
 Для сервера: npx wrangler secret put LICENSE_PRIVATE_KEY < "${keyFile}"`)
   },
   issue() {
@@ -75,7 +75,7 @@ const commands = {
       issued: now, expires: flags.days ? now + Number(flags.days) * day : null, device: null, renew: null
     })
     console.log(token)
-    console.error(`✓ ${plan}${flags.days ? ', ' + flags.days + ' дн.' : ', назавжди'}. Вставте в MovaKey → Налаштування → Ліцензія.`)
+    console.error(`✓ ${plan}${flags.days ? ', ' + flags.days + ' дн.' : ', назавжди'}. Вставте в MovaFlip → Налаштування → Ліцензія.`)
   },
   async gift() {
     const result = await server('/v1/admin/licenses', {plan: flags.plan ?? 'gift', name: flags.name, email: flags.email, days: flags.days, devices: flags.devices})
@@ -97,7 +97,7 @@ const commands = {
     const response = await fetch(base + '/discounts', {
       method: 'POST', headers: {Authorization: 'Bearer ' + key, 'Content-Type': 'application/json'},
       body: JSON.stringify({
-        description: 'MovaKey ' + flags.code, type: 'percentage', amount: String(flags.percent),
+        description: 'MovaFlip ' + flags.code, type: 'percentage', amount: String(flags.percent),
         code: String(flags.code).toUpperCase(), enabled_for_checkout: true,
         usage_limit: flags.uses ? Number(flags.uses) : null,
         expires_at: flags.days ? new Date(Date.now() + Number(flags.days) * day).toISOString() : null

@@ -1,4 +1,4 @@
-# 🛠️ How MovaKey works inside
+# 🛠️ How MovaFlip works inside
 
 The interface is plain TypeScript with no framework; the desktop shell is Electron. No magic, just a bit of statistics and a lot of tests.
 
@@ -16,12 +16,12 @@ The interface is plain TypeScript with no framework; the desktop shell is Electr
 | `src/typing.ts` | Fixing while typing: physical keys in, a “fix / put back” decision out |
 | `src/card.ts`, `card.html` | The card over other apps; also hosts the typist from `typing.ts` and the Double Ctrl fixer |
 | `src/i18n/` | Interface strings (uk, en, ru, kk) and `t()` with plurals through `Intl.PluralRules` |
-| `desktop/` | Electron: window, tray, autostart, `window.movakey`, safeStorage, OAuth PKCE, model adapters, migration from the old Luma name |
+| `desktop/` | Electron: window, tray, autostart, `window.movaflip`, safeStorage, OAuth PKCE, model adapters, migration from the old Luma name |
 | `desktop/system.cjs` | The system layer through koffi: Ctrl+A/C/V on the user’s behalf, held keys, window and caret, the layout and switching it, Unicode typing (user32 on Windows, CoreGraphics and Carbon on Mac) |
 | `desktop/everywhere.cjs` | Select and press: take the selection or the word before the caret, ask, check nothing changed, paste, restore the clipboard. `fix()`: Double Ctrl over the whole field, through the AI with consent or locally |
 | `desktop/tap.cjs`, `desktop/hook.cjs` | The Double Ctrl detector (two clean presses ≤300 ms with a gap ≤400 ms, no other keys or clicks) and one shared uiohook for typing mode and Double Ctrl |
 | `desktop/card.cjs` | The card window without focus; Tab, Enter, Esc and arrows are borrowed as global shortcuts only while the card is on screen |
-| `desktop/live.cjs` | Typing mode: uiohook-napi → `typing.ts` → erase and type; MovaKey’s own key presses don’t count |
+| `desktop/live.cjs` | Typing mode: uiohook-napi → `typing.ts` → erase and type; MovaFlip’s own key presses don’t count |
 | `desktop/selftest.cjs` | End-to-end check on a real OS in CI (Notepad on Windows) |
 | `tests/` | Node tests and browser tests (`tests/ui/`) in Chromium through Playwright |
 | `tools/` | Training and evaluating the model, benchmarks, building Electron and the standalone HTML |
@@ -80,7 +80,7 @@ The trained model is already in the repo. Python 3 with `wordfreq==3.1.1` is onl
 
 **Single words**: 4,482 right first guesses out of 4,500, 0 wrong auto-fixes, 45 hints on 30,000 out-of-dictionary words.
 
-An honest caveat: the phrases are built from the model’s vocabulary, so this is a test on familiar words. `tests/phrases.test.mjs` holds ~90 independent live phrases with slang, names, brands and commands, and there isn’t a single false hint on them. If you have examples of real mixed-language chat, [we need them badly](https://github.com/Regors/movakey/issues/new/choose).
+An honest caveat: the phrases are built from the model’s vocabulary, so this is a test on familiar words. `tests/phrases.test.mjs` holds ~90 independent live phrases with slang, names, brands and commands, and there isn’t a single false hint on them. If you have examples of real mixed-language chat, [we need them badly](https://github.com/Regors/movaflip/issues/new/choose).
 
 ## Working in other apps
 
@@ -89,7 +89,7 @@ Every mode is first tested against a simulation (`tests/everywhere.test.mjs`, `t
 - **Windows**: Notepad → selection → card → replace; then physical keys → fix while typing; then two real Ctrl taps → the whole field fixed;
 - **macOS**: launch, the native module, the card (CI has no Accessibility permission).
 
-Run the self-test locally with `MOVAKEY_SELFTEST=result.json npx electron .` (on Linux under `xvfb-run`, where only the card is checked).
+Run the self-test locally with `MOVAFLIP_SELFTEST=result.json npx electron .` (on Linux under `xvfb-run`, where only the card is checked).
 
 ## Building
 
@@ -99,4 +99,4 @@ npm run package -- darwin arm64
 npm run package -- darwin x64
 ```
 
-The output lands in `release/`. npm installs native modules (koffi, uiohook-napi) only for the current OS, so build each platform on that platform, as CI does. Installers: `npx electron-builder --prepackaged release/MovaKey-win32-x64 --win nsis` or `--prepackaged release/MovaKey-darwin-arm64/MovaKey.app --mac dmg` (settings in `electron-builder.yml`). To avoid downloading Electron every time, point `MOVAKEY_ELECTRON_ZIPS` at a folder of archives. Standalone HTML: `npm run build && node tools/portable.mjs`.
+The output lands in `release/`. npm installs native modules (koffi, uiohook-napi) only for the current OS, so build each platform on that platform, as CI does. Installers: `npx electron-builder --prepackaged release/MovaFlip-win32-x64 --win nsis` or `--prepackaged release/MovaFlip-darwin-arm64/MovaFlip.app --mac dmg` (settings in `electron-builder.yml`). To avoid downloading Electron every time, point `MOVAFLIP_ELECTRON_ZIPS` at a folder of archives. Standalone HTML: `npm run build && node tools/portable.mjs`.

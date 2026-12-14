@@ -1,5 +1,5 @@
 const {contextBridge, ipcRenderer} = require('electron')
-contextBridge.exposeInMainWorld('movakey',{
+contextBridge.exposeInMainWorld('movaflip',{
   ai: {
     status: ()=>ipcRenderer.invoke('ai:status'),
     connect: (id,via,key)=>ipcRenderer.invoke('ai:connect',id,via,key),

@@ -1,5 +1,5 @@
--- MovaKey licence server (Cloudflare D1). Apply with:
---   npx wrangler d1 execute movakey --remote --file server/schema.sql
+-- MovaFlip licence server (Cloudflare D1). Apply with:
+--   npx wrangler d1 execute movaflip --remote --file server/schema.sql
 CREATE TABLE IF NOT EXISTS licenses (
   key TEXT PRIMARY KEY,            -- MOVA-XXXX-XXXX-XXXX-XXXX, what the person types
   plan TEXT NOT NULL,              -- pro | gift | owner

@@ -1,4 +1,4 @@
-// End-to-end check on a real desktop, run by CI: MOVAKEY_SELFTEST=<result.json>.
+// End-to-end check on a real desktop, run by CI: MOVAFLIP_SELFTEST=<result.json>.
 // Everywhere: the native module loads and the card offers a fix.
 // On Windows also: type wrong-layout text into Notepad, select it, run the
 // real flow with the real card, accept with the card's key, read it back.
@@ -27,14 +27,14 @@ async function selftest(electron, out) {
         if (!ui.open) return
         clearInterval(poll)
         await sleep(250)
-        if (process.env.MOVAKEY_SELFTEST_SHOT) fs.writeFileSync(process.env.MOVAKEY_SELFTEST_SHOT, (await ui.shot()).toPNG())
+        if (process.env.MOVAFLIP_SELFTEST_SHOT) fs.writeFileSync(process.env.MOVAFLIP_SELFTEST_SHOT, (await ui.shot()).toPNG())
         ui.press('apply')
       }, 50)
     }
     accept()
     step('card', await ui.ask('Ghbdsn', null))
     if (process.platform === 'win32' && sys) {
-      const file = path.join(os.tmpdir(), 'movakey-selftest.txt')
+      const file = path.join(os.tmpdir(), 'movaflip-selftest.txt')
       fs.writeFileSync(file, 'Ghbdsn zr cghfdb')
       const notepad = spawn('notepad.exe', [file], {detached: true, stdio: 'ignore'})
       await sleep(2500)
@@ -53,7 +53,7 @@ async function selftest(electron, out) {
       await sleep(800)
 
       // Correction while typing: real key presses into an empty Notepad.
-      const blank = path.join(os.tmpdir(), 'movakey-typing.txt')
+      const blank = path.join(os.tmpdir(), 'movaflip-typing.txt')
       fs.writeFileSync(blank, '')
       spawn('notepad.exe', [blank], {detached: true, stdio: 'ignore'})
       await sleep(2500)
@@ -78,7 +78,7 @@ async function selftest(electron, out) {
       await sleep(800)
 
       // Double Ctrl: two real taps fix the whole field (no AI here: on the device).
-      const line = path.join(os.tmpdir(), 'movakey-double.txt')
+      const line = path.join(os.tmpdir(), 'movaflip-double.txt')
       fs.writeFileSync(line, '\ufeffДякую, пропаную дагавар')
       spawn('notepad.exe', [line], {detached: true, stdio: 'ignore'})
       await sleep(2500)

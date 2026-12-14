@@ -1,12 +1,12 @@
 # Installers from the app that tools/package.mjs already built:
-#   npx electron-builder --prepackaged release/MovaKey-win32-x64 --win nsis
-#   npx electron-builder --prepackaged release/MovaKey-darwin-arm64/MovaKey.app --mac dmg
-appId: app.movakey.layout
-productName: MovaKey
-copyright: MovaKey
+#   npx electron-builder --prepackaged release/MovaFlip-win32-x64 --win nsis
+#   npx electron-builder --prepackaged release/MovaFlip-darwin-arm64/MovaFlip.app --mac dmg
+appId: app.movaflip.layout
+productName: MovaFlip
+copyright: MovaFlip
 directories:
   output: release/installers
-artifactName: MovaKey-${version}-${os}-${arch}-setup.${ext}
+artifactName: MovaFlip-${version}-${os}-${arch}-setup.${ext}
 publish: null
 win:
   icon: assets/icon.ico
@@ -17,15 +17,15 @@ nsis:
   runAfterFinish: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: MovaKey
+  shortcutName: MovaFlip
   deleteAppDataOnUninstall: false
 mac:
   icon: assets/icon.icns
   category: public.app-category.productivity
   identity: null
 dmg:
-  artifactName: MovaKey-${version}-mac-${arch}.${ext}
-  title: MovaKey
+  artifactName: MovaFlip-${version}-mac-${arch}.${ext}
+  title: MovaFlip
   contents:
     - {x: 150, y: 190}
     - {x: 390, y: 190, type: link, path: /Applications}

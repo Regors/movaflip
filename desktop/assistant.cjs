@@ -136,9 +136,9 @@ function assistant({app,safeStorage,shell,ipcMain},window,lic=null) {
     if(!out?.text?.trim()||out.text.trim()===text.trim())return null
     return {text:out.text.trim(),reason:out.reason??''}
   }
-  // Where Double Ctrl's AI runs: the person's own service, MovaKey's cloud,
+  // Where Double Ctrl's AI runs: the person's own service, MovaFlip's cloud,
   // or nowhere (fix on the device).
-  const via=()=>account?'own':lic?.cloud()?'movakey':null
+  const via=()=>account?'own':lic?.cloud()?'movaflip':null
   return {stop,translate,proofread,improve,via,get connected(){return !!via()}}
 }
 module.exports={assistant}

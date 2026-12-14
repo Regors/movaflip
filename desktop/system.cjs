@@ -2,7 +2,7 @@
 // held modifier keys, the focused window and caret, secure input, and a
 // clipboard that is put back exactly as it was (text, HTML, RTF, image).
 // Windows uses user32, macOS CoreGraphics and Carbon, both through koffi.
-// Elsewhere there is no adapter and MovaKey falls back to manual copying.
+// Elsewhere there is no adapter and MovaFlip falls back to manual copying.
 
 // Electron 45's clipboard is asynchronous, like the web one. Saving every
 // item with every type it carries (raw OS formats included) and writing them
@@ -38,14 +38,14 @@ function windows(koffi) {
   const state = user32.func('int16_t __stdcall GetAsyncKeyState(int vk)')
   const foreground = user32.func('void* __stdcall GetForegroundWindow()')
   const thread = user32.func('uint32_t __stdcall GetWindowThreadProcessId(void* hwnd, void* pid)')
-  const RECT = koffi.struct('MovaKeyRect', {left: 'int32_t', top: 'int32_t', right: 'int32_t', bottom: 'int32_t'})
-  const INFO = koffi.struct('MovaKeyGuiThreadInfo', {
+  const RECT = koffi.struct('MovaFlipRect', {left: 'int32_t', top: 'int32_t', right: 'int32_t', bottom: 'int32_t'})
+  const INFO = koffi.struct('MovaFlipGuiThreadInfo', {
     cbSize: 'uint32_t', flags: 'uint32_t', hwndActive: 'void*', hwndFocus: 'void*', hwndCapture: 'void*',
     hwndMenuOwner: 'void*', hwndMoveSize: 'void*', hwndCaret: 'void*', rcCaret: RECT
   })
-  const POINT = koffi.struct('MovaKeyPoint', {x: 'int32_t', y: 'int32_t'})
-  const info = user32.func('bool __stdcall GetGUIThreadInfo(uint32_t thread, _Inout_ MovaKeyGuiThreadInfo *info)')
-  const toScreen = user32.func('bool __stdcall ClientToScreen(void* hwnd, _Inout_ MovaKeyPoint *point)')
+  const POINT = koffi.struct('MovaFlipPoint', {x: 'int32_t', y: 'int32_t'})
+  const info = user32.func('bool __stdcall GetGUIThreadInfo(uint32_t thread, _Inout_ MovaFlipGuiThreadInfo *info)')
+  const toScreen = user32.func('bool __stdcall ClientToScreen(void* hwnd, _Inout_ MovaFlipPoint *point)')
 
   const keyboard = user32.func('void* __stdcall GetKeyboardLayout(uint32_t thread)')
   const layouts = user32.func('int __stdcall GetKeyboardLayoutList(int count, _Out_ uint64_t *list)')
@@ -59,10 +59,10 @@ function windows(koffi) {
   // The program in front, as its file name ("windowsterminal.exe"),
   // remembered per window so typing does not ask the system on every word.
   let lastWindow = null, lastApp = ''
-  const KEYBDINPUT = koffi.struct('MovaKeyKeyboardInput', {wVk: 'uint16_t', wScan: 'uint16_t', dwFlags: 'uint32_t', time: 'uint32_t', dwExtraInfo: 'uintptr_t'})
+  const KEYBDINPUT = koffi.struct('MovaFlipKeyboardInput', {wVk: 'uint16_t', wScan: 'uint16_t', dwFlags: 'uint32_t', time: 'uint32_t', dwExtraInfo: 'uintptr_t'})
   // INPUT is a type and a union whose largest member is 32 bytes: 40 in all.
-  const INPUT = koffi.struct('MovaKeyInput', {type: 'uint32_t', ki: KEYBDINPUT, pad: koffi.array('uint8_t', 8)})
-  const send = user32.func('uint32_t __stdcall SendInput(uint32_t count, const MovaKeyInput *inputs, int size)')
+  const INPUT = koffi.struct('MovaFlipInput', {type: 'uint32_t', ki: KEYBDINPUT, pad: koffi.array('uint8_t', 8)})
+  const send = user32.func('uint32_t __stdcall SendInput(uint32_t count, const MovaFlipInput *inputs, int size)')
   const languages = {0x09: 'en', 0x19: 'ru', 0x22: 'uk'}
   const language = hkl => languages[Number(BigInt(hkl) & 0x3ffn)] ?? null
   const BACK = 0x08, UNICODE = 0x0004, INPUT_CHANGE = 0x0050
@@ -268,7 +268,7 @@ function system({clipboard, ClipboardItem}, platform = process.platform) {
     if (platform === 'win32') keys = windows(koffi)
     else if (platform === 'darwin') keys = mac(koffi)
   } catch (error) {
-    console.error('MovaKey: system keys unavailable', error)
+    console.error('MovaFlip: system keys unavailable', error)
   }
   if (!keys) return null
   return {...clipboardOf(clipboard, ClipboardItem), ...keys}

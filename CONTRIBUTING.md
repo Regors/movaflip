@@ -1,17 +1,17 @@
 # 🙌 How to help
 
-Right now the most valuable thing isn’t code, it’s **your examples**. MovaKey learns caution from real mistakes.
+Right now the most valuable thing isn’t code, it’s **your examples**. MovaFlip learns caution from real mistakes.
 
 ## 🐞 Found a problem
 
-[Open an issue](https://github.com/Regors/movakey/issues/new/choose) and pick a template:
+[Open an issue](https://github.com/Regors/movaflip/issues/new/choose) and pick a template:
 
-- **“MovaKey fixed it for nothing”**: the most important kind. A false hint is worse than a missed one.
-- **“MovaKey missed it”**: a word was typed in the wrong layout or misspelled, and nothing happened.
+- **“MovaFlip fixed it for nothing”**: the most important kind. A false hint is worse than a missed one.
+- **“MovaFlip missed it”**: a word was typed in the wrong layout or misspelled, and nothing happened.
 - **Bug**: something broke, froze or looks odd.
 - **Idea**: something you miss.
 
-Please **don’t paste anything personal**: passwords, addresses, numbers, work mail. A phrase that reproduces the problem is enough. Swap names for made-up ones, MovaKey won’t mind.
+Please **don’t paste anything personal**: passwords, addresses, numbers, work mail. A phrase that reproduces the problem is enough. Swap names for made-up ones, MovaFlip won’t mind.
 
 ## 🧑‍💻 Code
 

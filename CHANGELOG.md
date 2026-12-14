@@ -2,21 +2,28 @@
 
 Free-form, but honest. Only measured numbers.
 
-## 0.6.0 · 14 December 2026 · “MovaKey AI”
+## 0.6.0 · 14 December 2026 · “MovaFlip”
+
+MovaKey is now **MovaFlip**: the old name was taken in the App Store. Same mark, same engine, same people. Settings, the dictionary and the licence move over by themselves on first launch; a saved AI key of your own needs signing in again (the OS key store is tied to the app’s name).
 
 ### ✨ New
-- 🤖 **MovaKey AI, built in.** Double Ctrl and translation now use AI with no account of your own: the MovaKey server passes the text to OpenAI with the project’s key. The key lives only in the server’s secrets, never in the app, so it can’t be pulled out of the installer.
+- ⌨️ **Fixing as you type is on by default.** Type `ghbdsn` and a space, get «привіт». One switch in settings or the tray turns it off. On a Mac it starts once access is granted, without a surprise prompt.
+- ✍️ **Select a sentence, tap Ctrl twice: say it better.** The selection is fixed on your computer, then the AI suggests a clearer, more literate wording with a one-line why. Tab takes it, Esc keeps yours, and only the selection changes. A code editor’s whole-line copy isn’t mistaken for a selection.
+- 🤖 **MovaFlip AI, built in.** Double Ctrl and translation now use AI with no account of your own: the MovaFlip server passes the text to OpenAI with the project’s key. The key lives only in the server’s secrets, never in the app, so it can’t be pulled out of the installer.
 - 🤝 **The device drafts, the AI polishes.** Double Ctrl first fixes layout and sound-alike spelling on your computer, then the AI fixes what’s left: commas, agreement, English. On the live server: `Вчера мы ходили в кино фильм был интиресный но длиный` → «Вчера мы ходили в кино, фильм был интересный, но длинный»; `i think its a good idea lets do it tomorow` → «i think it's a good idea; let's do it tomorrow». Each took 1.4–2.2 s. Without the local draft, the model left «Пропаную вам дагавар» as is and turned `Ghbdtn, rfr ltkf?` into Ukrainian, so the order matters.
 - 🧾 **Fair limits.** Without a licence: a free daily allowance per device and per network address; with a licence, its own allowance; and a daily ceiling for everyone together that keeps the bill bounded.
 
+### 🐞 Fixed
+- Switching off “While typing” or “Double Ctrl” in settings didn’t reach the app until a restart. Now it stops at once.
+
 ### 🔒 Caution
-- Consent is still asked once, and the card names where the text goes: “your AI” or “MovaKey AI (OpenAI)”.
+- Consent is still asked once, and the card names where the text goes: “your AI” or “MovaFlip AI (OpenAI)”.
 - The server keeps no text, only daily counters (device hash, salted address hash, characters, requests).
 - The consent card no longer offers “Translate”.
 
 ### 🧪 Tested
 - 5 phrases through the deployed server, all fixed right (a small check, not a benchmark).
-- 101 Node tests: proofreading through OpenAI with the key sent only by the server, per-device, per-address and global limits, refusals before any model call, addresses stored only as hashes.
+- 107 Node tests and 15 browser tests (new: a selection improved and only it replaced, Esc keeps it, no AI fixes on the device, a whole-line copy isn’t a selection, the server’s improve answer and its refusals, MovaKey → MovaFlip migration). 101 of them before: proofreading through OpenAI with the key sent only by the server, per-device, per-address and global limits, refusals before any model call, addresses stored only as hashes.
 
 ## 0.5.0 · 13 December 2026 · “Double Ctrl”
 

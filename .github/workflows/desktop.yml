@@ -36,23 +36,23 @@ jobs:
         run: npm run build && node tools/package.mjs ${{ matrix.platform }} ${{ matrix.arch }}
       - name: Ad-hoc signature (Apple Silicon will not run unsigned code)
         if: matrix.platform == 'darwin'
-        run: codesign --force --deep --sign - release/MovaKey-darwin-arm64/MovaKey.app
+        run: codesign --force --deep --sign - release/MovaFlip-darwin-arm64/MovaFlip.app
       - name: Self-test on Windows (Notepad)
         if: matrix.platform == 'win32'
         timeout-minutes: 4
         shell: pwsh
         run: |
-          $env:MOVAKEY_SELFTEST = "$PWD\selftest.json"
-          $env:MOVAKEY_SELFTEST_SHOT = "$PWD\card.png"
-          $app = Start-Process -FilePath "release\MovaKey-win32-x64\MovaKey.exe" -PassThru
+          $env:MOVAFLIP_SELFTEST = "$PWD\selftest.json"
+          $env:MOVAFLIP_SELFTEST_SHOT = "$PWD\card.png"
+          $app = Start-Process -FilePath "release\MovaFlip-win32-x64\MovaFlip.exe" -PassThru
           if (-not $app.WaitForExit(120000)) { Stop-Process -Id $app.Id -Force }
           Get-Content selftest.json
       - name: Self-test on macOS
         if: matrix.platform == 'darwin'
         timeout-minutes: 4
         run: |
-          MOVAKEY_SELFTEST="$PWD/selftest.json" MOVAKEY_SELFTEST_SHOT="$PWD/card.png" \
-            release/MovaKey-darwin-arm64/MovaKey.app/Contents/MacOS/MovaKey
+          MOVAFLIP_SELFTEST="$PWD/selftest.json" MOVAFLIP_SELFTEST_SHOT="$PWD/card.png" \
+            release/MovaFlip-darwin-arm64/MovaFlip.app/Contents/MacOS/MovaFlip
           cat selftest.json
       - name: Check the self-test
         if: always()
@@ -61,15 +61,15 @@ jobs:
         shell: bash
         run: |
           if [ "${{ matrix.platform }}" = win32 ]; then
-            npx electron-builder --prepackaged release/MovaKey-win32-x64 --win nsis --x64
+            npx electron-builder --prepackaged release/MovaFlip-win32-x64 --win nsis --x64
           else
-            npx electron-builder --prepackaged release/MovaKey-darwin-arm64/MovaKey.app --mac dmg --arm64
+            npx electron-builder --prepackaged release/MovaFlip-darwin-arm64/MovaFlip.app --mac dmg --arm64
           fi
           ls release/installers
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: movakey-${{ matrix.platform }}-${{ matrix.arch }}
+          name: movaflip-${{ matrix.platform }}-${{ matrix.arch }}
           path: |
             release/installers/*.exe
             release/installers/*.dmg
@@ -100,20 +100,20 @@ jobs:
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
-          MOVAKEY_SIGNING_KEY: ${{ secrets.MOVAKEY_SIGNING_KEY }}
+          MOVAFLIP_SIGNING_KEY: ${{ secrets.MOVAFLIP_SIGNING_KEY }}
         run: |
           V=${GITHUB_REF_NAME#v}
           mkdir upload
-          cp release/MovaKey.html upload/MovaKey-$V-demo.html
+          cp release/MovaFlip.html upload/MovaFlip-$V-demo.html
           find artifacts -name '*.exe' -o -name '*.dmg' | xargs -I{} cp {} upload/
           (cd upload && sha256sum * > SHA256SUMS.txt)
           # Updates check this signature once the owner has a signing key.
-          if [ -n "$MOVAKEY_SIGNING_KEY" ]; then node tools/sign-sums.mjs upload/SHA256SUMS.txt; fi
+          if [ -n "$MOVAFLIP_SIGNING_KEY" ]; then node tools/sign-sums.mjs upload/SHA256SUMS.txt; fi
           ls -la upload
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" upload/* --clobber
           else
             gh release create "$GITHUB_REF_NAME" --prerelease \
-              --title "MovaKey $V$(sed -n 's/^title: //p' docs/releases/$GITHUB_REF_NAME.md | head -1)" \
+              --title "MovaFlip $V$(sed -n 's/^title: //p' docs/releases/$GITHUB_REF_NAME.md | head -1)" \
               --notes-file <(sed '/^title: /d' docs/releases/$GITHUB_REF_NAME.md) upload/*
           fi

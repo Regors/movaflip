@@ -17,10 +17,10 @@ test('versions: prereleases, patches, equal', () => {
 
 const installer = Buffer.from('MZ pretend installer')
 const hash = crypto.createHash('sha256').update(installer).digest('hex')
-function github({sums = `${hash}  MovaKey-0.4.0-win-x64-setup.exe\n`, sig = null, body = installer} = {}) {
-  const release = {tag_name: 'v0.4.0', html_url: 'https://github.com/Regors/movakey/releases/tag/v0.4.0', assets: [
-    {name: 'MovaKey-0.4.0-win-x64-setup.exe', browser_download_url: 'https://x/exe', size: body.length},
-    {name: 'MovaKey-0.4.0-mac-arm64.dmg', browser_download_url: 'https://x/dmg'},
+function github({sums = `${hash}  MovaFlip-0.4.0-win-x64-setup.exe\n`, sig = null, body = installer} = {}) {
+  const release = {tag_name: 'v0.4.0', html_url: 'https://github.com/Regors/movaflip/releases/tag/v0.4.0', assets: [
+    {name: 'MovaFlip-0.4.0-win-x64-setup.exe', browser_download_url: 'https://x/exe', size: body.length},
+    {name: 'MovaFlip-0.4.0-mac-arm64.dmg', browser_download_url: 'https://x/dmg'},
     {name: 'SHA256SUMS.txt', browser_download_url: 'https://x/sums'},
     ...(sig ? [{name: 'SHA256SUMS.txt.sig', browser_download_url: 'https://x/sig'}] : [])]}
   return async url => {
@@ -37,7 +37,7 @@ const app = () => {
 }
 
 test('picks the newest release with a file for this computer', () => {
-  const releases = [{tag_name: 'v0.5.0', assets: [{name: 'MovaKey-0.5.0-mac-arm64.dmg'}]}, {tag_name: 'v0.4.0', assets: [{name: 'MovaKey-0.4.0-win-x64-setup.exe'}, {name: 'SHA256SUMS.txt'}]}]
+  const releases = [{tag_name: 'v0.5.0', assets: [{name: 'MovaFlip-0.5.0-mac-arm64.dmg'}]}, {tag_name: 'v0.4.0', assets: [{name: 'MovaFlip-0.4.0-win-x64-setup.exe'}, {name: 'SHA256SUMS.txt'}]}]
   assert.equal(choose(releases, '0.3.0', 'win32', 'x64').version, '0.4.0')
   assert.equal(choose(releases, '0.4.0', 'win32', 'x64'), null)
 })
@@ -50,7 +50,7 @@ test('Windows: downloads, verifies, installs silently and restarts', async () =>
   assert.equal(state.status, 'ready')
   assert.equal(state.version, '0.4.0')
   assert.ok(u.install())
-  assert.deepEqual(spawned, [['MovaKey-0.4.0-win-x64-setup.exe', ['/S', '--force-run']]])
+  assert.deepEqual(spawned, [['MovaFlip-0.4.0-win-x64-setup.exe', ['/S', '--force-run']]])
 })
 
 test('a file that does not match its hash is thrown away', async () => {
@@ -63,7 +63,7 @@ test('a file that does not match its hash is thrown away', async () => {
 
 test('with a signing key the hash list must be signed by the owner', async () => {
   const {privateKey, publicKey} = crypto.generateKeyPairSync('ed25519')
-  const sums = `${hash}  MovaKey-0.4.0-win-x64-setup.exe\n`
+  const sums = `${hash}  MovaFlip-0.4.0-win-x64-setup.exe\n`
   const good = crypto.sign(null, Buffer.from(sums), privateKey).toString('base64url')
   const forged = crypto.sign(null, Buffer.from(sums), crypto.generateKeyPairSync('ed25519').privateKey).toString('base64url')
   const ok = await updater({app: app(), shell: {}, platform: 'win32', arch: 'x64', publicKey, request: github({sig: good})}).check({manual: true})

@@ -14,7 +14,7 @@ body:
     attributes:
       label: Version
       options:
-        - MovaKey.html in a browser
+        - MovaFlip.html in a browser
         - Windows
         - macOS
         - Built from source

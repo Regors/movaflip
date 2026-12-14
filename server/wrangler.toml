@@ -1,11 +1,11 @@
-# Cloudflare Worker for MovaKey licences. See server/README.md.
-name = "movakey-license"
+# Cloudflare Worker for MovaFlip licences. See server/README.md.
+name = "movaflip-license"
 main = "worker.js"
 compatibility_date = "2026-11-01"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "movakey"
+database_name = "movaflip"
 database_id = "REPLACE_WITH_ID_FROM_wrangler_d1_create"
 
 [vars]
@@ -13,7 +13,7 @@ DEVICES = "3"
 TRANSLATE_MODEL = "claude-haiku-4-5"   # used only when there is no OPENAI_API_KEY
 OPENAI_MODEL = "gpt-5.4-mini"
 DAILY_CHARS = "200000"     # per licence, per day
-# Free AI for everyone who downloaded MovaKey (no licence): per device and
+# Free AI for everyone who downloaded MovaFlip (no licence): per device and
 # per network address, per day. "0" turns the free tier off.
 FREE_CHARS = "20000"
 FREE_REQUESTS = "300"

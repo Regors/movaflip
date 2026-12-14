@@ -5,9 +5,21 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {migrate} from '../desktop/migrate.cjs'
 
-test('settings move from Luma to MovaKey once, the cloud key does not',()=>{
-  const root=mkdtempSync(join(tmpdir(),'movakey-'))
-  const legacy=join(root,'Luma'), target=join(root,'MovaKey')
+test('settings move from MovaKey to MovaFlip, and MovaKey wins over an older Luma',()=>{
+  const root=mkdtempSync(join(tmpdir(),'movaflip-'))
+  const target=join(root,'MovaFlip')
+  for(const [name,words] of [['MovaKey','["новіше"]'],['Luma','["старе"]']]){
+    mkdirSync(join(root,name,'Local Storage','leveldb'),{recursive:true})
+    writeFileSync(join(root,name,'Local Storage','leveldb','000003.log'),'ignored='+words)
+  }
+  for(const old of ['MovaKey','Luma'])if(migrate(join(root,old),target))break
+  assert.equal(readFileSync(join(target,'Local Storage','leveldb','000003.log'),'utf8'),'ignored=["новіше"]')
+  assert.equal(migrate(join(root,'Luma'),target),false)
+})
+
+test('settings move from Luma to MovaFlip once, the cloud key does not',()=>{
+  const root=mkdtempSync(join(tmpdir(),'movaflip-'))
+  const legacy=join(root,'Luma'), target=join(root,'MovaFlip')
   mkdirSync(join(legacy,'Local Storage','leveldb'),{recursive:true})
   writeFileSync(join(legacy,'Local Storage','leveldb','000003.log'),'ignored=["олег"]')
   writeFileSync(join(legacy,'assistant.bin'),'secret')

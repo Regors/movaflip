@@ -1,8 +1,9 @@
 const electron = require('electron')
 const {app, BrowserWindow, Menu, Tray, clipboard, globalShortcut, ipcMain, nativeImage, nativeTheme, session, shell, systemPreferences} = electron
 const path = require('node:path')
-// Luma was renamed to MovaKey: carry settings and the dictionary over once.
-require('./migrate.cjs').migrate(path.join(app.getPath('appData'),'Luma'), app.getPath('userData'))
+// Luma became MovaKey (0.2.1), MovaKey became MovaFlip (0.6.0): carry settings
+// and the dictionary over once, from the newest old folder there is.
+for (const old of ['MovaKey', 'Luma']) if (require('./migrate.cjs').migrate(path.join(app.getPath('appData'), old), app.getPath('userData'))) break
 const key = 'CommandOrControl+Shift+Space'
 const mac = process.platform === 'darwin'
 let win = null, tray = null, cloud = null, lic = null, up = null, flow = null, ui = null, sys = null, typing = null, double = null, hook = null, quitting = false, shortcut = false
@@ -13,7 +14,7 @@ const hidden = process.argv.includes('--hidden') || (mac && app.getLoginItemSett
 function open(show = true) {
   win = new BrowserWindow({
     width: 1160, height: 880, minWidth: 760, minHeight: 610, show,
-    title: 'MovaKey', backgroundColor: nativeTheme.shouldUseDarkColors ? '#16171c' : '#f8f5f0', autoHideMenuBar: true,
+    title: 'MovaFlip', backgroundColor: nativeTheme.shouldUseDarkColors ? '#16171c' : '#f8f5f0', autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       sandbox: true, contextIsolation: true, nodeIntegration: false,
@@ -22,7 +23,7 @@ function open(show = true) {
   })
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
   win.webContents.on('will-navigate',e=>e.preventDefault())
-  // Closing the window keeps MovaKey working in other applications.
+  // Closing the window keeps MovaFlip working in other applications.
   win.on('close',e=>{
     if(quitting || !tray)return
     e.preventDefault()
@@ -69,7 +70,7 @@ function setShortcut(enabled) {
   return enabled ? shortcut : true
 }
 
-// Programs the person asked MovaKey to leave alone while typing.
+// Programs the person asked MovaFlip to leave alone while typing.
 let excludedApps = []
 
 // Correction while typing (Punto-like). On by default where the system
@@ -85,14 +86,14 @@ function setTyping(on, ask = true) {
     typing.exclude(excludedApps)
     typing.start()
   } catch (error) {
-    console.error('MovaKey: keyboard hook unavailable', error)
+    console.error('MovaFlip: keyboard hook unavailable', error)
     return false
   }
   paintTray()
   return true
 }
 
-// Double Ctrl through the person's AI service, or MovaKey's cloud AI when
+// Double Ctrl through the person's AI service, or MovaFlip's cloud AI when
 // there is none (desktop/license-config.json → server): 'ask' until they answer the
 // card once, then 'on' or 'off' (also a switch in settings). null means
 // "fix on the device" (no service, declined, offline, an odd answer).
@@ -159,7 +160,7 @@ function setDouble(on, ask = true) {
     h.start()
     double.on = true
   } catch (error) {
-    console.error('MovaKey: keyboard hook unavailable', error)
+    console.error('MovaFlip: keyboard hook unavailable', error)
     return false
   }
   paintTray()
@@ -206,18 +207,18 @@ function makeTray() {
   const icon = nativeImage.createFromPath(path.join(__dirname, '../assets', mac ? 'trayTemplate.png' : 'tray.png'))
   if(mac)icon.setTemplateImage(true)
   tray = new Tray(icon)
-  tray.setToolTip('MovaKey')
+  tray.setToolTip('MovaFlip')
   if(!mac)tray.on('click', reveal)
   paintTray()
 }
 
-// One MovaKey at a time: a second launch brings the existing window forward
+// One MovaFlip at a time: a second launch brings the existing window forward
 // instead of competing for the global shortcut.
 if(!app.requestSingleInstanceLock()) app.quit()
 app.on('second-instance',reveal)
 
 app.whenReady().then(()=>{
-  if(process.env.MOVAKEY_SELFTEST)return require('./selftest.cjs').selftest(electron, process.env.MOVAKEY_SELFTEST)
+  if(process.env.MOVAFLIP_SELFTEST)return require('./selftest.cjs').selftest(electron, process.env.MOVAFLIP_SELFTEST)
   const {licensing, machine} = require('./license.cjs')
   lic = licensing({file: path.join(app.getPath('userData'), 'license.json'), config: require('./license-config.json'), device: machine()})
   void lic.refresh()
@@ -289,10 +290,10 @@ app.whenReady().then(()=>{
   if(hidden && mac)app.dock?.hide()
   app.on('activate',reveal)
 })
-// The tray keeps MovaKey alive; without one, closing the last window quits.
+// The tray keeps MovaFlip alive; without one, closing the last window quits.
 app.on('window-all-closed',()=>{if(!tray && !mac)app.quit()})
 app.on('before-quit',()=>{
-  // A downloaded update installs quietly as MovaKey quits (Windows).
+  // A downloaded update installs quietly as MovaFlip quits (Windows).
   if(!quitting && up?.state.status === 'ready') up.install({restart: false})
   quitting = true
 })

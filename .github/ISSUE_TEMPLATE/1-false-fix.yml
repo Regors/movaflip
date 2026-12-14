@@ -1,4 +1,4 @@
-name: "😬 MovaKey fixed it for nothing"
+name: "😬 MovaFlip fixed it for nothing"
 description: A hint or an automatic fix where everything was already right
 title: "False fix: "
 labels: ["false fix"]
@@ -19,7 +19,7 @@ body:
   - type: input
     id: suggestion
     attributes:
-      label: What MovaKey suggested
+      label: What MovaFlip suggested
       placeholder: "мі сщву"
     validations:
       required: true
@@ -41,7 +41,7 @@ body:
     attributes:
       label: Version
       options:
-        - MovaKey.html in a browser
+        - MovaFlip.html in a browser
         - Windows
         - macOS
         - Built from source

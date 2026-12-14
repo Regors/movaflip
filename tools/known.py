@@ -1,4 +1,4 @@
-# Words MovaKey's spelling fix must never "correct": every form wordfreq 3.1.1
+# Words MovaFlip's spelling fix must never "correct": every form wordfreq 3.1.1
 # has seen often enough (Zipf >= 1.7), front-coded in blocks of 64 so the app
 # can binary-search the text without unpacking 600 000 strings.
 #   pip install wordfreq==3.1.1 && python tools/known.py

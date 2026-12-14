@@ -2,7 +2,7 @@
 
 Twenty 3:2 cards for social media and the download page. The text on them is in Russian, because they were written for a Russian-speaking audience. The app screenshots on the cards come from an early version. Today’s interface is in Ukrainian (and three more languages), so fresh posts should use re-shot mockups. The photos stay.
 
-What MovaKey did with them
+What MovaFlip did with them
 - Six photos without text or mockups became the first-launch tour frames (`src/tour/`): morning coffee, a pool with flamingos, “oops”, croissants, a plane, confetti.
 - The “alimony” card (15) was dropped: a joke about other people’s money is a poor first impression.
 

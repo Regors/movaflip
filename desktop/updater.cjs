@@ -1,18 +1,18 @@
-// Updates from GitHub Releases. MovaKey checks quietly, downloads the new
+// Updates from GitHub Releases. MovaFlip checks quietly, downloads the new
 // installer in the background, verifies it and installs on restart — or
 // when the person quits. Every file is checked against SHA256SUMS.txt from
 // the same release; once the owner has a signing key (license-config.json
 // publicKey), that list must also carry the owner's Ed25519 signature
-// (SHA256SUMS.txt.sig, made in CI from the MOVAKEY_SIGNING_KEY secret).
+// (SHA256SUMS.txt.sig, made in CI from the MOVAFLIP_SIGNING_KEY secret).
 //
-// Windows: the one-click installer runs silently (/S) and starts MovaKey
+// Windows: the one-click installer runs silently (/S) and starts MovaFlip
 // again (--force-run). macOS: without Apple signing an app cannot replace
-// itself safely, so MovaKey offers the new DMG instead.
+// itself safely, so MovaFlip offers the new DMG instead.
 const crypto = require('node:crypto')
 const fs = require('node:fs')
 const path = require('node:path')
 
-const repo = 'Regors/movakey'
+const repo = 'Regors/movaflip'
 
 // 0.3.0 < 0.3.1 < 0.4.0-beta.1 < 0.4.0
 function newer(a, b) {
@@ -29,7 +29,7 @@ function newer(a, b) {
 }
 
 const assetName = (version, platform, arch) =>
-  platform === 'win32' ? `MovaKey-${version}-win-${arch}-setup.exe` : platform === 'darwin' ? `MovaKey-${version}-mac-${arch}.dmg` : null
+  platform === 'win32' ? `MovaFlip-${version}-win-${arch}-setup.exe` : platform === 'darwin' ? `MovaFlip-${version}-mac-${arch}.dmg` : null
 
 // The newest release with a file for this computer.
 function choose(releases, current, platform, arch) {
@@ -67,7 +67,7 @@ function updater({app, shell, spawn = require('node:child_process').spawn, reque
   const set = next => { state = {...state, ...next}; onChange(state); return state }
 
   async function get(url, type = 'json') {
-    const response = await request(url, {headers: {Accept: type === 'json' ? 'application/vnd.github+json' : 'application/octet-stream', 'User-Agent': 'MovaKey'},
+    const response = await request(url, {headers: {Accept: type === 'json' ? 'application/vnd.github+json' : 'application/octet-stream', 'User-Agent': 'MovaFlip'},
       signal: AbortSignal.timeout(type === 'file' ? 15 * 60000 : 20000)})
     if (!response.ok) throw new Error('network')
     return type === 'json' ? response.json() : type === 'text' ? response.text() : response
@@ -120,7 +120,7 @@ function updater({app, shell, spawn = require('node:child_process').spawn, reque
     return checking
   }
 
-  // Windows: silent install, then MovaKey starts again by itself.
+  // Windows: silent install, then MovaFlip starts again by itself.
   function install({restart = true} = {}) {
     if (state.status !== 'ready' || !state.file || !fs.existsSync(state.file)) return false
     spawn(state.file, ['/S', ...(restart ? ['--force-run'] : [])], {detached: true, stdio: 'ignore'}).unref()

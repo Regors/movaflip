@@ -1,4 +1,4 @@
-// MovaKey licence server: a Cloudflare Worker with a D1 database.
+// MovaFlip licence server: a Cloudflare Worker with a D1 database.
 // Activation binds a licence key to a computer and answers with a token
 // signed by the owner's Ed25519 key; the app checks it offline. Payments
 // (Paddle) create licences through the webhook; the owner creates gifts with
@@ -125,7 +125,7 @@ async function allowance(env, body, request, now) {
     const free = Number(env.FREE_CHARS ?? 20000)
     if (!free || typeof body.device !== 'string' || !/^[\w-]{16,64}$/.test(body.device)) return {error: 'pro', status: 403}
     const ip = request.headers.get('CF-Connecting-IP') || ''
-    const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', text.encode('movakey:' + ip)))].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('')
+    const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', text.encode('movaflip:' + ip)))].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('')
     const requests = Number(env.FREE_REQUESTS || 300)
     buckets.push({key: 'device:' + body.device, chars: free, requests})
     buckets.push({key: 'ip:' + hash, chars: Number(env.FREE_IP_CHARS || free * 3), requests: requests * 3})
@@ -205,11 +205,11 @@ const explain = {uk: 'Ukrainian', ru: 'Russian', en: 'English', kk: 'Kazakh'}
 // Double Ctrl on a selection: a better way to say it, with a short why.
 async function improve(env, body, now, request, fetcher) {
   const language = explain[body.language] ?? 'Ukrainian'
-  return cloud(env, body, now, request, fetcher, `You are MovaKey, an editor for Ukrainian, Russian and English. Rewrite the selected text so it reads better: clearer logic and word order, correct grammar and punctuation, natural and literate wording, the right register. Keep the meaning, every fact, name and number, the language of each sentence (never translate, never russify Ukrainian), and roughly the length. Don't add greetings, sign-offs or new content. If it already reads well, return it unchanged. ${untrusted} Return ONLY a JSON object {"text": "the improved text", "reason": "what you changed and why, in ${language}, up to 100 characters"}. If nothing needs changing, return the same text and an empty reason.`, true)
+  return cloud(env, body, now, request, fetcher, `You are MovaFlip, an editor for Ukrainian, Russian and English. Rewrite the selected text so it reads better: clearer logic and word order, correct grammar and punctuation, natural and literate wording, the right register. Keep the meaning, every fact, name and number, the language of each sentence (never translate, never russify Ukrainian), and roughly the length. Don't add greetings, sign-offs or new content. If it already reads well, return it unchanged. ${untrusted} Return ONLY a JSON object {"text": "the improved text", "reason": "what you changed and why, in ${language}, up to 100 characters"}. If nothing needs changing, return the same text and an empty reason.`, true)
 }
 
 async function proofread(env, body, now, request, fetcher) {
-  return cloud(env, body, now, request, fetcher, `You are MovaKey, a proofreader for Ukrainian, Russian and English. Proofread the whole text. Fix spelling, grammar, agreement, punctuation and words typed in the wrong keyboard layout (EN QWERTY vs UK/RU ЙЦУКЕН, e.g. "ghbdsn" means "привіт"). If the last word is clearly cut off, complete it. The languages may be mixed: keep every sentence in its own language, never translate, never russify Ukrainian. Keep meaning, tone, register, slang, names, brands, code, URLs, numbers, emoji, line breaks and formatting. Do not rephrase, reorder or improve style. If nothing needs fixing, return the text unchanged. ${untrusted} Reply with the corrected text only.`)
+  return cloud(env, body, now, request, fetcher, `You are MovaFlip, a proofreader for Ukrainian, Russian and English. Proofread the whole text. Fix spelling, grammar, agreement, punctuation and words typed in the wrong keyboard layout (EN QWERTY vs UK/RU ЙЦУКЕН, e.g. "ghbdsn" means "привіт"). If the last word is clearly cut off, complete it. The languages may be mixed: keep every sentence in its own language, never translate, never russify Ukrainian. Keep meaning, tone, register, slang, names, brands, code, URLs, numbers, emoji, line breaks and formatting. Do not rephrase, reorder or improve style. If nothing needs fixing, return the text unchanged. ${untrusted} Reply with the corrected text only.`)
 }
 
 // Paddle Billing webhook: "Paddle-Signature: ts=…;h1=…", HMAC-SHA256 of
@@ -262,11 +262,11 @@ async function thanks(env, url, now) {
   const txn = url.searchParams.get('txn') ?? ''
   const sub = url.searchParams.get('sub') ?? ''
   const license = await env.DB.prepare('SELECT key, created FROM licenses WHERE source = ? OR source = ?').bind('paddle:' + txn, 'paddle-sub:' + sub).first()
-  const html = body => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>MovaKey</title>
+  const html = body => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>MovaFlip</title>
 <style>body{font:16px/1.5 system-ui,sans-serif;background:#F8F5F0;color:#0D0E16;display:grid;place-items:center;min-height:100vh;margin:0}main{max-width:440px;padding:32px;text-align:center}code{display:block;font:600 20px ui-monospace,monospace;background:#fff;border-radius:12px;padding:16px;margin:16px 0;user-select:all}</style><main>${body}</main>`,
     {headers: {'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store'}})
-  if (!license || now - license.created > day) return html('<h1>Дякуємо!</h1><p>Ключ прийде на пошту від автора MovaKey. Якщо ні — напишіть у GitHub Issues.</p>')
-  return html(`<h1>Дякуємо! 💛</h1><p>Ваш ключ MovaKey:</p><code>${license.key}</code><p>Відкрийте MovaKey → Налаштування → Ліцензія й вставте його.</p>`)
+  if (!license || now - license.created > day) return html('<h1>Дякуємо!</h1><p>Ключ прийде на пошту від автора MovaFlip. Якщо ні — напишіть у GitHub Issues.</p>')
+  return html(`<h1>Дякуємо! 💛</h1><p>Ваш ключ MovaFlip:</p><code>${license.key}</code><p>Відкрийте MovaFlip → Налаштування → Ліцензія й вставте його.</p>`)
 }
 
 async function admin(env, request, url, now) {

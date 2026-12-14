@@ -35,11 +35,11 @@ export function installAssistant(ai:Assistant,input:HTMLTextAreaElement,getTip:(
   const apps=$<HTMLInputElement>('appsTranslate')
   apps.checked=localStorage.getItem('translateApps')==='true'
   apps.onchange=()=>paint()
-  window.addEventListener('movakey:system',()=>paint())
-  window.addEventListener('movakey:license',()=>void ai.status().then(status=>{cloud=!!status.cloud;paint()}))
+  window.addEventListener('movaflip:system',()=>paint())
+  window.addEventListener('movaflip:license',()=>void ai.status().then(status=>{cloud=!!status.cloud;paint()}))
   const choices=document.querySelectorAll<HTMLButtonElement>('[data-model]')
   let account:Account|null=null
-  // MovaKey Cloud: translation through the licence server, no own account.
+  // MovaFlip Cloud: translation through the licence server, no own account.
   let cloud=false
   let id:Provider='openai',via:Via='router'
   let authenticating=false,loginId=0,revision=0,timer=0,busy=false
@@ -63,7 +63,7 @@ export function installAssistant(ai:Assistant,input:HTMLTextAreaElement,getTip:(
     $('appsRow').hidden=!(account||cloud)||document.documentElement.dataset.everywhere!=='true'
     if(!account&&!cloud)apps.checked=false
     localStorage.setItem('translateApps',String(apps.checked))
-    $('appsInfo').textContent=t('set.apps.translate.note',{name:name||'MovaKey',language:targets[to.value as keyof typeof targets]??''})
+    $('appsInfo').textContent=t('set.apps.translate.note',{name:name||'MovaFlip',language:targets[to.value as keyof typeof targets]??''})
     $('accountTitle').textContent=account?name:t('set.ai.none')
     $<HTMLImageElement>('accountLogo').src=account?logos[account.id]:mark
     $<HTMLImageElement>('replyLogo').src=account?logos[account.id]:mark
@@ -217,7 +217,7 @@ export function installAssistant(ai:Assistant,input:HTMLTextAreaElement,getTip:(
     if(auto && job.task!=='layout' && (job.text.length>160||job.text.split(/\s+/).length<3))return
     const snapshot=input.value
     const seq=revision
-    const name=account?names[account.id]:'MovaKey'
+    const name=account?names[account.id]:'MovaFlip'
     const view=$('response')
     $('use').hidden=true
     $('replyTitle').textContent=t('reply.thinking',{name})

@@ -10,7 +10,7 @@ import {installTour} from './tour.ts'
 
 declare global {
   interface Window {
-    movakey?: {
+    movaflip?: {
       ai:Assistant
       key: string, enable: (on:boolean)=>Promise<boolean>,
       receive:(callback:(text:string)=>void)=>void,
@@ -82,7 +82,7 @@ function navigate(page:keyof typeof pages) {
   $('h1').textContent=pages[page][0]
   $('#subtitle').textContent=pages[page][1]
   $('.heading').classList.toggle('quiet',page==='editor')
-  document.title='MovaKey · '+pages[page][0]
+  document.title='MovaFlip · '+pages[page][0]
   if(page==='editor')place()
 }
 document.querySelectorAll<HTMLButtonElement>('[data-page]').forEach(el=>el.onclick=()=>navigate(el.dataset.page as keyof typeof pages))
@@ -410,7 +410,7 @@ $('#prefer').onkeydown=e=>{
 }
 paintPrefer()
 
-const native=window.movakey
+const native=window.movaflip
 $('#appsGroup').hidden=!native
 if(native) {
   $('#aiGroup').hidden=false
@@ -430,13 +430,13 @@ if(native) {
     settings.setItem('shortcut',String(shortcut.checked))
   }
   shortcut.onchange=()=>void setShortcut(shortcut.checked)
-  // Installed MovaKey works in other applications from the start; switching
+  // Installed MovaFlip works in other applications from the start; switching
   // it off is remembered.
   if(settings.getItem('shortcut')!=='false')void setShortcut(true)
   void native.system?.().then(system=>{
     if(!system)return
     document.documentElement.dataset.everywhere=String(system.everywhere)
-    window.dispatchEvent(new Event('movakey:system'))
+    window.dispatchEvent(new Event('movaflip:system'))
     if(system.everywhere){
       $('#shortcutTitle').textContent=t('set.everywhere')
       $('#shortcutInfo').textContent=t('set.everywhere.note',{key:native.key})
@@ -504,7 +504,7 @@ if(native) {
       form.hidden=l.state==='beta'||paid
       $('#licRemoveRow').hidden=!paid
       $('#licBuy').hidden=!l.buy||paid
-      window.dispatchEvent(new Event('movakey:license'))
+      window.dispatchEvent(new Event('movaflip:license'))
     }
     form.onsubmit=async e=>{
       e.preventDefault()

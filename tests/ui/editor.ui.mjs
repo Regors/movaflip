@@ -27,7 +27,7 @@ after(async()=>{await browser?.close();server?.close()})
 // that tests can edit the text while a request is in flight.
 const bridge=`
 window.__asked=[]
-window.movakey={key:'Ctrl + Shift + Space',enable:async()=>true,receive(){},ai:{
+window.movaflip={key:'Ctrl + Shift + Space',enable:async()=>true,receive(){},ai:{
   status:async()=>({account:{id:'claude',via:'router'}}),connect:async()=>({}),portal:async()=>({}),
   disconnect:async()=>({account:null}),cancel:async()=>{},
   ask:async job=>{window.__asked.push(job);await new Promise(r=>setTimeout(r,250));
@@ -215,10 +215,10 @@ test('the interface speaks Ukrainian everywhere',async()=>{
   assert.deepEqual(page.errors,[])
 })
 
-test('installed MovaKey works in other apps from the start, with plain settings',async()=>{
+test('installed MovaFlip works in other apps from the start, with plain settings',async()=>{
   const page=await open({desktop:true})
   await page.addInitScript(()=>{
-    const m=window.movakey
+    const m=window.movaflip
     window.__calls=[]
     m.enable=async on=>{window.__calls.push(['enable',on]);return true}
     m.system=async()=>({everywhere:true,typing:true,trusted:window.__trusted??false,login:false,mac:true})
@@ -264,10 +264,10 @@ test('interface language follows the system and can be changed',async()=>{
   await page.context().close()
 })
 
-test('licence: trial, a wrong key, an owner key; translation through MovaKey Cloud',async()=>{
+test('licence: trial, a wrong key, an owner key; translation through MovaFlip Cloud',async()=>{
   const page=await open({desktop:true})
   await page.addInitScript(()=>{
-    const m=window.movakey
+    const m=window.movaflip
     let state={state:'trial',pro:true,days:9,buy:'https://example.com/buy'}
     m.license=async(action,value)=>{
       if(action==='activate')return value.startsWith('MK1.')?(state={state:'owner',pro:true,name:'Автор',expires:null}):{...state,error:'format'}
@@ -282,7 +282,7 @@ test('licence: trial, a wrong key, an owner key; translation through MovaKey Clo
   await page.reload()
   await page.click('[data-page=settings]')
   assert.equal(await page.textContent('#licState'),'Пробний період')
-  assert.equal(await page.textContent('#upVersion'),'MovaKey 0.4.0')
+  assert.equal(await page.textContent('#upVersion'),'MovaFlip 0.4.0')
   assert.equal(await page.textContent('#upState'),'Версія 0.4.1 готова — встановиться під час перезапуску')
   await page.click('#upAction')
   await page.waitForFunction(()=>window.__update.includes('install'))
@@ -290,15 +290,15 @@ test('licence: trial, a wrong key, an owner key; translation through MovaKey Clo
   assert.equal(await page.isVisible('#licBuy'),true)
   await page.fill('#licKey','hello')
   await page.click('#licActivate')
-  await page.waitForSelector('text=Це не схоже на ключ MovaKey')
+  await page.waitForSelector('text=Це не схоже на ключ MovaFlip')
   await page.fill('#licKey','MK1.abc.def')
   await page.click('#licActivate')
-  await page.waitForFunction(()=>document.querySelector('#licState').textContent==='MovaKey Pro · власник')
+  await page.waitForFunction(()=>document.querySelector('#licState').textContent==='MovaFlip Pro · власник')
   assert.equal(await page.textContent('#licNote'),'Автор · назавжди')
   assert.equal(await page.isVisible('#licForm'),false)
   await page.click('#licRemove')
   await page.waitForFunction(()=>document.querySelector('#licState').textContent==='Безкоштовна версія')
-  // No own AI account, but a licence: only Translate is offered, through MovaKey.
+  // No own AI account, but a licence: only Translate is offered, through MovaFlip.
   await page.click('[data-page=editor]')
   assert.equal(await page.isVisible('#translate'),true)
   assert.equal(await page.isVisible('#ask'),false)

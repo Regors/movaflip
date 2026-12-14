@@ -74,7 +74,7 @@ function card({BrowserWindow, globalShortcut, ipcMain, screen}) {
   }
 
   // The page answers in a few milliseconds; if it never does, give up
-  // rather than leave MovaKey waiting with the shortcut dead.
+  // rather than leave MovaFlip waiting with the shortcut dead.
   const within = (promise, ms, fallback) => Promise.race([promise, new Promise(r => setTimeout(() => r(fallback), ms))])
 
   async function present(job, caret) {

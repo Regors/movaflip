@@ -8,7 +8,7 @@
 //           device|null, renew|null}
 //   device — bound to one computer by the server; null for owner-made keys.
 //   renew  — when a server-bound token should be refreshed; it stays valid
-//            until expires, so MovaKey keeps working offline meanwhile.
+//            until expires, so MovaFlip keeps working offline meanwhile.
 //
 // Without a public key in license-config.json the app is in open beta and
 // everything is unlocked. Honest limit: a client check can be patched out of
@@ -19,7 +19,7 @@ const fs = require('node:fs')
 
 const day = 86400000
 const plans = ['pro', 'gift', 'owner']
-// What a licence unlocks. The rest of MovaKey is free.
+// What a licence unlocks. The rest of MovaFlip is free.
 const features = ['typing', 'translate', 'cloud']
 
 function publicKeyFrom(text) {
@@ -46,7 +46,7 @@ function check(token, key, device, now) {
 }
 
 // A stable, private identifier of this computer: the OS machine id, hashed
-// with an app-specific salt so it means nothing outside MovaKey.
+// with an app-specific salt so it means nothing outside MovaFlip.
 function machine(platform = process.platform, run = require('node:child_process').execFileSync) {
   let raw = ''
   try {
@@ -54,7 +54,7 @@ function machine(platform = process.platform, run = require('node:child_process'
     else if (platform === 'darwin') raw = run('ioreg', ['-rd1', '-c', 'IOPlatformExpertDevice'], {encoding: 'utf8'}).match(/"IOPlatformUUID" = "([^"]+)"/)?.[1] ?? ''
     else raw = fs.readFileSync('/etc/machine-id', 'utf8').trim()
   } catch {}
-  return crypto.createHash('sha256').update('movakey-device:' + (raw || require('node:os').hostname())).digest('base64url').slice(0, 32)
+  return crypto.createHash('sha256').update('movaflip-device:' + (raw || require('node:os').hostname())).digest('base64url').slice(0, 32)
 }
 
 function licensing({file, config, device, now = Date.now, request = globalThis.fetch}) {
@@ -137,7 +137,7 @@ function licensing({file, config, device, now = Date.now, request = globalThis.f
     return status()
   }
 
-  // MovaKey's own cloud AI through the server, no AI account of one's own
+  // MovaFlip's own cloud AI through the server, no AI account of one's own
   // needed: the owner's key stays in the server's secrets. A licence on this
   // computer brings its allowance; without one the server's small free daily
   // allowance applies (it answers "limit" or "pro" when there is none).

@@ -1,8 +1,8 @@
 const fs = require('node:fs')
 const path = require('node:path')
 
-// Copy the old Luma data folder (settings, personal dictionary, window state)
-// into the new MovaKey one, once. The saved cloud key stays behind: the OS key
+// Copy an old data folder (Luma or MovaKey: settings, personal dictionary,
+// window state, licence) into the MovaFlip one, once. The saved cloud key stays behind: the OS key
 // store binds it to the old app name, so the person signs in again.
 function migrate(legacy, target) {
   if (fs.existsSync(path.join(target,'Local Storage')) || !fs.existsSync(legacy)) return false

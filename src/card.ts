@@ -73,7 +73,7 @@ function ask(text: string, consent: false | string = false) {
   if (!consent && localStorage.getItem('translateApps') === 'true' && to in targets)
     list.push({kind: 'translate', text: to, label: t('card.translate'), to: targets[to as keyof typeof targets]})
   card.replaceChildren()
-  if (consent) card.append(el('div', 'notice calm', t(consent === 'movakey' ? 'card.consent.cloud' : 'card.consent')))
+  if (consent) card.append(el('div', 'notice calm', t(consent === 'movaflip' ? 'card.consent.cloud' : 'card.consent')))
   if (!list.length) return notice('nothing', true)
   list.forEach((p, i) => {
     const option = el('button', 'option')

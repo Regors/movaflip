@@ -104,7 +104,7 @@ test('no selection: the word before the caret is taken, as Punto does',async()=>
   assert.deepEqual(ui.asked, ['Ghbdsn '])
 })
 
-test('Escape leaves the text alone and removes the selection MovaKey made',async()=>{
+test('Escape leaves the text alone and removes the selection MovaFlip made',async()=>{
   const {app, sys} = desk({value: 'Ghbdsn'})
   const ui = answer(() => null)
   assert.equal(await everywhere({sys, ui, wait}).run(), 'cancel')
@@ -247,7 +247,7 @@ test('double Ctrl: nothing to fix leaves the text alone, no paste',async()=>{
   const {app, sys} = field('Привет, как дела')
   assert.equal(await everywhere({sys, ui: fixer(text => ({text, changes: []})), wait}).fix(), 'clean')
   assert.equal(app.value, 'Привет, как дела')
-  assert.equal(app.start, app.end, 'the selection MovaKey made is gone')
+  assert.equal(app.start, app.end, 'the selection MovaFlip made is gone')
   assert.ok(!app.log.includes('paste'))
 })
 
