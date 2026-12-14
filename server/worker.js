@@ -216,9 +216,9 @@ async function proofread(env, body, now, request, fetcher) {
 // layout readings. Same rules as the person's own AI in desktop/providers.cjs.
 const edits = {
   check: 'Fix clear typos, grammar or incorrect keyboard layout only. Avoid stylistic edits. Leave ambiguous phrases alone.',
-  shorten: 'Make the text shorter while keeping all essential details and the register.',
-  soften: 'Make the wording more considerate and friendly without changing commitments.',
-  layout: 'Pick the intended keyboard layout using the surrounding context. Return ONLY {"choice":1,"reason":"..."}. Use a 1-based index into options. If uncertain, intentional slang, a name, or no change is needed, use choice 0.'
+  shorten: 'Rewrite the text noticeably shorter: drop filler, hedges and repetition, aim for about half the length when possible. Keep every essential fact, name and number and the register. Always return a shorter version unless the text is only a few words.',
+  soften: 'Rewrite the text to sound more polite, considerate and friendly. Keep the facts, requests and commitments. Always return a softened version unless it is already warm and polite.',
+  layout: '"text" was typed with the wrong keyboard layout (EN QWERTY vs UK/RU ЙЦУКЕН); "options" are its readings in other layouts, and "before"/"after" are the words around it. Pick the reading the person meant: the language and grammar of the context decide (e.g. Ukrainian context means the Ukrainian option). Return ONLY {"choice":1,"reason":"..."} with a 1-based index into options. Use choice 0 only for intentional slang, a name, or when no option fits the context.'
 }
 async function edit(env, body, now, request, fetcher) {
   const {task, text: input} = body
