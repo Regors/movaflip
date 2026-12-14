@@ -109,7 +109,8 @@ const languages = {uk: 'Ukrainian', en: 'English', ru: 'Russian', pl: 'Polish', 
   ja: 'Japanese', zh: 'Chinese (Simplified)', ko: 'Korean'}
 
 // Who pays for a cloud request, and how much is left today. A licence has
-// its own daily allowance. Without one, the free tier (FREE_CHARS > 0) counts
+// its own daily allowance. Without one, the free tier (FREE_CHARS, 20,000 by
+// default, "0" turns it off) counts
 // per device and per network address, so one person can't spend everyone's
 // share; GLOBAL_CHARS caps the whole day for everybody, whatever happens.
 // Addresses are stored only as a salted hash.
@@ -120,7 +121,7 @@ async function allowance(env, body, request, now) {
     if (error) return {error, status: 403}
     buckets.push({key: license.key, chars: Number(env.DAILY_CHARS || 200000)})
   } else {
-    const free = Number(env.FREE_CHARS || 0)
+    const free = Number(env.FREE_CHARS ?? 20000)
     if (!free || typeof body.device !== 'string' || !/^[\w-]{16,64}$/.test(body.device)) return {error: 'pro', status: 403}
     const ip = request.headers.get('CF-Connecting-IP') || ''
     const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', text.encode('movakey:' + ip)))].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('')
@@ -128,7 +129,8 @@ async function allowance(env, body, request, now) {
     buckets.push({key: 'device:' + body.device, chars: free, requests})
     buckets.push({key: 'ip:' + hash, chars: Number(env.FREE_IP_CHARS || free * 3), requests: requests * 3})
   }
-  if (Number(env.GLOBAL_CHARS || 0)) buckets.push({key: 'all', chars: Number(env.GLOBAL_CHARS)})
+  // On by default, so a Worker made by hand in the dashboard is bounded too.
+  buckets.push({key: 'all', chars: Number(env.GLOBAL_CHARS ?? 2000000)})
   return {buckets}
 }
 

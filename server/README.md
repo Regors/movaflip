@@ -31,6 +31,17 @@ Any check inside an app on the user’s computer can be cut out by someone deter
 4. Value on the server: MovaKey AI checks the licence and the limits where the code can’t be reached.
 5. **The code is public for now.** Anyone who can build Electron can build MovaKey without the check. Before selling, we recommend making the main repository private and keeping a public one for releases, issues and the blog.
 
+## Turning on MovaKey AI in the browser, no terminal (~15 minutes)
+
+1. Sign up at dash.cloudflare.com (free).
+2. **Storage & Databases → D1 → Create database**, name `movakey`. Open it → **Console**, paste the contents of `schema.sql`, run.
+3. **Workers & Pages → Create → Start with Hello World**, name `movakey`, **Deploy**. Then **Edit code**, replace everything with the contents of `worker.js`, **Deploy**.
+4. The Worker → **Settings → Bindings → Add → D1 database**: variable name `DB`, database `movakey`.
+5. **Settings → Variables and Secrets → Add**, type **Secret**, name `OPENAI_API_KEY`, value: your OpenAI key. **Deploy**.
+6. Copy the Worker’s address (`https://movakey.<name>.workers.dev`) into `desktop/license-config.json` → `server` and release.
+
+Without variables the defaults apply: 20,000 free characters per device per day, 2,000,000 for everyone together.
+
 ## Turning on MovaKey AI for everyone (once, ~10 minutes)
 
 You need a Cloudflare account (free), Node.js and an OpenAI API key. **Never put the key in the code, in `wrangler.toml` or in a commit.** It goes only into the Worker’s secrets:
