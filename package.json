@@ -2,7 +2,7 @@
   "name": "movaflip",
   "productName": "MovaFlip",
   "private": true,
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "The keyboard assistant for Ukrainian, English and Russian: fixes the wrong layout, spelling and unfinished words in any app",
   "main": "desktop/main.cjs",
   "type": "module",

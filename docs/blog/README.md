@@ -4,6 +4,7 @@ How we teach an app to doubt, what we measured and where we were wrong. Short, h
 
 | Date | Post |
 | --- | --- |
+| 14 December 2026 | [📚 Every word: why «запусти» didn’t work, and now does](2026-12-14-every-word.md) |
 | 14 December 2026 | [👋 Hello, MovaFlip: a new name, fixing as you type, and “say it better”](2026-12-14-hello-movaflip.md) |
 | 13 December 2026 | [⌃⌃ Double Ctrl: how we taught MovaKey to understand «дагавар»](2026-12-13-double-ctrl.md) |
 | 12 December 2026 | [🌍 In your language: what we learned from other people’s reviews](2026-12-12-your-language.md) |

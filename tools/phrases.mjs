@@ -1,6 +1,7 @@
 // Phrase-level check without Python: deterministic pseudo-random phrases from
 // the bundled model. Measures whole-phrase recovery for text typed in the wrong
 // layout, and suggestions on correct mixed RU/UK/EN text (false alarms).
+import './dictionaries.mjs'
 import {analyze,convert,languages} from '../src/engine.ts'
 import data from '../src/model.json' with {type:'json'}
 

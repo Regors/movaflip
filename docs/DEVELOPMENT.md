@@ -8,6 +8,7 @@ The interface is plain TypeScript with no framework; the desktop shell is Electr
 | --- | --- |
 | `src/engine.ts` | The layout engine: `convert`, `analyze`, `analyzeText`. Pure functions with no DOM, UTF-16 positions |
 | `src/model.json` | Frequencies of 45,000 words per language and letter-trigram probabilities. Generated; the format is in `tools/train.py` |
+| `src/lexicon.ts`, `src/lexicon/*.txt`, `src/dictionaries.ts` | Every form of every word from the LibreOffice Hunspell dictionaries (1,420,058 RU, 3,149,231 UK, 77,976 EN), packed as a minimal automaton by `tools/lexicon.py` (`--check` verifies 1,500 forms per language against Hunspell through spylls). The layout engine uses them for rarer forms the model lacks; benchmark `node tools/lexicon.mjs` |
 | `src/spell.ts`, `src/known.ts`, `src/known/*.txt` | Double Ctrl: spelling by word skeleton, weighted Damerau–Levenshtein, frequency and sentence language; layout through `analyze`; finishing the last word. `known/*.txt` holds 662,039 real word forms (wordfreq, Zipf ≥ 1.7, front-coded in blocks of 64, built by `tools/known.py`) |
 | `src/editing.ts` | Editor rules: the unfinished word, picking the hint at the caret, carrying “Keep” across edits, undo step boundaries |
 | `src/main.ts` | The editor, hint card, history, dictionary, settings |
@@ -68,7 +69,7 @@ One key press in Chromium (headless, Linux):
 
 ## Measuring quality
 
-The trained model is already in the repo. Python 3 with `wordfreq==3.1.1` is only needed to retrain (`python3 tools/train.py`) and to evaluate single words (`node tools/evaluate.mjs`). Set the interpreter path with `PYTHON`.
+The trained model is already in the repo. Python 3 with `wordfreq==3.1.1` is only needed to retrain (`python3 tools/train.py`) and to evaluate single words (`node tools/evaluate.mjs`) and rarer words (`node tools/lexicon.mjs`). Rebuilding the dictionaries (`python3 tools/lexicon.py`) downloads the pinned LibreOffice files and takes about a minute. Set the interpreter path with `PYTHON`.
 
 **Whole phrases**: `node tools/phrases.mjs`, no Python. 1,000 phrases of 3–6 frequent words per language typed in the wrong layout, and 1,000 correct mixed phrases:
 

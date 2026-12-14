@@ -2,6 +2,32 @@
 
 Free-form, but honest. Only measured numbers.
 
+## 0.6.1 · 14 December 2026 · “Every word”
+
+The first thing people did with 0.6.0 was type a word it didn’t know. `pfgecnb`, meant as «запусти», stayed `pfgecnb`. The layout engine knew only the 45,000 most frequent words per language, and imperatives, rarer cases and longer verbs didn’t make the cut. Now it knows every form of every word. The story is on the [blog](docs/blog/2026-12-14-every-word.md).
+
+### ✨ New
+- 📚 **Full dictionaries for all three languages.** Every form of every word from the open LibreOffice Hunspell dictionaries: **1,420,058** Russian, **3,149,231** Ukrainian and **77,976** English forms, packed as a minimal automaton: 3.5 MB in the app, a lookup takes under a microsecond. `pfgecnb` → «запусти», `gthtpfuhepb` → «перезагрузи», `pfntktajyeq` → «зателефонуй», `pfdfynf;` → «завантаж», `j,yjdb` → «обнови».
+- ⌨️ **Fixed as you type, too.** Such a word is replaced on its own after the space only when the Latin letters are clearly not English, the result reads clearly as Russian or Ukrainian, and the typed text isn’t a word in any of the three dictionaries. Otherwise it is a hint.
+- 🇺🇦 **The Ukrainian apostrophe.** `` g`znybwz `` → «п'ятниця», `` v`zcj `` → «м'ясо». Backticks around code are left alone.
+- 🔤 **Letters on punctuation keys.** Words with х, ж, б, ю, э, є, ї typed on `[ ; , . '` can now be fixed while typing: `cj[hfyb` → «сохрани».
+
+### 📏 Measured
+`node tools/lexicon.mjs`: 20,000 real forms per language that wordfreq has seen but the 45,000-word model lacks, typed in the wrong layout.
+
+| | 0.6.0 | 0.6.1 |
+| --- | ---: | ---: |
+| Recognised, RU | 2.6% | **95.7%** |
+| Recognised, UK | 3.6% | **93.3%** |
+| Recognised, EN | 0% | **97.7%** |
+| Replaced on their own while typing, RU / UK | 0.1% / 0.2% | **77.0% / 75.7%** |
+| Wrong automatic replacements, RU / UK / EN | 5 / 32 / 0 | **0 / 0 / 0** |
+
+On every wordfreq token of 4–20 letters typed correctly (657,441 RU, 396,133 UK, 276,580 EN), hints went from 141 / 71 / 62 to 168 / 44 / 65. Many of the Russian ones are Ukrainian typed on a Russian keyboard (`мовы` → «мові»). One English token is replaced on its own: `tujhe` → «егору», which really is «егору» typed in the wrong layout. Everything else is unchanged: `tools/evaluate.mjs` 4,482 of 4,500 right and 0 wrong auto-fixes (automatic RU 1,292 → 1,283 and UK 1,296 → 1,284, because a rarer Ukrainian reading now offers a choice), `tools/phrases.mjs` and `tools/spelling.mjs` the same, 0 false hints on the live phrases. A 12,000-character text analysed from scratch: 25 → 38 ms; a key press re-reads only its line.
+
+### 🧪 Tested
+- 112 Node tests (new: the automaton finds every form and nothing else, the reported words are recognised and fixed while typing, real words, names and code stay as typed, the apostrophe) and 15 browser tests. The engine tests now run with the dictionaries, as the app does.
+
 ## 0.6.0 · 14 December 2026 · “MovaFlip”
 
 MovaKey is now **MovaFlip**: the old name was taken in the App Store. Same mark, same engine, same people. Settings, the dictionary and the licence move over by themselves on first launch; a saved AI key of your own needs signing in again (the OS key store is tied to the app’s name).

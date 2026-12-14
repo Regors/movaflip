@@ -3,7 +3,7 @@ import model from './model.json' with { type: 'json' }
 export const languages = ['en','ru','uk'] as const
 export type Language = typeof languages[number]
 export type Target = Language | 'auto'
-type Candidate = { from: Language, to: Language, text: string, score: number }
+type Candidate = { from: Language, to: Language, text: string, score: number, rare?: boolean }
 export type Suggestion = {
   start: number, end: number, original: string, replacement: string,
   from: Language, to: Language, alternatives: Candidate[], safe: boolean
@@ -28,7 +28,25 @@ function frequency(text: string, lang: Language) {
   return Object.hasOwn(words,text) ? words[text] : 0
 }
 
+// The full dictionaries (src/lexicon/, every form of every word) and the lists
+// of forms people actually write (src/known/). The model above knows the 45,000
+// most frequent words per language; these let a rarer form such as «запусти»
+// be recognised too. Without them the engine works on the model alone.
+type Lookup = (word: string) => boolean
+let dictionary: Partial<Record<Language, Lookup>> = {}
+let seen: Partial<Record<Language, Lookup>> = {}
+export function useLexicon(full: Partial<Record<Language, Lookup>>, known: Partial<Record<Language, Lookup>> = {}) {
+  dictionary = full
+  seen = known
+  cache.clear(); quiet.clear(); lines.clear()
+}
+// A dictionary word is never a layout mistake, whatever it turns into.
+const isWord = (text: string) => languages.some(l => dictionary[l]?.(text))
+const real = (text: string, lang: Language) => !!(dictionary[lang]?.(text) || seen[lang]?.(text))
+
 function likelihood(word: string, lang: Language) {
+  // The model has no apostrophes: «м'ясо» reads as «мясо».
+  if (lang === 'uk' && word.includes("'")) word = word.replaceAll("'", '')
   const padded = '^^' + word + '$'
   let sum = 0
   for (let i=2; i<padded.length; i++) {
@@ -54,7 +72,7 @@ function candidates(raw: string, target: Target) {
 function score(raw: string, target: Target) {
   const lower = raw.toLowerCase()
   const list: Candidate[] = []
-  if (languages.some(lang=>frequency(lower,lang))) return list
+  if (languages.some(lang=>frequency(lower,lang)) || lower.length >= 3 && isWord(lower)) return list
   if (raw.length < 2 || raw.length > 26 || /\p{Ll}\p{Lu}/u.test(raw)) return list
   // Drawn-out letters are emotion, not a layout mistake: "ыыы", "ммм", "zzz".
   if (/^(.)\1+$/u.test(lower)) return list
@@ -68,13 +86,22 @@ function score(raw: string, target: Target) {
       if (to === from || (target !== 'auto' && target !== to)) continue
       const text = convert(raw,from,to)
       const word = text.toLowerCase()
-      if (word === lower || !/^\p{L}+$/u.test(text)) continue
-      const freq = frequency(word,to)
+      // The Ukrainian apostrophe sits on the ` key: g`znybwz is «п'ятниця».
+      if (word === lower || !/^\p{L}+(?:'\p{L}+)?$/u.test(text)) continue
+      let freq = frequency(word,to)
       const gain = likelihood(word,to) - current
+      let rare = false
+      if (freq < 32) {
+        // A rarer form counts only if the dictionary has it, what was typed is
+        // no word in any language, and the letters read far better converted.
+        if (word.length < 5 || gain < 8 || !real(word,to) || languages.some(l=>real(lower,l))) continue
+        freq = 30
+        rare = true
+      }
       // A high n-gram score alone must never be enough to rewrite text.
-      if (freq < 32 || (gain < 4 && freq < 50)) continue
+      else if (gain < 4 && freq < 50) continue
       const score = freq + Math.max(-10, Math.min(15, gain/2))
-      list.push({from,to,text,score})
+      list.push({from,to,text,score,...(rare ? {rare} : {})})
     }
   }
   return list.sort((a,b)=>b.score-a.score)
@@ -108,7 +135,7 @@ function shape(token: string): Shape {
     if (shapes.size > 50000) shapes.clear()
     const core = token.replace(/^[«“„"(]+/u,'').replace(/[!?»”")…]+$/u,'')
     const plain = core.replace(/[.,;]+$/u,'')
-    const odd = token.length > 32 || /[\d@#:_=+<>\\/`~$]/u.test(token) || !plain
+    const odd = token.length > 32 || /[\d@#:_=+<>\\/~$]/u.test(token) || /`(?![a-z])|(?<![a-z])`/iu.test(token) || !plain
     found = {core, plain, odd}
     shapes.set(token, found)
   }
@@ -158,11 +185,24 @@ function guess(input: string, t: Token, target: Target, prefer?: Language): Sugg
   }
   const best = choices[0]
   const alternatives = choices.filter((c,i)=>choices.findIndex(x=>x.text===c.text)===i)
-  const safe = original.length >= 5 && /^[\p{Ll}]+$/u.test(original) &&
-    alternatives.length===1 && best.score >= 60 && options.length===1 &&
+  // Keys such as [ ; , . ' are letters in the other layout: х ж б ю э.
+  const safe = original.length >= 5 && !/\p{Lu}/u.test(original) &&
+    (/^\p{Ll}+$/u.test(original) || best.from === 'en' && /^[a-z]+[a-z[\];',.`]*[a-z[\];']$/.test(original)) &&
+    alternatives.length===1 && options.length===1 &&
+    (best.score >= 60 || sure(original.toLowerCase(),best)) &&
     likelihood(original.toLowerCase(),best.from)<-40 &&
     (best.from==='en' || best.to==='en')
   return {start,end,original,replacement:best.text,from:best.from,to:best.to,alternatives,safe}
+}
+
+// A rarer word is replaced on its own only when the Latin letters
+// are clearly not English and the result reads clearly as Russian or Ukrainian
+// (measured on every token in wordfreq: 0 wrong replacements, see
+// tools/lexicon.mjs).
+function sure(typed: string, best: Candidate) {
+  return best.from === 'en' && !!dictionary.en && !/(.)\1\1/u.test(typed) && !languages.some(l => real(typed,l)) &&
+    (!!best.rare || best.score >= 40) &&
+    likelihood(typed,'en') < -50 && likelihood(best.text.toLowerCase(),best.to) > -30
 }
 
 // A real word can still be a layout mistake when its neighbours clearly are:

@@ -1,4 +1,5 @@
 // Double Ctrl: spelling, layout and the unfinished last word (src/spell.ts).
+import '../tools/dictionaries.mjs'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'

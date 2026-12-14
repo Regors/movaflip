@@ -1,5 +1,6 @@
 // Run with the same Python dependency as tools/train.py.
 import {execFileSync} from 'node:child_process'
+import './dictionaries.mjs'
 import {analyze,convert,languages} from '../src/engine.ts'
 import data from '../src/model.json' with {type:'json'}
 

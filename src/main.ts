@@ -7,6 +7,16 @@ import {analyzeText,type Language,type Target,type Suggestion} from './engine.ts
 import {boundary,choose,follow,pending} from './editing.ts'
 import {t,translate,locale,languages} from './i18n/index.ts'
 import {installTour} from './tour.ts'
+import {useDictionaries} from './dictionaries.ts'
+import ru from './known/ru.txt?raw'
+import uk from './known/uk.txt?raw'
+import en from './known/en.txt?raw'
+import ruFull from './lexicon/ru.txt?raw'
+import ukFull from './lexicon/uk.txt?raw'
+import enFull from './lexicon/en.txt?raw'
+
+// Every form of every word, so a rarer form such as «запусти» is recognised.
+useDictionaries({ru: ruFull, uk: ukFull, en: enFull}, {ru, uk, en})
 
 declare global {
   interface Window {

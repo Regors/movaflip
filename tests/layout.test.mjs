@@ -1,3 +1,4 @@
+import '../tools/dictionaries.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { analyze, convert } from '../src/engine.ts'

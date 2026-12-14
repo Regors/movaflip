@@ -10,10 +10,13 @@ import {t, translate, type Key} from './i18n/index.ts'
 import {targets} from './translate.ts'
 import {Typist, type Key as Press, type Action} from './typing.ts'
 import {fix, useKnown, warm} from './spell.ts'
-import {lexicon} from './known.ts'
+import {useDictionaries} from './dictionaries.ts'
 import ru from './known/ru.txt?raw'
 import uk from './known/uk.txt?raw'
 import en from './known/en.txt?raw'
+import ruFull from './lexicon/ru.txt?raw'
+import ukFull from './lexicon/uk.txt?raw'
+import enFull from './lexicon/en.txt?raw'
 
 type Show = {mode: 'ask', text: string} | {mode: 'consent', via?: string} | {mode: 'improve', text: string, reason?: string} | {mode: 'notice', code: string, values?: Record<string, number>}
 declare global {
@@ -140,9 +143,9 @@ const typist = new Typist(settings)
 window.card.onTyping((key, layout) => typist.key(key, layout))
 
 // Double Ctrl in other applications: spelling, layout and the unfinished last
-// word, all on this device. The rarer-word lists load once; the index is
+// word, all on this device. The dictionaries load once; the spelling index is
 // built while nobody waits.
-useKnown([lexicon(ru), lexicon(uk), lexicon(en)])
+useKnown(useDictionaries({ru: ruFull, uk: ukFull, en: enFull}, {ru, uk, en}))
 window.card.onFix(text => {
   const {prefer, ignored} = settings()
   try { return fix(text, prefer, ignored) } catch { return null }

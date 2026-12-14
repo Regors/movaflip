@@ -1,1 +1,2 @@
 src/known/*.txt text eol=lf
+src/lexicon/*.txt text eol=lf

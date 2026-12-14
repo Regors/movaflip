@@ -1,4 +1,4 @@
-# MovaFlip 0.6.0 · project handoff
+# MovaFlip 0.6.1 · project handoff
 
 The product was called Luma until 0.2.1 and MovaKey until 0.6.0 (renamed because the MovaKey name was taken in the App Store). The desktop app moves settings and the dictionary from the old MovaKey or Luma data folder once. A saved cloud key is not moved, because the OS store is tied to the old name; the person has to sign in again.
 
@@ -37,7 +37,8 @@ For the desktop app run `npm start` on a machine with a graphical session. For i
 | --- | --- |
 | index.html, src/style.css, src/assistant.css, assets/ | Markup, look and icons. assets/logo.svg is the MovaFlip mark; icon.ico and icon.icns are built from it. Plain TypeScript UI, no React |
 | docs/assets/hero.svg | Animated README hero (CSS keyframes, honours prefers-reduced-motion). Its three examples are real outputs of spell.ts |
-| src/engine.ts | Pure functions convert, analyze and analyzeText (by line with a cache, same result as analyze). Output: UTF-16 positions, source, candidates and a safe flag |
+| src/engine.ts | Pure functions convert, analyze and analyzeText (by line with a cache, same result as analyze). Output: UTF-16 positions, source, candidates and a safe flag. useLexicon() adds the full dictionaries: a rarer form (not in the model) is a candidate only if the dictionary has it, the typed text is a word in no dictionary or known list, ≥5 letters and n-gram gain ≥8; it is safe (auto while typing) only through sure(): Latin source, English likelihood < -50, target likelihood > -30, one reading |
+| src/lexicon.ts, src/lexicon/*.txt, src/dictionaries.ts, tools/lexicon.py | Every form of every word from the LibreOffice Hunspell dictionaries (ru 1,420,058, uk 3,149,231, en 77,976 forms; commit pinned in lexicon.py), expanded by affix rules and packed as a minimal automaton (base64 u32 edges, 3.5 MB); lookup < 1 µs. useDictionaries() loads them with src/known/ in main.ts and card.ts; tools/dictionaries.mjs does it for Node tests and benchmarks (MOVAFLIP_MODEL_ONLY=1 skips them). Licences: licenses/hunspell.md (uk_UA is MPL 1.1) |
 | src/model.json | Frequencies of 45,000 words per language and letter-trigram probabilities. Large generated file; for the format see tools/train.py |
 | src/i18n/ | String catalogs and t() with plurals. In markup, keys go in data-t, data-t-placeholder, data-t-title, data-t-label |
 | src/everywhere.ts | Options for text from another app: the fix, other readings, the whole text in the other layout |
@@ -65,7 +66,7 @@ For the desktop app run `npm start` on a machine with a graphical session. For i
 | desktop/providers.cjs | Models and URLs, validation, requests, model prompts and parsing answers |
 | tests/*.test.mjs | Node tests: engine, live RU/UK/EN phrases, editor rules, OpenRouter sign-in and adapters with mocked answers |
 | tests/ui/*.ui.mjs | Browser tests of the built dist/ in Chromium through Playwright with mocked Electron and model answers |
-| tools/ | train.py builds the model, evaluate.mjs scores single words, phrases.mjs scores whole phrases without Python, package.mjs builds Electron, portable.mjs makes the standalone HTML |
+| tools/ | train.py builds the model, evaluate.mjs scores single words, lexicon.mjs scores rarer words and false alarms on every wordfreq token, phrases.mjs scores whole phrases without Python, package.mjs builds Electron, portable.mjs makes the standalone HTML |
 
 ## What works and where the limits are
 
@@ -92,11 +93,13 @@ In CI (`.github/workflows/desktop.yml`) on windows-latest the self-test opens No
 
 ## What’s tested
 
-On Linux with Node 22: 101 Node tests (`npm test`), 15 browser tests (`npm run build && npm run test:ui`, once `npx playwright install chromium`) and the TypeScript/Vite build. Browser tests type with real key presses in Chromium, with mocked Electron and model answers: the unfinished word, card position, the “I mostly write in” setting, no Russian strings in the Ukrainian UI, Tab, Escape, undo by words, auto-fix and its undo, ambiguous words, “Fix all”, a late AI answer, the dictionary. The standalone MovaFlip.html opens from a file without errors. Electron hasn’t been run on the target OSes by hand. Real sign-in, saving the key in the OS and paid generation aren’t tested.
+On Linux with Node 22: 112 Node tests (`npm test`), 15 browser tests (`npm run build && npm run test:ui`, once `npx playwright install chromium`) and the TypeScript/Vite build. Browser tests type with real key presses in Chromium, with mocked Electron and model answers: the unfinished word, card position, the “I mostly write in” setting, no Russian strings in the Ukrainian UI, Tab, Escape, undo by words, auto-fix and its undo, ambiguous words, “Fix all”, a late AI answer, the dictionary. The standalone MovaFlip.html opens from a file without errors. Electron hasn’t been run on the target OSes by hand. Real sign-in, saving the key in the OS and paid generation aren’t tested.
 
 Double Ctrl (`node tools/spelling.mjs`, one vowel or voiced/voiceless mistake in ~940 frequent words per language): right UK 92.4%, RU 92.6%, EN 95.5%; another word 2.8% / 3.1% / 1.5%; 0 false fixes on the same words without mistakes; median 0.4–1.4 ms, the first call builds the index in ~350 ms (card.ts calls warm in advance). On clean phrases in tests/phrases.test.mjs: 0 changes. The edit-cost thresholds by length (allowed in spell.ts) are tuned to this; run both sets after changing them.
 
 Single-word evaluation (`node tools/evaluate.mjs`, wordfreq 3.1.1) is unchanged since 0.2.0: 4,482 right first options of 4,500, 0 wrong auto-fixes. Hints on 30,000 out-of-dictionary words: 45, down from 47.
+
+Rarer words (`node tools/lexicon.mjs`, 0.6.1): 20,000 real forms per language that wordfreq has seen, the model lacks and the dictionary has, typed in the wrong layout. Recognised RU 2.6% → 95.7%, UK 3.6% → 93.3%, EN 0% → 97.7%; replaced automatically RU 0.1% → 77.0%, UK 0.2% → 75.7%; wrong automatic replacements 5 / 32 → 0 / 0. On every wordfreq token of 4–20 letters typed correctly (657,441 RU, 396,133 UK, 276,580 EN) hints 141 / 71 / 62 → 168 / 44 / 65, automatic 1 (`tujhe` → «егору», a real layout mistake). With dictionaries evaluate.mjs automatic RU 1,283, UK 1,284 (a rarer Ukrainian reading offers a choice). Adding the full dictionaries to spell.ts known() was tried and lowered Double Ctrl spelling (UK right 862 → 839), so spell.ts still uses only src/known/.
 
 Phrase evaluation (`node tools/phrases.mjs`, 1,000 phrases of 3–6 frequent words per language typed in the wrong layout, and 1,000 correct mixed phrases)
 

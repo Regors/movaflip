@@ -102,7 +102,7 @@ MovaFlip lives in the tray (the menu bar on a Mac) and helps in every app: Word,
 
 1. **Double Ctrl** *(on by default)*. The whole field: layout, spelling, unfinished words. With a selection: a better wording from the AI. Described above.
 2. **Select and press** *(on by default)*. Select text, or just put the caret after a word, and press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd> (<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd> on Mac). A small card appears at the caret: <kbd>Tab</kbd> to replace, <kbd>↑</kbd><kbd>↓</kbd> for another reading, <kbd>Esc</kbd> to keep. Your clipboard comes back exactly as it was, every format included.
-3. **While typing** *(on by default, one switch turns it off)*. Type `ghbdsn` and a space, get «привіт», and the layout switches itself. Only confident words, only after the space. <kbd>Backspace</kbd> right after puts it back, and MovaFlip leaves that word alone from then on.
+3. **While typing** *(on by default, one switch turns it off)*. Type `ghbdsn` and a space, get «привіт», and the layout switches itself. Only confident words, only after the space. It knows every form of every word: 1.4 million Russian, 3.1 million Ukrainian, 78 thousand English. <kbd>Backspace</kbd> right after puts it back, and MovaFlip leaves that word alone from then on.
 
 MovaFlip never pastes if you changed the text or moved to another window while it was thinking.
 
@@ -138,12 +138,13 @@ Every number here comes from a test you can run yourself.
 | --- | --- | --- |
 | Keystroke cost in the editor | **1.4 ms** in short text, **5.0 ms** at 12,000 characters (an empty browser textarea alone takes 3.0 ms) | Chromium, real key presses |
 | Single words in the wrong layout | **4,482 of 4,500** right on the first guess, **0** wrong auto-fixes | `node tools/evaluate.mjs` |
+| Rarer words in the wrong layout | recognised: **RU 95.7%**, **UK 93.3%**, **EN 97.7%** of 20,000 real words per language beyond the 45,000 most frequent (was 2.6% / 3.6% / 0%); **0** wrong auto-fixes | `node tools/lexicon.mjs` |
 | Whole phrases in the wrong layout | fixed entirely: **EN 92%**, **RU 85.6%**, **UK 83.9%**; **0** wrong auto-fixes | `node tools/phrases.mjs`, 1,000 phrases per language |
 | False hints on real-life text | **0** on ~90 live phrases with slang, names, brands and commands | `tests/phrases.test.mjs` |
 | Double Ctrl spelling | right word: **UK 92.4%**, **RU 92.6%**, **EN 95.5%**; **0** false fixes on the same words spelled right | `node tools/spelling.mjs`, 2,820 misspellings |
 | Double Ctrl speed | median **0.4–1.4 ms** per word, on your computer | same |
 | Real operating systems | Windows CI opens Notepad, presses real keys for all three modes and checks the text; macOS CI launches the app and the card | `.github/workflows/desktop.yml` |
-| Test suite | **101** Node tests, **15** browser tests | `npm test`, `npm run test:ui` |
+| Test suite | **112** Node tests, **15** browser tests | `npm test`, `npm run test:ui` |
 
 ## 🔒 Private by design
 
@@ -157,16 +158,16 @@ Details in [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ## 🚀 Install
 
-- 🪟 **Windows 10/11 x64**: `MovaFlip-0.6.0-win-x64-setup.exe` from [Releases](https://github.com/Regors/movaflip/releases). One click, no admin rights.
-- 🍎 **macOS, Apple Silicon**: `MovaFlip-0.6.0-mac-arm64.dmg`, drag MovaFlip to Applications. On first launch macOS asks for Accessibility access, which MovaFlip needs to replace text in other windows.
-- 🌐 **Just looking**: `MovaFlip-0.6.0-demo.html` in the release opens the editor in your browser. One minute, and you’ll feel how MovaFlip doubts.
+- 🪟 **Windows 10/11 x64**: `MovaFlip-0.6.1-win-x64-setup.exe` from [Releases](https://github.com/Regors/movaflip/releases). One click, no admin rights.
+- 🍎 **macOS, Apple Silicon**: `MovaFlip-0.6.1-mac-arm64.dmg`, drag MovaFlip to Applications. On first launch macOS asks for Accessibility access, which MovaFlip needs to replace text in other windows.
+- 🌐 **Just looking**: `MovaFlip-0.6.1-demo.html` in the release opens the editor in your browser. One minute, and you’ll feel how MovaFlip doubts.
 
 > [!WARNING]
 > Builds are **not signed yet**. Windows SmartScreen will say “Unknown publisher” → “More info” → “Run anyway”. On a Mac: System Settings → Privacy & Security → “Open Anyway”. Signing is on the way.
 
 ## 🧪 Status
 
-Version **0.6.0**, open beta: everything is free.
+Version **0.6.1**, open beta: everything is free.
 
 - ✅ Real Windows in CI: Notepad, *select and press* on `Ghbdsn zr cghfdb` → «Привіт як справи»; physical keys `ghbdsn` + space → «привіт»; `Дякую, пропаную дагавар` + two real Ctrl taps → «Дякую, пропоную договір».
 - ✅ Real macOS in CI: the app starts, the system module loads, the card answers. Text replacement can’t be tested there, because CI can’t grant Accessibility.
@@ -203,7 +204,7 @@ The engine, the model and the benchmarks are explained in [docs/DEVELOPMENT.md](
 
 ## 📜 Data and licences
 
-Word frequencies come from [wordfreq 3.1.1](https://github.com/rspeer/wordfreq) (CC BY-SA 4.0). Fonts: Inter and Playfair Display (OFL 1.1). Icons: Lucide (ISC). Details in [NOTICES.md](NOTICES.md) and [licenses/](licenses/).
+Word frequencies come from [wordfreq 3.1.1](https://github.com/rspeer/wordfreq) (CC BY-SA 4.0). Every form of every word comes from the LibreOffice Hunspell dictionaries: ru_RU by Alexander Lebedev (BSD-style), uk_UA from [dict_uk](https://github.com/brown-uk/dict_uk) (MPL 1.1) and en_US from SCOWL. Fonts: Inter and Playfair Display (OFL 1.1). Icons: Lucide (ISC). Details in [NOTICES.md](NOTICES.md) and [licenses/](licenses/).
 
 ---
 
