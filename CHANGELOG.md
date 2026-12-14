@@ -2,7 +2,7 @@
 
 Free-form, but honest. Only measured numbers.
 
-## 0.6.2 · 14 December 2026 · “Ы or І”
+## 0.6.2 · unreleased
 
 A tester typed «мы выезжаем завтра с утра» with the Ukrainian layout on and got `мі віезжаем завтра с утра`. The two Cyrillic layouts differ only in ы/і, э/є, ъ/ї and ё/', so MovaFlip saw the mistake but only hinted at it, and Double Ctrl even made it worse.
 
