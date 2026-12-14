@@ -45,3 +45,19 @@ for (const lang of ['ru', 'uk', 'en']) {
     tokens: words[lang].every.length, hints, alarmsAuto})
 }
 console.table(rows)
+
+// Russian typed on the Ukrainian layout and Ukrainian on the Russian one:
+// only ы/і, э/є, ъ/ї, ё/' differ. Every such wordfreq form, up to 20,000.
+const between = []
+for (const [lang, other, letters] of [['ru', 'uk', /[ыэъё]/], ['uk', 'ru', /[іїє']/]]) {
+  const sample = words[lang].every.filter(w => letters.test(w)).slice(0, 20000)
+  let right = 0, auto = 0, wrongAuto = 0
+  for (const w of sample) {
+    const tip = analyze(convert(w, lang, other))[0]
+    if (tip?.replacement === w) right++
+    if (tip?.safe) { auto++; if (tip.replacement !== w) wrongAuto++ }
+  }
+  between.push({typed: `${lang} on the ${other} layout`, words: sample.length,
+    right: (100 * right / sample.length).toFixed(1) + '%', auto: (100 * auto / sample.length).toFixed(1) + '%', wrongAuto})
+}
+console.table(between)

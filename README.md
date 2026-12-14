@@ -144,7 +144,7 @@ Every number here comes from a test you can run yourself.
 | Double Ctrl spelling | right word: **UK 92.4%**, **RU 92.6%**, **EN 95.5%**; **0** false fixes on the same words spelled right | `node tools/spelling.mjs`, 2,820 misspellings |
 | Double Ctrl speed | median **0.4–1.4 ms** per word, on your computer | same |
 | Real operating systems | Windows CI opens Notepad, presses real keys for all three modes and checks the text; macOS CI launches the app and the card | `.github/workflows/desktop.yml` |
-| Test suite | **114** Node tests, **15** browser tests | `npm test`, `npm run test:ui` |
+| Test suite | **115** Node tests, **15** browser tests | `npm test`, `npm run test:ui` |
 
 ## 🔒 Private by design
 
@@ -158,16 +158,16 @@ Details in [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ## 🚀 Install
 
-- 🪟 **Windows 10/11 x64**: `MovaFlip-0.6.1-win-x64-setup.exe` from [Releases](https://github.com/Regors/movaflip/releases). One click, no admin rights.
-- 🍎 **macOS, Apple Silicon**: `MovaFlip-0.6.1-mac-arm64.dmg`, drag MovaFlip to Applications. On first launch macOS asks for Accessibility access, which MovaFlip needs to replace text in other windows.
-- 🌐 **Just looking**: `MovaFlip-0.6.1-demo.html` in the release opens the editor in your browser. One minute, and you’ll feel how MovaFlip doubts.
+- 🪟 **Windows 10/11 x64**: `MovaFlip-0.6.2-win-x64-setup.exe` from [Releases](https://github.com/Regors/movaflip/releases). One click, no admin rights.
+- 🍎 **macOS, Apple Silicon**: `MovaFlip-0.6.2-mac-arm64.dmg`, drag MovaFlip to Applications. On first launch macOS asks for Accessibility access, which MovaFlip needs to replace text in other windows.
+- 🌐 **Just looking**: `MovaFlip-0.6.2-demo.html` in the release opens the editor in your browser. One minute, and you’ll feel how MovaFlip doubts.
 
 > [!WARNING]
 > Builds are **not signed yet**. Windows SmartScreen will say “Unknown publisher” → “More info” → “Run anyway”. On a Mac: System Settings → Privacy & Security → “Open Anyway”. Signing is on the way.
 
 ## 🧪 Status
 
-Version **0.6.1**, open beta: everything is free.
+Version **0.6.2**, open beta: everything is free.
 
 - ✅ Real Windows in CI: Notepad, *select and press* on `Ghbdsn zr cghfdb` → «Привіт як справи»; physical keys `ghbdsn` + space → «привіт»; `Дякую, пропаную дагавар` + two real Ctrl taps → «Дякую, пропоную договір».
 - ✅ Real macOS in CI: the app starts, the system module loads, the card answers. Text replacement can’t be tested there, because CI can’t grant Accessibility.

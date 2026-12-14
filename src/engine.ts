@@ -189,9 +189,9 @@ function guess(input: string, t: Token, target: Target, prefer?: Language): Sugg
   const safe = original.length >= 5 && !/\p{Lu}/u.test(original) &&
     (/^\p{Ll}+$/u.test(original) || best.from === 'en' && /^[a-z]+[a-z[\];',.`]*[a-z[\];']$/.test(original)) &&
     alternatives.length===1 && options.length===1 &&
-    (best.score >= 60 || sure(original.toLowerCase(),best)) &&
-    likelihood(original.toLowerCase(),best.from)<-40 &&
-    (best.from==='en' || best.to==='en')
+    ((best.score >= 60 || sure(original.toLowerCase(),best)) &&
+      likelihood(original.toLowerCase(),best.from)<-40 &&
+      (best.from==='en' || best.to==='en') || between(original.toLowerCase(),best))
   return {start,end,original,replacement:best.text,from:best.from,to:best.to,alternatives,safe}
 }
 
@@ -205,6 +205,19 @@ function sure(typed: string, best: Candidate) {
     likelihood(typed,'en') < -50 && likelihood(best.text.toLowerCase(),best.to) > -30
 }
 
+// Russian typed on the Ukrainian layout (or the other way round) differs only
+// in ы/і, э/є, ъ/ї, ё/': «віезжаем» is «выезжаем». Replaced on its own only
+// when what was typed is a word in no dictionary and no list of written forms,
+// and the result is a word the dictionary has.
+function between(typed: string, best: Candidate) {
+  return best.from !== 'en' && best.to !== 'en' && !!dictionary.ru &&
+    !languages.some(l => real(typed,l)) && !!dictionary[best.to]?.(best.text.toLowerCase()) &&
+    (frequency(best.text.toLowerCase(),best.to) > 0 || !!seen[best.to]?.(best.text.toLowerCase())) &&
+    // «хорошый», «бомжы», «проэкты» are Russian misspelt, not Ukrainian.
+    !(best.from === 'ru' && (frequency(best.text.toLowerCase(),'uk') === 0 ||
+      [typed.replace(/ы/g,'и'), typed.replace(/э/g,'е'), typed.replace(/ы/g,'и').replace(/э/g,'е')].some(w => real(w,'ru'))))
+}
+
 // A real word can still be a layout mistake when its neighbours clearly are:
 // in "vs dct ghbikb" the English "vs" is the Russian "мы". The phrase gives the
 // evidence, so such words are suggested but never replaced automatically.
@@ -214,7 +227,7 @@ function neighbour(t: Token, anchor: Suggestion): Suggestion|undefined {
   if ([...t.plain].some(c => !keys[from].includes(c))) return
   let best: Suggestion|undefined
   for (const to of new Set(anchor.alternatives.map(c=>c.to))) {
-    if ((from==='en') === (to==='en')) continue
+    if (to === from) continue
     const text = convert(t.plain,from,to)
     const word = text.toLowerCase()
     if (word === t.plain.toLowerCase() || !/^\p{L}+$/u.test(text)) continue

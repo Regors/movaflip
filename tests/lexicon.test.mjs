@@ -7,6 +7,9 @@ import fs from 'node:fs'
 import {automaton} from '../src/lexicon.ts'
 import {analyze, convert} from '../src/engine.ts'
 import {Typist} from '../src/typing.ts'
+import {fix, useKnown} from '../src/spell.ts'
+import {known} from '../tools/dictionaries.mjs'
+useKnown(known)
 
 const read = l => automaton(fs.readFileSync(new URL(`../src/lexicon/${l}.txt`, import.meta.url), 'utf8'))
 
@@ -53,4 +56,17 @@ test("the Ukrainian apostrophe comes from the ` key", () => {
   assert.equal(analyze('g`znybwz')[0]?.replacement, "п'ятниця")
   assert.equal(analyze('v`zcj')[0]?.replacement, "м'ясо")
   assert.deepEqual(analyze('run `npm test` now'), [])
+})
+
+test('Russian typed on the Ukrainian layout, and the other way round', () => {
+  // ы is і, э is є on the other keyboard.
+  assert.equal(fix('мі віезжаем завтра с утра', 'ru').text, 'мы выезжаем завтра с утра')
+  const [tip] = analyze('мі віезжаем завтра с утра')
+  assert.equal(tip.replacement, 'мы выезжаем')
+  assert.equal(tip.safe, false, 'the short neighbour is a hint, never automatic')
+  assert.equal(analyze('віезжаем')[0].safe, true)
+  assert.equal(analyze('программі')[0]?.replacement, 'программы')
+  assert.equal(analyze('першы')[0]?.replacement, 'перші')
+  // Real words and Russian misspellings stay as typed.
+  for (const w of ['біла', 'школі', 'хорошый', 'бомжы', 'проэкты']) assert.ok(!analyze(w).some(t => t.safe), w)
 })

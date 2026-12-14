@@ -208,9 +208,13 @@ export function fix(text: string, prefer: Language = 'uk', ignored = new Set<str
   const changes: Change[] = []
   let out = text
   const tips = analyze(text, 'auto', ignored, prefer)
+  // Words the layout fix chose from the dictionary are final: «віезжаем» is
+  // «выезжаем», not then «выезжает» because the shorter list lacks that form.
+  const chosen = new Set<string>()
   for (const tip of [...tips].reverse()) {
     out = out.slice(0, tip.start) + tip.replacement + out.slice(tip.end)
     changes.unshift({from: tip.original, to: tip.replacement, kind: 'layout'})
+    for (const w of tip.replacement.toLowerCase().match(/\p{L}+(?:['’ʼ]\p{L}+)*/gu) ?? []) chosen.add(w)
   }
   const {language: context, strong} = detect(out, prefer)
   const finished = /[\s.!?,;:)»"]$/u.test(out)
@@ -223,7 +227,7 @@ export function fix(text: string, prefer: Language = 'uk', ignored = new Set<str
     at = end
     const before = out[start - 1] ?? '', after = out[end] ?? ''
     const last = i === tokens.length - 1 && !finished
-    const skip = known(lower) || ignored.has(lower) || raw.length < 3 || /['’ʼ]/.test(raw) && latin.test(lower) ||
+    const skip = known(lower) || chosen.has(lower) || ignored.has(lower) || raw.length < 3 || /['’ʼ]/.test(raw) && latin.test(lower) ||
       /[@/\\_#\d]/.test(before + after) || (after === '.' && /\p{L}/u.test(out[end + 1] ?? '')) ||
       (cyrillic.test(lower) && latin.test(lower)) || /\p{Ll}\p{Lu}/u.test(raw) ||
       (raw === raw.toUpperCase() && raw.length <= 5) ||

@@ -2,6 +2,31 @@
 
 Free-form, but honest. Only measured numbers.
 
+## 0.6.2 · 14 December 2026 · “Ы or І”
+
+A tester typed «мы выезжаем завтра с утра» with the Ukrainian layout on and got `мі віезжаем завтра с утра`. The two Cyrillic layouts differ only in ы/і, э/є, ъ/ї and ё/', so MovaFlip saw the mistake but only hinted at it, and Double Ctrl even made it worse.
+
+### 🐞 Fixed
+- ⌃⌃ **Double Ctrl no longer re-“corrects” a word the layout fix chose.** `віезжаем` became «выезжаем» and then «выезжает», because the shorter spelling list lacked that form. Now the whole phrase comes out as «мы выезжаем завтра с утра».
+- 🔁 **Short neighbours across the two Cyrillic layouts.** Like `vs dct ghbikb` → «мы все пришли», `мі віезжаем` now becomes «мы выезжаем» as one hint. A short word is still never replaced on its own.
+
+### ✨ New
+- ⌨️ **Russian on the Ukrainian layout and Ukrainian on the Russian one are fixed as you type.** `віезжаем` → «выезжаем», `программі` → «программы», `першы` → «перші». Only when what you typed is a word in no dictionary and no list of written forms, and the result is a word people write. Russian misspellings such as `хорошый` or `проэкты` stay as typed.
+- 🤖 **Clearer AI prompts for “Shorter”, “Softer” and the layout choice.** Checked on the live server: “Shorter” used to return the text unchanged; now «Я хотел бы сказать, что, по моему мнению, встреча будет перенесена на пятницу…» → «По-моему, встречу перенесут на пятницу из-за болезни начальника.»; «я вчуся в `irjks`» → «школі», «вчера я был около `irjks`» → «школы».
+
+### 📏 Measured
+`node tools/lexicon.mjs`, every wordfreq form with the differing letters (20,000 per language), typed on the other Cyrillic layout:
+
+| | 0.6.1 | 0.6.2 |
+| --- | ---: | ---: |
+| Russian on the Ukrainian layout: hint is right | 46.2% | 46.2% |
+| … fixed on its own while typing | 0% | **41.4%** |
+| Ukrainian on the Russian layout: hint is right | 79.8% | 79.8% |
+| … fixed on its own while typing | 0% | **56.2%** |
+| Wrong automatic fixes | 0 | **0** |
+
+The rest are honest ambiguity: `біла`, `школі`, `стороні` are real Ukrainian words, so they stay unless a neighbour shows the mistake. On every wordfreq token typed correctly, automatic replacements went from 0 to 14 Ukrainian (all Russian typed on the Ukrainian layout, e.g. `программі`, `войні`) and 10 Russian (8 Ukrainian typed on the Russian layout, e.g. `першы`, `працы`; 2 doubtful: `нычка`, `потык`), out of 396,133 and 657,441. Single words, phrases and spelling benchmarks are unchanged; 115 Node tests.
+
 ## 0.6.1 · 14 December 2026 · “Every word”
 
 The first thing people did with 0.6.0 was type a word it didn’t know. `pfgecnb`, meant as «запусти», stayed `pfgecnb`. The layout engine knew only the 45,000 most frequent words per language, and imperatives, rarer cases and longer verbs didn’t make the cut. Now it knows every form of every word. The story is on the [blog](docs/blog/2026-12-14-every-word.md).
