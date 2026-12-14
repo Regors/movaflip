@@ -145,6 +145,21 @@ test('server: Double Ctrl proofreading for everyone, within free daily limits, t
   assert.ok(keys.some(k => k.startsWith('ip:')) && !keys.some(k => k.includes('1.1.1.1')))
 })
 
+test('server: a better wording for a selection, with a short why; odd answers are refused', async () => {
+  const e = {...env(), OPENAI_API_KEY: 'sk-test'}
+  let answer = '{"text": "Я пропоную зустрітися завтра.", "reason": "Кома й велика літера"}', seen
+  const fetcher = async (url, options) => { seen = JSON.parse(options.body); return Response.json({choices: [{message: {content: answer}}]}) }
+  const l = licensing({file: temp(), config: {publicKey: '', server: 'https://x'}, device, now: () => 1e12,
+    request: async (url, options) => handle(new Request(url, options), e, {now: 1e12, fetcher})})
+  assert.deepEqual(await l.improve('я пропоную зустрітись завтра', 'ru'), {text: 'Я пропоную зустрітися завтра.', reason: 'Кома й велика літера'})
+  assert.deepEqual(seen.response_format, {type: 'json_object'})
+  assert.equal(seen.store, false)
+  assert.match(seen.messages[0].content, /in Russian/)
+  assert.match(seen.messages[0].content, /never russify Ukrainian/)
+  answer = 'Sure! Here is a better version: ...'
+  await assert.rejects(l.improve('я пропоную зустрітись завтра', 'uk'), /server/)
+})
+
 test('server: one person per network address, however many devices they claim', async () => {
   const e = {...env(), OPENAI_API_KEY: 'sk-test', FREE_CHARS: '10', FREE_IP_CHARS: '25'}
   const fetcher = async () => Response.json({choices: [{message: {content: 'ok'}}]})

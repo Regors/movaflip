@@ -119,9 +119,26 @@ function assistant({app,safeStorage,shell,ipcMain},window,lic=null) {
       return result?.text??null
     }finally{if(active===task)active=undefined}
   }
+  // Double Ctrl on a selection: a better wording, {text, reason}. Undefined
+  // with no AI at all; null when it reads well already.
+  async function improve(text,language){
+    let out
+    if(!account){
+      if(!lic?.cloud())return undefined
+      out=await lic.improve(text,language)
+    }else{
+      active?.abort()
+      const task=active=new AbortController()
+      try{
+        out=await suggest(account,{task:'improve',text,auto:false,language},AbortSignal.any([task.signal,AbortSignal.timeout(25000)]))
+      }finally{if(active===task)active=undefined}
+    }
+    if(!out?.text?.trim()||out.text.trim()===text.trim())return null
+    return {text:out.text.trim(),reason:out.reason??''}
+  }
   // Where Double Ctrl's AI runs: the person's own service, MovaKey's cloud,
   // or nowhere (fix on the device).
   const via=()=>account?'own':lic?.cloud()?'movakey':null
-  return {stop,translate,proofread,via,get connected(){return !!via()}}
+  return {stop,translate,proofread,improve,via,get connected(){return !!via()}}
 }
 module.exports={assistant}

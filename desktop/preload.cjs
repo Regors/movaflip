@@ -13,7 +13,7 @@ contextBridge.exposeInMainWorld('movakey',{
   receive: callback=>ipcRenderer.on('check',(_event,text)=>callback(text)),
   system: ()=>ipcRenderer.invoke('system'),
   login: on=>ipcRenderer.invoke('login',on),
-  typing: on=>ipcRenderer.invoke('typing',on),
+  typing: (on,ask)=>ipcRenderer.invoke('typing',on,ask),
   double: (on,ask)=>ipcRenderer.invoke('double',on,ask),
   doubleAI: mode=>ipcRenderer.invoke('doubleAI',mode),
   onDoubleAI: callback=>ipcRenderer.on('doubleAI',(_event,mode)=>callback(mode)),

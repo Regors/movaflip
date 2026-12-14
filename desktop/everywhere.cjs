@@ -5,15 +5,15 @@
 
 const limit = 12000
 
-function everywhere({sys, ui, translate = null, proofread = null, wait = ms => new Promise(r => setTimeout(r, ms))}) {
+function everywhere({sys, ui, translate = null, proofread = null, improve = null, wait = ms => new Promise(r => setTimeout(r, ms))}) {
   let busy = false
 
   // Clear, copy, and wait for the application to fill the clipboard. Office
   // and browsers answer within a few dozen milliseconds; give up after ~600.
-  async function grab() {
+  async function grab(tries = 15) {
     await sys.clear()
     sys.copy()
-    for (let i = 0; i < 15; i++) {
+    for (let i = 0; i < tries; i++) {
       await wait(40)
       const text = await sys.read()
       if (text) return text
@@ -91,6 +91,13 @@ function everywhere({sys, ui, translate = null, proofread = null, wait = ms => n
       saved = await sys.save()
       const target = sys.foreground()
       const caret = sys.caret()
+      const moved = () => sys.foreground() !== target
+      // A selection made by the person: a better wording for just that part.
+      // A short wait: with nothing selected, most apps copy nothing at all.
+      // Code editors copy the whole line instead, ending with a line break;
+      // that isn't a selection, and pasting over it would duplicate the line.
+      const selected = await grab(6)
+      if (selected.trim() && !/\n$/.test(selected)) return await better(selected, target, caret, moved)
       sys.selectAll()
       const text = await grab()
       // Only a selection that exists can be collapsed without moving the caret.
@@ -125,6 +132,32 @@ function everywhere({sys, ui, translate = null, proofread = null, wait = ms => n
       if (auto) sys.collapse()
       try { if (saved) await sys.restore(saved) } finally { busy = false }
     }
+  }
+
+  // The selection: fixed on the device first, then the AI suggests a better
+  // wording in the card with a short why (Tab takes it, Esc keeps the text).
+  // Without AI the device's fix goes in directly, like the whole field.
+  async function better(text, target, caret, moved) {
+    if (text.length > 4000) return ui.notice('long')
+    const local = await ui.fix(text)
+    const draft = local?.text ?? text
+    let idea
+    try { idea = improve ? await improve(draft, caret, moved) : undefined }
+    catch { idea = undefined }
+    let out = draft
+    if (idea) {
+      const choice = await ui.ask(text, caret, {moved}, {mode: 'improve', text: idea.text, reason: idea.reason})
+      if (choice == null) return 'cancel'
+      out = idea.text
+    }
+    if (out === text) return ui.notice(idea === null ? 'good' : 'clean', caret)
+    if (moved()) return ui.notice('moved')
+    if (await grab() !== text) return ui.notice('changed')
+    await sys.write(out)
+    sys.paste()
+    await wait(sys.settle)
+    if (!idea) ui.notice('fixed', caret, {n: local?.changes?.length || changed(text, out)})
+    return 'fixed'
   }
 
   return {run, fix, get busy() { return busy }}

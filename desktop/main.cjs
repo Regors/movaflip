@@ -72,12 +72,14 @@ function setShortcut(enabled) {
 // Programs the person asked MovaKey to leave alone while typing.
 let excludedApps = []
 
-// Correction while typing (Punto-like). Off until switched on in settings.
-function setTyping(on) {
+// Correction while typing (Punto-like). On by default where the system
+// allows it; on a Mac only once access is granted (ask=false at start, so no
+// system prompt appears by surprise). A switch in settings and the tray.
+function setTyping(on, ask = true) {
   if(!flow || !sys?.type)return false
   if(!on){ typing?.stop(); paintTray(); return false }
-  if(lic && !lic.allowed('typing')){ ui?.notice('pro'); return false }
-  if(!trusted()){ trusted(true); return false }
+  if(lic && !lic.allowed('typing')){ if(ask) ui?.notice('pro'); return false }
+  if(!trusted(ask))return false
   try {
     typing ??= require('./live.cjs').live({hook: keyboard(), sys, decide: (key, layout) => ui.typing(key, layout)})
     typing.exclude(excludedApps)
@@ -113,6 +115,26 @@ async function proofread(text, caret, moved) {
   const fixed = text.match(/^\s*/)[0] + out.trim() + text.match(/\s*$/)[0]
   if (fixed.length < text.length * 0.6 || fixed.length > text.length * 1.5 + 40) return null
   return {text: fixed, changes: []}
+}
+
+// Double Ctrl on a selection: ask the AI for a better wording, same consent
+// as above. undefined: no AI (fix on the device); null: it reads well.
+async function improve(text, caret, moved) {
+  if (!cloud?.connected || aiFix === 'off' || text.length > 4000) return undefined
+  if (aiFix === 'ask') {
+    const answer = await ui.consent(caret, {moved, via: cloud.via()})
+    if (!answer) return undefined
+    aiFix = answer === 'ai' ? 'on' : 'off'
+    win?.webContents.send('doubleAI', aiFix)
+    if (aiFix === 'off') return undefined
+  }
+  await ui.working('thinking', caret)
+  let out
+  try { out = await cloud.improve(text, (locale ?? app.getLocale()).slice(0, 2)) } finally { ui.hide() }
+  if (!out) return out
+  // A rewrite, not a new letter: refuse anything far from the original size.
+  if (out.text.length > text.length * 2 + 80 || out.text.length < text.length * 0.3) return undefined
+  return out
 }
 
 // The one keyboard hook, shared by typing correction and double Ctrl.
@@ -210,7 +232,7 @@ app.whenReady().then(()=>{
   sys = require('./system.cjs').system(electron)
   if(sys){
     ui = require('./card.cjs').card(electron)
-    flow = require('./everywhere.cjs').everywhere({sys, ui, translate: (text, to) => cloud.translate(text, to), proofread})
+    flow = require('./everywhere.cjs').everywhere({sys, ui, translate: (text, to) => cloud.translate(text, to), proofread, improve})
     ui.warm()
   }
   const fromWindow = event => event.senderFrame===win?.webContents.mainFrame
@@ -221,7 +243,7 @@ app.whenReady().then(()=>{
   ipcMain.handle('system',event=>fromWindow(event) ? {
     everywhere: !!flow, typing: !!(flow && sys?.type), double: !!(flow && sys?.selectAll), trusted: trusted(), login: app.getLoginItemSettings().openAtLogin, mac
   } : null)
-  ipcMain.handle('typing',(event,on)=>fromWindow(event) && typeof on==='boolean' ? setTyping(on) : false)
+  ipcMain.handle('typing',(event,on,ask)=>fromWindow(event) && typeof on==='boolean' ? setTyping(on, ask!==false) : false)
   ipcMain.handle('doubleAI',(event,mode)=>{ if(fromWindow(event)&&['ask','on','off'].includes(mode))aiFix=mode; return aiFix })
   ipcMain.handle('double',(event,on,ask)=>fromWindow(event) && typeof on==='boolean' ? setDouble(on, ask!==false) : false)
   ipcMain.handle('license',async(event,action,value)=>{

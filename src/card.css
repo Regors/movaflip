@@ -22,3 +22,8 @@ body{padding:14px 18px 22px;width:max-content}
 .notice::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--accent)}
 .notice.calm::before{background:var(--good)}
 @media (prefers-reduced-motion:reduce){.card{animation:none}}
+/* Double Ctrl on a selection: a whole sentence, so it wraps. */
+.card:has(.option.long){max-width:440px}
+.option.long{align-items:flex-start}
+.option.long span{white-space:normal;line-height:1.4}
+.why{padding:0 12px 6px 28px;font-size:12.5px;line-height:1.4;color:var(--ink-3);max-width:400px}

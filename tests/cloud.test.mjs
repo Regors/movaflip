@@ -115,3 +115,18 @@ test('double Ctrl proofread: whole field, own languages kept, never automatic',a
   await assert.rejects(suggest({id:'openai',via:'direct',key},{task:'proofread',text:'Привіт',auto:true},undefined,request),/private/)
   await assert.rejects(suggest({id:'openai',via:'direct',key},{task:'proofread',text:'a'.repeat(4001),auto:false},undefined,request),/input/)
 })
+
+test('double Ctrl on a selection: a better wording with a why in the interface language',async()=>{
+  const key='sk-test-0123456789abcdef'
+  let sent
+  const request=async(url,options)=>{
+    sent=JSON.parse(options.body)
+    return Response.json({choices:[{message:{content:JSON.stringify({text:'Я пропоную зустрітися завтра.',reason:'Comma and capital'})}}]})
+  }
+  const result=await suggest({id:'openai',via:'direct',key},{task:'improve',text:'я пропоную зустрітись завтра',auto:false,language:'en'},undefined,request)
+  assert.deepEqual(result,{text:'Я пропоную зустрітися завтра.',reason:'Comma and capital'})
+  assert.match(sent.messages[0].content,/reads better/)
+  assert.match(sent.messages[0].content,/explanation in English/)
+  assert.match(sent.messages[0].content,/never russify Ukrainian/)
+  await assert.rejects(suggest({id:'openai',via:'direct',key},{task:'improve',text:'Привіт',auto:true},undefined,request),/private/)
+})

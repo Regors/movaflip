@@ -15,7 +15,7 @@ import ru from './known/ru.txt?raw'
 import uk from './known/uk.txt?raw'
 import en from './known/en.txt?raw'
 
-type Show = {mode: 'ask', text: string} | {mode: 'consent', via?: string} | {mode: 'notice', code: string, values?: Record<string, number>}
+type Show = {mode: 'ask', text: string} | {mode: 'consent', via?: string} | {mode: 'improve', text: string, reason?: string} | {mode: 'notice', code: string, values?: Record<string, number>}
 declare global {
   interface Window {
     card: {
@@ -31,7 +31,7 @@ declare global {
 
 translate()
 const card = document.querySelector<HTMLElement>('#card')!
-type Option = Proposal | {kind: 'translate', text: string, label: string, to: string} | {kind: 'consent', text: string, label: string, to: string}
+type Option = Proposal | {kind: 'translate', text: string, label: string, to: string} | {kind: 'consent', text: string, label: string, to: string} | {kind: 'improve', text: string, label: string, to: string}
 let list: Option[] = []
 let on = 0
 
@@ -93,6 +93,26 @@ function ask(text: string, consent: false | string = false) {
   report()
 }
 
+// Double Ctrl on a selection: the AI's better wording and why. Tab takes it.
+function improve(text: string, reason = '') {
+  list = [{kind: 'improve', text, label: text, to: ''}]
+  card.replaceChildren()
+  const head = el('div', 'notice calm', t('card.improve'))
+  card.append(head)
+  if (reason) card.append(el('div', 'why', reason))
+  const option = el('button', 'option long on')
+  option.setAttribute('role', 'option')
+  option.append(el('span', '', text), el('kbd', '', 'Tab'))
+  option.onclick = () => choose(0)
+  card.append(option)
+  const foot = el('div', 'foot')
+  const keep = el('span'); keep.append(el('kbd', '', 'Esc'), t('card.keep'))
+  foot.append(el('span'), keep)
+  card.append(foot)
+  on = 0
+  report()
+}
+
 function choose(index: number) {
   const p = list[index]
   window.card.choose(p.kind === 'translate' ? {translate: p.text} : p.text)
@@ -107,7 +127,7 @@ function notice(code: string, calm = false, values?: Record<string, number | str
 }
 
 const undo = navigator.platform.startsWith('Mac') ? '⌘Z' : 'Ctrl+Z'
-window.card.onShow(job => job.mode === 'ask' ? ask(job.text) : job.mode === 'consent' ? ask('', job.via ?? 'own')
+window.card.onShow(job => job.mode === 'ask' ? ask(job.text) : job.mode === 'consent' ? ask('', job.via ?? 'own') : job.mode === 'improve' ? improve(job.text, job.reason)
   : notice(job.code, job.code === 'clean' || job.code === 'fixed', {...job.values, undo}))
 window.card.onKey(key => {
   if (!list.length) return

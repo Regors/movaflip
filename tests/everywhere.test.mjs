@@ -272,3 +272,52 @@ test('changed counts the words that differ',()=>{
   assert.equal(changed('Пропаную вам дагавар', 'Пропоную вам договір.'), 2)
   assert.equal(changed('a b c', 'a b c d'), 1)
 })
+
+// Double Ctrl on a selection: the device fixes it, then the AI suggests a
+// better wording in the card; only the selection is replaced.
+const asker = (answer) => ({...fixer(text => ({text: text.replace('пропаную', 'пропоную'), changes: [{}]})), asked: [],
+  async ask(text, caret, opts, job) { this.asked.push(job); return answer }})
+
+test('double Ctrl on a selection: the AI suggests, Tab takes it, the rest of the field stays',async()=>{
+  const value = 'Привіт! я пропаную зустрітись завтра бо сьогодні не можу. Дякую'
+  const sentence = 'я пропаную зустрітись завтра бо сьогодні не можу.'
+  const start = value.indexOf(sentence)
+  const {app, sys} = field(value, start)
+  app.end = start + sentence.length
+  const sent = []
+  const improve = async text => { sent.push(text); return {text: 'Я пропоную зустрітися завтра, бо сьогодні не можу.', reason: 'Кома перед «бо»'} }
+  const ui = asker('apply')
+  assert.equal(await everywhere({sys, ui, wait, improve}).fix(), 'fixed')
+  assert.deepEqual(sent, ['я пропоную зустрітись завтра бо сьогодні не можу.'], 'the AI got the local draft of the selection only')
+  assert.deepEqual(ui.asked, [{mode: 'improve', text: 'Я пропоную зустрітися завтра, бо сьогодні не можу.', reason: 'Кома перед «бо»'}])
+  assert.equal(app.value, 'Привіт! Я пропоную зустрітися завтра, бо сьогодні не можу. Дякую')
+  assert.ok(!app.log.includes('selectAll'), 'the field was not selected')
+  assert.deepEqual(app.clip, {text: 'keep me', html: '<b>keep me</b>'})
+})
+
+test('double Ctrl on a selection: Esc keeps it; no AI fixes it on the device; reads well says so',async()=>{
+  const sentence = 'я пропаную договір'
+  const make = () => { const f = field(sentence, 0); f.app.end = sentence.length; return f }
+  const idea = async () => ({text: 'Я пропоную договір.', reason: ''})
+  const one = make()
+  assert.equal(await everywhere({sys: one.sys, ui: asker(null), wait, improve: idea}).fix(), 'cancel')
+  assert.equal(one.app.value, sentence)
+  const two = make(), ui = asker('apply')
+  assert.equal(await everywhere({sys: two.sys, ui, wait, improve: async () => undefined}).fix(), 'fixed')
+  assert.equal(two.app.value, 'я пропоную договір')
+  assert.deepEqual(ui.asked, [], 'no card without AI')
+  assert.deepEqual(ui.notices, [['fixed', 1]])
+  const three = field('Все добре.', 0); three.app.end = 10
+  const calm = asker('apply')
+  assert.equal(await everywhere({sys: three.sys, ui: calm, wait, improve: async () => null}).fix(), 'good')
+  assert.equal(three.app.value, 'Все добре.')
+})
+
+test('double Ctrl: a code editor\'s whole-line copy is not a selection',async()=>{
+  const {app, sys} = field('Правед, как дела')
+  sys.copy = () => { app.log.push('copy'); app.clip = {text: app.end > app.start ? app.value.slice(app.start, app.end) : app.value + '\n'} }
+  let asked = false
+  assert.equal(await everywhere({sys, ui: fixer(), wait, improve: async () => { asked = true; return null }}).fix(), 'fixed')
+  assert.equal(app.value, 'Привет, как дела')
+  assert.equal(asked, false)
+})

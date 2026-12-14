@@ -151,8 +151,14 @@ function licensing({file, config, device, now = Date.now, request = globalThis.f
     if (!cloud()) throw new Error('server')
     return (await call('/v1/proofread', {token: valid(), device, text}, 20000)).text ?? null
   }
+  // A selection rewritten to read better: {text, reason}.
+  async function improve(text, language) {
+    if (!cloud()) throw new Error('server')
+    const {text: out, reason} = await call('/v1/improve', {token: valid(), device, text, language}, 25000)
+    return typeof out === 'string' ? {text: out, reason: typeof reason === 'string' ? reason : ''} : null
+  }
 
-  return {status, allowed, activate, refresh, remove, cloud, translate, proofread, token: () => saved.token ?? null}
+  return {status, allowed, activate, refresh, remove, cloud, translate, proofread, improve, token: () => saved.token ?? null}
 }
 
 module.exports = {licensing, check, machine, publicKeyFrom, features, day}

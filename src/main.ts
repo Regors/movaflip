@@ -19,7 +19,7 @@ declare global {
       onDouble?: (callback:(on:boolean)=>void)=>void,
       doubleAI?: (mode:'ask'|'on'|'off')=>Promise<string>,
       onDoubleAI?: (callback:(mode:'ask'|'on'|'off')=>void)=>void,
-      typing?: (on:boolean)=>Promise<boolean>,
+      typing?: (on:boolean,ask?:boolean)=>Promise<boolean>,
       onTyping?: (callback:(on:boolean)=>void)=>void,
       login?: (on:boolean)=>Promise<boolean>,
       access?: ()=>Promise<boolean>,
@@ -450,7 +450,8 @@ if(native) {
     const double=check('double')
     $('#doubleRow').hidden=!system.double
     const setDouble=async(on:boolean,ask=true)=>{
-      double.checked=on&&await native.double!(on,ask)
+      const ok=await native.double!(on,ask)
+      double.checked=on&&ok
       if(ask||double.checked)settings.setItem('double',String(double.checked))
     }
     double.onchange=()=>void setDouble(double.checked)
@@ -464,12 +465,15 @@ if(native) {
     aiRow.hidden=!system.double
     native.onDouble?.(on=>{double.checked=on;settings.setItem('double',String(on))})
     if(system.double&&settings.getItem('double')!=='false')void setDouble(true,false)
-    // Correction while typing: off until the person asks for it.
+    // Correction while typing: on by default, off with one switch. At start
+    // it doesn't ask the system for access (Mac), and a refusal there isn't
+    // remembered as "off".
     const typing=check('typing')
     $('#typingRow').hidden=!system.typing
-    const setTyping=async(on:boolean)=>{
-      typing.checked=on&&await native.typing!(on)
-      settings.setItem('typing',String(typing.checked))
+    const setTyping=async(on:boolean,ask=true)=>{
+      const ok=await native.typing!(on,ask)
+      typing.checked=on&&ok
+      if(ask||typing.checked)settings.setItem('typing',String(typing.checked))
     }
     typing.onchange=()=>{void setTyping(typing.checked);exclusions.hidden=!typing.checked||system.mac}
     // Per-program exclusions (Windows reports the program in front).
@@ -479,7 +483,7 @@ if(native) {
     field.onchange=()=>{settings.setItem('excludedApps',field.value);sendList()}
     sendList()
     native.onTyping?.(on=>{typing.checked=on;settings.setItem('typing',String(on));exclusions.hidden=!on||system.mac})
-    if(system.typing&&settings.getItem('typing')==='true')void setTyping(true).then(()=>{exclusions.hidden=!typing.checked||system.mac})
+    if(system.typing&&settings.getItem('typing')!=='false')void setTyping(true,false).then(()=>{exclusions.hidden=!typing.checked||system.mac})
     const login=check('login')
     $('#loginRow').hidden=false
     $('#loginInfo').textContent=t(system.mac?'set.login.mac':'set.login.win')
