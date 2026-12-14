@@ -97,12 +97,17 @@ function everywhere({sys, ui, translate = null, proofread = null, wait = ms => n
       auto = !!text
       if (!text.trim()) return ui.notice('empty')
       if (text.length > limit) return ui.notice('long')
-      let result = null
+      // The device first: layout and sound-alike spelling are its strength.
+      // Then the AI, if the person agreed, polishes that draft: grammar,
+      // punctuation, English. Measured on the live server: given raw
+      // «Пропаную вам дагавар» or `Ghbdtn, rfr ltkf?` the model left the
+      // first as is and translated the second; given the local draft it
+      // only fixes what's left.
+      let result = await ui.fix(text)
       if (proofread) {
-        try { result = await proofread(text, caret, () => sys.foreground() !== target) }
-        catch { result = null }
+        try { result = await proofread(result?.text ?? text, caret, () => sys.foreground() !== target) ?? result }
+        catch {}
       }
-      result ??= await ui.fix(text)
       if (!result || result.text === text) return ui.notice('clean', caret)
       if (sys.foreground() !== target) return ui.notice('moved')
       const again = await grab()

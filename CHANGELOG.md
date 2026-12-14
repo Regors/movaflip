@@ -2,10 +2,11 @@
 
 Free-form, but honest. Only measured numbers.
 
-## Unreleased · “MovaKey AI”
+## 0.6.0 · 14 December 2026 · “MovaKey AI”
 
 ### ✨ New
-- 🤖 **MovaKey AI, built in.** Double Ctrl and translation can use AI without an account of your own: the MovaKey server passes the text to OpenAI with the project’s key. The key lives only in the server’s secrets, never in the app, so it can’t be pulled out of the installer. Turns on once the owner deploys the server (`server/README.md`) and sets its address in `desktop/license-config.json`.
+- 🤖 **MovaKey AI, built in.** Double Ctrl and translation now use AI with no account of your own: the MovaKey server passes the text to OpenAI with the project’s key. The key lives only in the server’s secrets, never in the app, so it can’t be pulled out of the installer.
+- 🤝 **The device drafts, the AI polishes.** Double Ctrl first fixes layout and sound-alike spelling on your computer, then the AI fixes what’s left: commas, agreement, English. On the live server: `Вчера мы ходили в кино фильм был интиресный но длиный` → «Вчера мы ходили в кино, фильм был интересный, но длинный»; `i think its a good idea lets do it tomorow` → «i think it's a good idea; let's do it tomorrow». Each took 1.4–2.2 s. Without the local draft, the model left «Пропаную вам дагавар» as is and turned `Ghbdtn, rfr ltkf?` into Ukrainian, so the order matters.
 - 🧾 **Fair limits.** Without a licence: a free daily allowance per device and per network address; with a licence, its own allowance; and a daily ceiling for everyone together that keeps the bill bounded.
 
 ### 🔒 Caution
@@ -14,6 +15,7 @@ Free-form, but honest. Only measured numbers.
 - The consent card no longer offers “Translate”.
 
 ### 🧪 Tested
+- 5 phrases through the deployed server, all fixed right (a small check, not a benchmark).
 - 101 Node tests: proofreading through OpenAI with the key sent only by the server, per-device, per-address and global limits, refusals before any model call, addresses stored only as hashes.
 
 ## 0.5.0 · 13 December 2026 · “Double Ctrl”

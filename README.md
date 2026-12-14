@@ -145,16 +145,16 @@ Details in [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ## 🚀 Install
 
-- 🪟 **Windows 10/11 x64**: `MovaKey-0.5.0-win-x64-setup.exe` from [Releases](https://github.com/Regors/movakey/releases). One click, no admin rights.
-- 🍎 **macOS, Apple Silicon**: `MovaKey-0.5.0-mac-arm64.dmg`, drag MovaKey to Applications. On first launch macOS asks for Accessibility access, which MovaKey needs to replace text in other windows.
-- 🌐 **Just looking**: `MovaKey-0.5.0-demo.html` in the release opens the editor in your browser. One minute, and you’ll feel how MovaKey doubts.
+- 🪟 **Windows 10/11 x64**: `MovaKey-0.6.0-win-x64-setup.exe` from [Releases](https://github.com/Regors/movakey/releases). One click, no admin rights.
+- 🍎 **macOS, Apple Silicon**: `MovaKey-0.6.0-mac-arm64.dmg`, drag MovaKey to Applications. On first launch macOS asks for Accessibility access, which MovaKey needs to replace text in other windows.
+- 🌐 **Just looking**: `MovaKey-0.6.0-demo.html` in the release opens the editor in your browser. One minute, and you’ll feel how MovaKey doubts.
 
 > [!WARNING]
 > Builds are **not signed yet**. Windows SmartScreen will say “Unknown publisher” → “More info” → “Run anyway”. On a Mac: System Settings → Privacy & Security → “Open Anyway”. Signing is on the way.
 
 ## 🧪 Status
 
-Version **0.5.0**, open beta: everything is free.
+Version **0.6.0**, open beta: everything is free.
 
 - ✅ Real Windows in CI: Notepad, *select and press* on `Ghbdsn zr cghfdb` → «Привіт як справи»; physical keys `ghbdsn` + space → «привіт»; `Дякую, пропаную дагавар` + two real Ctrl taps → «Дякую, пропоную договір».
 - ✅ Real macOS in CI: the app starts, the system module loads, the card answers. Text replacement can’t be tested there, because CI can’t grant Accessibility.

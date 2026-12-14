@@ -227,14 +227,14 @@ test('double Ctrl: the whole field is fixed in place, nothing selected by hand',
   assert.deepEqual(app.clip, {text: 'keep me', html: '<b>keep me</b>'})
 })
 
-test('double Ctrl: AI first when it answers, the device when it cannot',async()=>{
+test('double Ctrl: the device drafts, the AI polishes the draft; the device alone when the AI cannot',async()=>{
   const sent = []
   const ai = async text => { sent.push(text); return {text: 'Пропоную вам договір.', changes: []} }
   const one = field('Пропаную вам дагавар')
-  const ui = fixer()
+  const ui = fixer(text => ({text: 'Пропоную вам договір', changes: [{}, {}]}))
   assert.equal(await everywhere({sys: one.sys, ui, wait, proofread: ai}).fix(), 'fixed')
   assert.equal(one.app.value, 'Пропоную вам договір.')
-  assert.deepEqual(sent, ['Пропаную вам дагавар'])
+  assert.deepEqual(sent, ['Пропоную вам договір'], 'the AI got the local draft')
   assert.deepEqual(ui.notices, [['fixed', 2]], 'counted by words')
   for (const broken of [async () => null, async () => { throw new Error('limit') }]) {
     const two = field('Правед')

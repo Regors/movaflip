@@ -1,4 +1,4 @@
-# MovaKey 0.5.0 · project handoff
+# MovaKey 0.6.0 · project handoff
 
 Until 0.2.1 the product was called Luma. The desktop app moves settings and the dictionary from the old Luma data folder once. A saved cloud key is not moved, because the OS store is tied to the old name; the person has to sign in again.
 
@@ -76,6 +76,7 @@ For the desktop app run `npm start` on a machine with a graphical session. For i
 - macOS needs Accessibility (and Input Monitoring for typing mode). Without it, a notice and the system prompt appear.
 - The desktop app has “Check”, “Shorter”, “Softer” and optional “Tips after a pause”. The local engine works offline. For the layout choice the cloud model gets the options and may decline to choose. For phrase editing it may propose new text. The person confirms every cloud edit.
 - The owner originally wanted browser sign-in through ChatGPT, Claude and Gemini. In 0.2, browser sign-in goes through a separate OpenRouter account. The second way is your own OpenAI, Anthropic or Google API key. Direct sign-in with consumer subscriptions isn’t implemented. Check current official auth methods and model availability before promising anything to users.
+- MovaKey AI is live at https://movakey.godovykha.workers.dev (Worker `movakey`, made by hand in the Cloudflare dashboard, D1 `movakey`, secret OPENAI_API_KEY; to update the Worker the owner pastes server/worker.js into the dashboard editor). Double Ctrl order: local spell.ts draft first, then the AI on the draft (measured: the model alone left «дагавар» and translated `Ghbdtn` into Ukrainian). The session environment `movakey` allows api.cloudflare.com and that host.
 - MovaKey AI: the owner gave an OpenAI key for all users. It must live ONLY in the Worker’s secrets (`npx wrangler secret put OPENAI_API_KEY`), never in the app, the repo, CI or chat logs; the app reaches it through the server, whose address is `server` in desktop/license-config.json (empty until the owner deploys). desktop/license.cjs: cloud() = server configured; proofread()/translate() send the licence token if valid, else rely on the free tier. assistant.cjs via(): 'own' | 'movakey' | null; the consent card names MovaKey AI (OpenAI) when it is 'movakey'.
 - Keep explicit consent for sending text to the cloud. Never put keys in source, localStorage, logs or test reports. Sensitive-data filters are heuristic. Don’t turn on cloud tips for text from other apps by default.
 
@@ -109,7 +110,7 @@ The phrases come from the model’s vocabulary: a test on familiar words, not li
 
 The owner wants to make MovaKey paid. There’s no registered business (ФОП) or bank account yet. Licences are off for now (open beta). To turn them on, the owner runs `node tools/admin.mjs keygen`, deploys server/ and commits license-config.json. The private key never goes into the repo or CI logs. In CI it’s needed only as the MOVAKEY_SIGNING_KEY secret for signing updates. Free forever: the editor, select and press, Double Ctrl, the dictionary, your own AI key. Pro: fixing while typing and translation. The line is the features list in license.cjs. Note: with public code the client check can be cut out. The owner was advised to make the main repo private before selling. Payment provider: Paddle (Merchant of Record, works with Ukraine). Lemon Squeezy is closing, Polar doesn’t pay out to Ukraine. Competitor review and market research: docs/research/2026-12-reviews.md. Business plan (Russian, Claude Doc): https://claude.ai/artifact/KDwSGCL4DQo996UAtXZ2wd.
 
-## Next steps after 0.5.0
+## Next steps after 0.6.0
 
 1. Hands-on checks of both modes in Word, Excel, Chrome/Edge, Telegram on Windows and on a live Mac with permissions. Especially: paste delay in Office (`settle` 450 ms), Excel outside cell edit mode, fields with autocomplete, emoji.
 2. Signing: a Windows certificate and Developer ID + notarisation for macOS, otherwise SmartScreen and Gatekeeper scare users.
@@ -118,7 +119,7 @@ The owner wants to make MovaKey paid. There’s no registered business (ФОП) 
 5. Auto-update on Mac after signing (Windows only for now). Verify the first real update on 0.4.0 → 0.4.1.
 6. Double Ctrl: check in Word (Ctrl+A there is the whole document; the AI takes up to 4,000 characters), Telegram, browsers, Excel; measure the quality and latency of the AI check on live texts (not measured yet).
 7. New languages in the model: Kazakh layout, Hebrew, Bulgarian/Serbian, Georgian, Greek (per the research).
-8. MovaKey AI: the owner deploys server/ with OPENAI_API_KEY, sets `server` in license-config.json, releases; then measure real usage and tune FREE_CHARS / GLOBAL_CHARS and the OpenAI budget limit.
+8. MovaKey AI (deployed, release 0.6.0): measure real usage and tune FREE_CHARS / GLOBAL_CHARS and the OpenAI budget limit.
 9. Once there’s a business: deploy the server, Paddle, turn on licences, make the code private.
 
 If the owner sets a different task, follow it.
